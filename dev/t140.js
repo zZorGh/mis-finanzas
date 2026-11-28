@@ -6,8 +6,8 @@ const demo=JSON.parse(fs.readFileSync(__dirname+'/demo.json','utf8'));const K='m
 let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FALLA',n));};
 // La sesión falsa de t135, con la tabla «estado» hablando con Node
 const base=fs.readFileSync(__dirname+'/t135.js','utf8').match(/const stub=`([\s\S]*?)`;\n/)[1];
-const tabla=`const tabla=t=>{const es=t==='estado';const q={select(){return q;},eq(){return q;},order(){return q;},limit(){return q;},abortSignal(){return q;},
- maybeSingle(){return es?window.__cg().then(JSON.parse):Promise.resolve({data:null,error:null});},
+const tabla=`const tabla=t=>{const es=t==='estado';let cols='';const q={select(c){cols=c||'';return q;},eq(){return q;},order(){return q;},limit(){return q;},abortSignal(){return q;},
+ maybeSingle(){return es?window.__cg(cols).then(JSON.parse):Promise.resolve({data:null,error:null});},
  upsert(o){const r=es?window.__cs(JSON.stringify(o)).then(JSON.parse):Promise.resolve({error:null});r.abortSignal=()=>r;r.select=()=>r;return r;},
  update(o){let v='';const u={eq(k,x){if(k==='stamp')v=x;return u;},is(){return u;},select(){return u;},abortSignal(){return u;},then(f,g){return window.__cu(JSON.stringify(o),v||'').then(JSON.parse).then(f,g);}};return u;},
  insert(){const r=Promise.resolve({error:null});r.abortSignal=()=>r;return r;},delete(){return q;},then(f){return Promise.resolve({data:[],error:null}).then(f);}};return q;};`;
@@ -20,11 +20,11 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
  const av=async(p,...ms)=>{for(const x of ms){await p.clock.runFor(x);await p.waitForTimeout(350);}};
  const disp=async(nom,{fecha='2026-11-22T12:00:00',local=null,fx=false}={})=>{
   const c=await b.newContext({viewport:{width:1366,height:800}});await c.clock.install({time:new Date(fecha+'-05:00')});
-  const f={off:false,perdida:false,pausa:null,sinLectura:false};
+  const f={off:false,perdida:false,pausa:null,sinLectura:false,lenta:null};
   await c.route('**/*',r=>{const u=r.request().url();if(u.startsWith('http://127.0.0.1:8765'))return r.continue();if(u.includes('hart'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:chart});
    if(fx&&u.includes('open.er-api'))return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:J({result:'success',rates:{PEN:3.71,EUR:0.9}})});return r.abort();});
   const escribe=async(s)=>{nube.row=Object.assign({},nube.row,JSON.parse(s));nube.log.push(nom);if(f.perdida){f.perdida=false;return true;}return false;};
-  await c.exposeFunction('__cg',async()=>J(f.off||f.sinLectura?sinRed:{data:nube.row,error:null}));
+  await c.exposeFunction('__cg',async cols=>(f.lenta&&/registro/.test(cols)&&await f.lenta,J(f.off||f.sinLectura?sinRed:{data:nube.row,error:null})));
   await c.exposeFunction('__cs',async s=>{if(f.off)return J(sinRed);return J((await escribe(s))?sinRed:{error:null});});
   await c.exposeFunction('__cu',async(s,v)=>{if(f.off)return J(sinRed);if(f.pausa)await f.pausa;if(!nube.row||(nube.row.stamp||'')!==v)return J({data:[],error:null});return J((await escribe(s))?sinRed:{data:[{stamp:nube.row.stamp}],error:null});});
   await c.addInitScript(stub);
@@ -80,6 +80,13 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
  for(let i=0;i<14;i++)await av(B,60000);B.f.off=false;await B.evaluate(()=>window.dispatchEvent(new Event('online')));await av(B,60000,4000);
  T('7 al pasar de mes sin internet no se descarta lo anotado',await chip(B)==='Conflicto'&&await gastos(B)==='X-cel');await limpia();
 
+ // 7b. La nube tarda en contestar y mientras tanto la persona anota (en el registro o escribiendo un saldo): lo suyo no se reemplaza
+ for(const como of ['registro','saldo escrito']){
+  A=await nuevo();B=await otro();await av(B,4000);await gasto(A,10,'X-pc');let llega;B.f.lenta=new Promise(r=>llega=r);await av(B,4000);await B.evaluate(()=>window.dispatchEvent(new Event('focus')));await av(B,500);
+  if(como==='registro')await gasto(B,20,'X-cel');else{await B.click('#app [data-act="liqedit"]');await av(B,500);await B.fill('#liq-1-m','999');await av(B,5000);}
+  llega();B.f.lenta=null;await av(B,2000,4000);
+  const suyo=como==='registro'?await gastos(B)==='X-cel':(await datos(B)).S['2026'][10].liq[1].m===999;
+  T('7b '+como+': lo anotado sigue, sale «Conflicto» y la nube no se toca',suyo&&await chip(B)==='Conflicto'&&enNube()==='X-pc');await limpia();}
  // 8. Solo abrir (otro día, tipo de cambio automático, o el día 1) no deja al otro en conflicto
  for(const [n,fecha,fx] of [['día siguiente','2026-11-23T09:00:00',true],['día 1','2026-12-01T09:00:00',false]]){
   A=await nuevo({tcAuto:fx});await gasto(A,10,'X-pc');B=await otro({fecha,fx});await av(B,4000,4000);await av(A,4000);await gasto(A,5,'X-pc2');
