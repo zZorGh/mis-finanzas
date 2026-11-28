@@ -2,7 +2,7 @@
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.11.28.7';
+const TRACK_DEFAULT=true,APPV='2026.11.28.9';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 const statsOn=()=>{let v=null;try{v=localStorage.getItem('cuadra-stats');}catch(e){}return v==='1'?true:v==='0'?false:(TRACK_DEFAULT&&!trLocal);};
@@ -620,7 +620,7 @@ async function pushNow(force){
       if(remote&&remote!==sync.stamp){choque();return;}
       base=remote;}
     const rev=sync.rev||0;const rows=toRows(backend.name==='sb');
-    if(backend.name==='sb'){if(rows.length>8000&&JSON.stringify(rows).length>4000000)throw{code:'tool_error',message:'Tus datos ya son demasiado grandes para guardarse en tu cuenta. Descarga una copia en Ajustes y archiva los años anteriores.'};}
+    if(backend.name==='sb'){/* La base admite 1 MB por cuenta */if(JSON.stringify(rows).length+JSON.stringify(cfg).length>900000)throw{code:'tool_error',message:'Tus datos ya son demasiado grandes para guardarse en tu cuenta. Descarga una copia en Ajustes y archiva los años anteriores.'};}
     else if(rows.length>2900)throw{code:'tool_error',message:'La pestaña Registro está llena (más de 2900 filas).'};
     const stamp='v'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
     sync.tried=(sync.tried||[]).concat(stamp).slice(-6);persistSync();

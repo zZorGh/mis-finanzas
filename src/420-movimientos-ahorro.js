@@ -436,7 +436,6 @@ async function saveFile(name,data){
   try{const blob=new Blob([data],{type:name.endsWith('.json')?'application/json':'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);bkMsg('Descargado '+name+'.');}
   catch(e){bkMsg('No se pudo descargar en esta vista.',true);}
 }
-const csvCell=v=>{const t=String(v==null?'':v).replace(/^'/,'');return /[",\n;]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
 function restoreFrom(text){
   let j;try{j=JSON.parse(text);}catch(e){bkMsg('Ese archivo no es un respaldo válido.',true);return;}
   if(!j||typeof j.S!=='object'||!j.cfg){bkMsg('Ese archivo no parece un respaldo de Mis finanzas.',true);return;}
