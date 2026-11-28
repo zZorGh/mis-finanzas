@@ -20,13 +20,14 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
  const av=async(p,...ms)=>{for(const x of ms){await p.clock.runFor(x);await p.waitForTimeout(350);}};
  const disp=async(nom,{fecha='2026-11-22T12:00:00',local=null,fx=false}={})=>{
   const c=await b.newContext({viewport:{width:1366,height:800}});await c.clock.install({time:new Date(fecha+'-05:00')});
-  const f={off:false,perdida:false,pausa:null,sinLectura:false,lenta:null};
+  const f={off:false,perdida:false,pausa:null,sinLectura:false,lenta:null,tarde:false,colgado:null};
   await c.route('**/*',r=>{const u=r.request().url();if(u.startsWith('http://127.0.0.1:8765'))return r.continue();if(u.includes('hart'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:chart});
    if(fx&&u.includes('open.er-api'))return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:J({result:'success',rates:{PEN:3.71,EUR:0.9}})});return r.abort();});
   const escribe=async(s)=>{nube.row=Object.assign({},nube.row,JSON.parse(s));nube.log.push(nom);if(f.perdida){f.perdida=false;return true;}return false;};
   await c.exposeFunction('__cg',async cols=>(f.lenta&&/registro/.test(cols)&&await f.lenta,J(f.off||f.sinLectura?sinRed:{data:nube.row,error:null})));
   await c.exposeFunction('__cs',async s=>{if(f.off)return J(sinRed);return J((await escribe(s))?sinRed:{error:null});});
-  await c.exposeFunction('__cu',async(s,v)=>{if(f.off)return J(sinRed);if(f.pausa)await f.pausa;if(!nube.row||(nube.row.stamp||'')!==v)return J({data:[],error:null});return J((await escribe(s))?sinRed:{data:[{stamp:nube.row.stamp}],error:null});});
+  await c.exposeFunction('__cu',async(s,v)=>{if(f.off)return J(sinRed);
+   if(f.tarde){f.tarde=false;f.colgado=s;return new Promise(()=>{});}if(f.colgado){const x=f.colgado;f.colgado=null;await escribe(x);}if(f.pausa)await f.pausa;if(!nube.row||(nube.row.stamp||'')!==v)return J({data:[],error:null});return J((await escribe(s))?sinRed:{data:[{stamp:nube.row.stamp}],error:null});});
   await c.addInitScript(stub);
   await c.addInitScript(([d,k])=>{if(sessionStorage.getItem('__s'))return;sessionStorage.setItem('__s','1');if(d)localStorage.setItem(k,d);localStorage.setItem(k+'-instalar','1');},[local,K]);
   const p=await c.newPage();p.f=f;p.errs=[];abiertas.push(p);p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',x=>x.accept());
@@ -42,6 +43,8 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
  const gasto=async(p,monto,c)=>{await abreReg(p,monto,c);await guarda(p);};
  const vuelve=async p=>{await av(p,4000);await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await av(p,2000);};
  const guardado=c=>/Guardado/.test(c);
+ /* Con la máquina cargada, un reintento puede tardar: se espera a que termine (un «Conflicto» no se espera, falla igual) */
+ const asienta=async p=>{for(let i=0;i<20&&/Reintentar|Guardando|Cargando/.test(await chip(p));i++)await av(p,8000);};
  const limpia=async()=>{for(const p of abiertas.splice(0)){if(p.errs.length)console.log(p.errs);T('sin errores',!p.errs.length);await p.context().close();}};
  let A,B,v;
 
@@ -60,11 +63,15 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
  T('3 lo escrito en el registro se conserva',await B.inputValue('#sd')==='X-cel');await guarda(B);T('3 y se guarda junto a lo del otro',guardado(await chip(B))&&enNube()==='X-cel,X-pc'&&await yape(B)===400);await limpia();
 
  // 4. Respuesta perdida en un solo equipo: reconoce su propio guardado
- A=await nuevo();A.f.perdida=true;await gasto(A,10,'X-pc');await av(A,60000,4000);T('4 no se vuelve conflicto',guardado(await chip(A))&&enNube()==='X-pc');
- await gasto(A,5,'X-pc2');T('4 y sigue guardando',guardado(await chip(A))&&enNube()==='X-pc,X-pc2');await limpia();
- A=await nuevo();A.f.perdida=true;await abreReg(A,10,'X-pc');await A.click('#sheet .sact button.p');await av(A,3000);await A.reload();await A.waitForSelector('#app .card');await av(A,2000,4000,4000);
+ A=await nuevo();A.f.perdida=true;await gasto(A,10,'X-pc');await av(A,60000,4000);await asienta(A);T('4 no se vuelve conflicto',guardado(await chip(A))&&enNube()==='X-pc');
+ await gasto(A,5,'X-pc2');await asienta(A);T('4 y sigue guardando',guardado(await chip(A))&&enNube()==='X-pc,X-pc2');await limpia();
+ A=await nuevo();A.f.perdida=true;await abreReg(A,10,'X-pc');await A.click('#sheet .sact button.p');await av(A,3000);await A.reload();await A.waitForSelector('#app .card');await av(A,2000,4000,4000);await asienta(A);
  T('4 tampoco si se cerró antes del reintento',guardado(await chip(A))&&enNube()==='X-pc'&&await gastos(A)==='X-pc');await limpia();
 
+ // 4b. El guardado se da por perdido y llega justo cuando se está reintentando: tampoco es un conflicto
+ A=await nuevo();A.f.tarde=true;await gasto(A,10,'X-pc');for(let i=0;i<6;i++)await av(A,8000);await av(A,4000,4000);await asienta(A);
+ T('4b sigue sin conflicto y la nube queda al día',guardado(await chip(A))&&enNube()==='X-pc');
+ await gasto(A,5,'X-pc2');await asienta(A);T('4b y sigue guardando',guardado(await chip(A))&&enNube()==='X-pc,X-pc2');await limpia();
  // 5. Los dos guardan a la vez: el segundo en escribir no pisa y lo dice
  A=await nuevo();B=await otro();let suelta;A.f.pausa=new Promise(r=>suelta=r);await gasto(A,10,'X-pc');await gasto(B,20,'X-cel');suelta();A.f.pausa=null;await av(A,2000,4000);
  T('5 la PC muestra «Conflicto», no «Guardado»',await chip(A)==='Conflicto');T('5 la nube conserva lo del celular y la PC lo suyo',enNube()==='X-cel'&&await gastos(A)==='X-pc');await limpia();

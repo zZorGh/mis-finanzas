@@ -3950,7 +3950,10 @@ async function pushNow(force){
     else if(rows.length>2900)throw{code:'tool_error',message:'La pestaña Registro está llena (más de 2900 filas).'};
     const stamp='v'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
     sync.tried=(sync.tried||[]).concat(stamp).slice(-6);persistSync();
-    if(await backend.write(rows,[['cfg',JSON.stringify(cfg)],['layout',JSON.stringify(LAY)],['guardado',stamp]],base)===false){choque();return;}
+    if(await backend.write(rows,[['cfg',JSON.stringify(cfg)],['layout',JSON.stringify(LAY)],['guardado',stamp]],base)===false){
+      /* Un intento anterior que se dio por perdido puede haber llegado justo ahora: no es otro dispositivo, se vuelve a subir */
+      const llego=await backend.stamp();if(llego&&llego!==stamp&&sync.tried.indexOf(llego)>=0){sync.stamp=llego;sync.again=true;return;}
+      choque();return;}
     sync.stamp=stamp;sync.tried=[];sync.solos=0;sync.ready=true;sync.connected=true;sync.fails=0;clearTimeout(sync.retryT);const pend=(sync.rev||0)!==rev;sync.dirty=pend;if(!pend)sync.autoOnly=false;persistSync();
     if(typeof HC!=='undefined')HC=null;
     if(pend){sync.again=true;}else{sync.state='saved';sync.at=Date.now();sync.msg='Guardado en tu cuenta ('+rows.length+' movimientos).';}
