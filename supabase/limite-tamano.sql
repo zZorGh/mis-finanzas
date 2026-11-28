@@ -1,5 +1,8 @@
 -- Tope por cuenta, para que una sola cuenta no pueda llenar el plan gratuito. PENDIENTE: aplicar solo con la aprobación del
--- dueño (primero en pruebas, comprobar, y recién en producción). Medido el 28 nov. 2026: la cuenta más grande ocupa 64 KB.
+-- dueño (primero en pruebas, comprobar, y recién en producción). Medido el 28 nov. 2026: la cuenta más
+-- grande ocupa 18 KB guardados (64 KB como texto).
+-- Sustituye a los topes y a historial_validar() de limites.sql: si se reconstruye un proyecto, correr este después.
+-- Peor caso por cuenta con estos topes: unos 71 MB (la fila y 70 versiones de 1 MB). No frena el abuso de descargas.
 --   1. Datos de una cuenta y cada versión del historial: de 5 MB a 1 MB.
 --   2. Historial: como mucho 70 versiones por cuenta. Lo normal no pasa de 64 (30 días y un día de margen, 2 tipos); antes,
 --      quien escribiera solo en el historial (sin la app) acumulaba filas sin límite, porque la poda la hace el guardado.

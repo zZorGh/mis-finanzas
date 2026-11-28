@@ -72,6 +72,11 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
  A=await nuevo();A.f.tarde=true;await gasto(A,10,'X-pc');for(let i=0;i<6;i++)await av(A,8000);await av(A,4000,4000);await asienta(A);
  T('4b sigue sin conflicto y la nube queda al día',guardado(await chip(A))&&enNube()==='X-pc');
  await gasto(A,5,'X-pc2');await asienta(A);T('4b y sigue guardando',guardado(await chip(A))&&enNube()==='X-pc,X-pc2');await limpia();
+ // 4c. Datos por encima de lo que admite la base (1 MB): la app lo explica y no sube nada
+ A=await nuevo();await gasto(A,10,'X-pc');{const antes=nube.row.stamp;
+  await A.evaluate(k=>{const d=JSON.parse(localStorage.getItem(k));d.S['2026'][10].nota='x'.repeat(950000);localStorage.setItem(k,JSON.stringify(d));const s=JSON.parse(localStorage.getItem(k+'-sync'));s.dirty=true;s.autoOnly=false;localStorage.setItem(k+'-sync',JSON.stringify(s));},K);
+  await A.reload();await A.waitForSelector('#app .card');await av(A,2000,4000);await gasto(A,5,'X-grande');
+  T('4c avisa que son demasiado grandes y no sube',nube.row.stamp===antes&&/demasiado grandes/.test(await A.evaluate(()=>document.getElementById('syn').title)));}await limpia();
  // 5. Los dos guardan a la vez: el segundo en escribir no pisa y lo dice
  A=await nuevo();B=await otro();let suelta;A.f.pausa=new Promise(r=>suelta=r);await gasto(A,10,'X-pc');await gasto(B,20,'X-cel');suelta();A.f.pausa=null;await av(A,2000,4000);
  T('5 la PC muestra «Conflicto», no «Guardado»',await chip(A)==='Conflicto');T('5 la nube conserva lo del celular y la PC lo suyo',enNube()==='X-cel'&&await gastos(A)==='X-pc');await limpia();

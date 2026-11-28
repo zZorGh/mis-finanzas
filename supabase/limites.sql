@@ -1,4 +1,5 @@
 -- Límites de seguridad para Cuadra (correr una vez en el SQL Editor de Supabase).
+-- OJO: después correr limite-tamano.sql, que baja los topes y reemplaza historial_validar().
 -- 1) estado / estado_historial: tamaño máximo y fechas válidas.
 -- 2) lista_espera: freno al spam (ritmo y total) y correos normalizados.
 
