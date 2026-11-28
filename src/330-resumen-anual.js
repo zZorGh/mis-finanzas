@@ -153,6 +153,7 @@ function viewAjustes(){
       <label class="chk"><input type="checkbox" id="gs-auto" data-gs="auto"${sync.auto?' checked':''}> Guardar automáticamente</label>
       <div class="qa"><button class="b" id="gs-load" type="button">Recargar mis datos</button><button class="b" id="gs-push" type="button">Guardar todo ahora</button></div>
       <div class="ms" id="gs-msg" role="status">${esc(sync.msg||'')}</div>
+      ${copiasHtml()}
       <div class="ms">«Recargar» trae lo guardado en tu cuenta; «Guardar» sube lo que ves aquí. Si no hay señal, tus cambios esperan en este dispositivo y se suben solos después.</div>
     </div>`:`<div class="gs"><h3 role="heading" aria-level="2">Dónde se guardan tus datos</h3>
       <div class="ms">Esta vista es una demostración: lo que registres queda solo en este navegador. En la app publicada tus datos se guardan en tu cuenta privada, protegida con inicio de sesión, y puedes entrar desde cualquier dispositivo.</div>

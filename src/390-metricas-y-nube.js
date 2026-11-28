@@ -2,7 +2,7 @@
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.11.28.6';
+const TRACK_DEFAULT=true,APPV='2026.11.28.7';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 const statsOn=()=>{let v=null;try{v=localStorage.getItem('cuadra-stats');}catch(e){}return v==='1'?true:v==='0'?false:(TRACK_DEFAULT&&!trLocal);};
@@ -131,6 +131,7 @@ function applyRemote(rows,conf){
 }
 const chipText=()=>({idle:'Conectar',loading:'Cargando…',saving:'Guardando…',saved:'Guardado '+new Date(sync.at).toLocaleTimeString((LANG==='en'?'en-US':'es-PE'),{hour:'2-digit',minute:'2-digit'}),dirty:'Sin guardar',error:'Reintentar',conflict:'Conflicto'})[sync.state]||'Hoja';
 function updateChip(){
+  avisoConflicto();
   const c=document.getElementById('syn');
   if(c){c.hidden=!backend;c.textContent=chipText();c.dataset.s=sync.state;c.title=sync.msg||'Tu cuenta';c.setAttribute('aria-label','Guardado en tu cuenta: '+chipText());}
   const m=document.getElementById('gs-msg');if(m)m.textContent=sync.msg||'';
@@ -218,7 +219,7 @@ function initSupabase(){
   try{sb=supabase.createClient(SB_URL,SB_KEY);}catch(e){return;}
   recovering=/[#&]type=recovery/.test(location.hash);
   sb.auth.getSession().then(({data})=>{if(data&&data.session){if(recovering)showRecover();else sbReady(data.session);}else showAuth();});
-  sb.auth.onAuthStateChange((_e,session)=>{if(_e==='PASSWORD_RECOVERY'){recovering=true;showRecover();return;}if(session){if(!sbUser&&!recovering)sbReady(session);}else{authLocked=true;clearTimeout(sync.timer);clearTimeout(sync.retryT);sbUser=null;backend=null;myOwner=null;if(!recovering)showAuth();}});
+  sb.auth.onAuthStateChange((_e,session)=>{if(_e==='PASSWORD_RECOVERY'){recovering=true;showRecover();return;}if(session){if(!sbUser&&!recovering)sbReady(session);}else{authLocked=true;clearTimeout(sync.timer);clearTimeout(sync.retryT);sbUser=null;backend=null;myOwner=null;avisoConflicto();if(!recovering)showAuth();}});
 }
 
 let recovering=false;
@@ -609,7 +610,7 @@ async function pushNow(force){
   /* Otro dispositivo guardó antes. Si aquí solo había cambios automáticos, se trae lo suyo sin preguntar */
   const choque=()=>{
     if(sync.autoOnly&&sync.solos<2){sync.solos++;sync.dirty=false;sync.autoOnly=false;sync.again=false;sync.state='saved';sync.at=Date.now();persistSync();fresco.t=0;setTimeout(freshen,0);return;}
-    sync.state='conflict';sync.msg='Tus datos cambiaron desde otro dispositivo. Usa «Recargar mis datos» para traer esos cambios o «Guardar todo ahora» para conservar los de aquí.';
+    sync.state='conflict';sync.msg='Tus datos cambiaron desde otro dispositivo. Toca «Resolver» para ver las diferencias y elegir.';
   };
   try{
     let base=null;
@@ -631,14 +632,14 @@ async function pushNow(force){
   finally{sync.busy=false;updateChip();if(sync.again){sync.again=false;queueSync();}}
 }
 async function loadFromSheet(auto){
-  if(auto&&sync.dirty&&backend){sync.ready=true;sync.msg='Subiendo cambios que quedaron pendientes…';await pushNow(false);if(sync.state==='conflict'){sync.msg='Tienes cambios en este dispositivo que no se subieron y tu cuenta también cambió desde otro. Tus datos de aquí se conservan: usa «Guardar todo ahora» para guardar estos o «Recargar mis datos» para traer los otros.';updateChip();}render();fxAuto();return;}
+  if(auto&&sync.dirty&&backend){sync.ready=true;sync.msg='Subiendo cambios que quedaron pendientes…';await pushNow(false);if(sync.state==='conflict'){sync.msg='Tienes cambios en este dispositivo que no se subieron y tu cuenta también cambió desde otro. Tus datos de aquí se conservan: toca «Resolver» para ver las diferencias y elegir.';updateChip();}render();fxAuto();return;}
   if(!backend){sync.msg='Esta vista guarda tus datos solo en este navegador.';updateChip();return;}
   if(backend.name==='mcp'&&!sync.id){sync.state='error';sync.msg='Escribe el ID de tu hoja.';updateChip();return;}
   clearTimeout(sync.timer);sync.state='loading';updateChip();
   const rev0=sync.rev||0;
   try{
     const d=await backend.read();const rows=(Array.isArray(d.reg)?d.reg:[]).filter(Array.isArray);
-    if((sync.rev||0)!==rev0){sync.ready=true;sync.dirty=true;persistSync();sync.msg='Seguiste editando mientras se cargaban tus datos: se conservaron tus cambios de aquí.';await pushNow(false);if(sync.state==='conflict'){sync.msg='Seguiste editando mientras se cargaban tus datos y tu cuenta también tenía cambios. Tus datos de aquí se conservan: usa «Guardar todo ahora» para guardar estos o «Recargar mis datos» para traer los otros.';}updateChip();return;}
+    if((sync.rev||0)!==rev0){sync.ready=true;sync.dirty=true;persistSync();sync.msg='Seguiste editando mientras se cargaban tus datos: se conservaron tus cambios de aquí.';await pushNow(false);if(sync.state==='conflict'){sync.msg='Seguiste editando mientras se cargaban tus datos y tu cuenta también tenía cambios. Tus datos de aquí se conservan: toca «Resolver» para ver las diferencias y elegir.';}updateChip();return;}
     if(!rows.length){sync.ready=true;sync.msg='Tu cuenta estaba vacía: guardando tus datos…';await pushNow(true);render();toast('Tus datos se guardaron en tu cuenta');return;}
     applyRemote(rows,d.conf||[]);if(d.stamp)sync.stamp=d.stamp;fresco.d=null;
     sync.ready=true;sync.connected=true;sync.dirty=false;sync.autoOnly=false;sync.tried=[];persistSync();

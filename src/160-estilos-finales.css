@@ -79,6 +79,16 @@
   #sheet[data-quick] .amt input,#sheet[data-quick] .amt input[type=text]{height:56px;font-size:34px}
   #sheet[data-quick] .amt .amt-cur{font-size:28px}
 }
+/* Conflicto entre dos equipos: aviso fijo abajo (encima de la barra en celular) y ventana de comparación */
+.confbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:35;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#8f1d14;color:#fff;border-radius:var(--r-md);padding:10px 14px;font-size:13.5px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+.confbar span{flex:1 1 200px}.confbar .b{background:#fff!important;color:#6b130d!important;border:0;font-weight:600;min-height:44px;flex:none}
+@media (max-width:899px){.confbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+@media (min-width:900px){.confbar{left:auto;max-width:520px}}
+body.hayconf{padding-bottom:120px}
+.cfg1{margin:10px 0}.cfg1 h3{font-size:13px;margin:0 0 4px}.cfg1 ul{margin:0;padding:0;list-style:none}.cfg1 li{border-top:1px solid var(--line);padding:6px 0;font-size:13.5px;overflow-wrap:anywhere}
+.cfbt{display:flex;flex-direction:column;gap:8px;margin-top:12px}.cfbt .b{min-height:44px}
+.dcop{display:flex;flex-direction:column;gap:6px;margin:8px 0}.dc1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.dc1 .qa{margin:0}
+@media (forced-colors:active){.confbar{border:1px solid CanvasText}}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
 
 <header id="hdr"></header>

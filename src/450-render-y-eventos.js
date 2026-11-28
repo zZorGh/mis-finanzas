@@ -95,7 +95,7 @@ new MutationObserver(fitSoon).observe(app,{childList:true,subtree:true,character
 new MutationObserver(fitSoon).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 addEventListener('resize',fitSoon);try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',fitSoon);}catch(x){}
 hdr.addEventListener('change',e=>{if(e.target.id==='yr'){year=e.target.value;render();}});
-hdr.addEventListener('click',e=>{const cl=e.target.closest&&e.target.closest('.caplink');if(cl&&view!=='capturar'&&matchMedia('(min-width:900px) and (pointer:fine)').matches){e.preventDefault();openSheet(true);sheetFrom=cl;return;}if(e.target.id==='aj'){location.hash='#ajustes';return;}if(e.target.id==='syn'){if(sync.state==='saving'||sync.state==='loading')return;if(sync.state==='conflict'){toast(sync.msg);}else if(sync.dirty||sync.state==='dirty'){pushNow(false);}else{loadFromSheet();}return;}if(e.target.id==='ed'){edit=!edit;if(!edit)closePanel();render();return;}if(e.target.id==='th'){
+hdr.addEventListener('click',e=>{const cl=e.target.closest&&e.target.closest('.caplink');if(cl&&view!=='capturar'&&matchMedia('(min-width:900px) and (pointer:fine)').matches){e.preventDefault();openSheet(true);sheetFrom=cl;return;}if(e.target.id==='aj'){location.hash='#ajustes';return;}if(e.target.id==='syn'){if(sync.state==='saving'||sync.state==='loading')return;if(sync.state==='conflict'){if(backend&&backend.name==='sb')openConflicto();else toast(sync.msg);}else if(sync.dirty||sync.state==='dirty'){pushNow(false);}else{loadFromSheet();}return;}if(e.target.id==='ed'){edit=!edit;if(!edit)closePanel();render();return;}if(e.target.id==='th'){
   const root=document.documentElement,dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
   root.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'-tema',root.dataset.theme);}catch(x){}
   render();}});
@@ -165,6 +165,8 @@ app.addEventListener('click',e=>{
   if(b.id==='sb-logout'){sbLogout();return;}if(b.id==='rec-on'){recActivar();return;}if(b.id==='rec-off'){recDesactivar();return;}if(b.id==='mfa-on'){showMfaEnroll();return;}if(b.id==='mfa-off'){showMfaOff();return;}
   if(b.id==='del-go'){sbDelete(b);return;}
   if(b.id==='fx-now'||b.id==='tcm-sunat'){fxUpdate(true);return;}
+  /* En conflicto, los dos botones pasan por la comparación: ningún camino descarta sin copia */
+  if((b.id==='gs-load'||b.id==='gs-push')&&sync.state==='conflict'&&backend&&backend.name==='sb'){openConflicto();return;}
   if(b.id==='gs-load'){if((sync.dirty||sync.state==='conflict')&&!confirm(T('Tienes cambios en este dispositivo que todavía no se subieron. Si recargas, se reemplazan por los de tu cuenta. ¿Recargar igual?')))return;loadFromSheet();return;}
   if(b.id==='gs-push'){if(sync.state==='conflict'&&!confirm(T('Tu cuenta tiene cambios hechos desde otro dispositivo. Si guardas ahora, se reemplazan por los de aquí. ¿Guardar igual?')))return;pushNow(true);return;}
   if(d.cfgcard){openPanel(d.cfgcard,b);return;}

@@ -18,7 +18,9 @@ function saneRow(r){
     else if(typeof v==='string'||typeof v==='boolean')o[k]=v;
     else if(typeof v==='number'&&Number.isFinite(v))o[k]=v;});
   if(!('m' in o))o.m=0;
-  ['c','f','k'].forEach(k=>{if(typeof o[k]!=='string')o[k]=sStr(o[k]);});
+  ['c','f','k'].forEach(k=>{if(typeof o[k]!=='string')o[k]=sStr(o[k]);
+    /* Marca «'» que txt() pone al subir a la cuenta: sin quitarla, «'12-nov» no tiene día */
+    if(/^'([=+\-@]|\d{1,2}[-\/][a-záéíóú]{3,4}$)/i.test(o[k]))o[k]=o[k].slice(1);});
   return o;
 }
 const saneRows=(a,mk)=>{const o=Array.isArray(a)?a.map(saneRow).filter(Boolean):[];return o.length?o:mk();};
