@@ -7,7 +7,8 @@ let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FALLA',n));};
 const stub=`(()=>{const tabla=t=>{const q={select(){return q;},eq(){return q;},order(){return q;},limit(){return q;},abortSignal(){return q;},
  maybeSingle(){return Promise.resolve({data:t==='estado'?JSON.parse(sessionStorage.getItem('__nube')||'null'):null,error:null});},
  upsert(o){if(t==='estado')sessionStorage.setItem('__nube',JSON.stringify(o));const r=Promise.resolve({error:null});r.abortSignal=()=>r;r.select=()=>r;return r;},
- insert(){const r=Promise.resolve({error:null});r.abortSignal=()=>r;return r;},update(){return q;},delete(){return q;},then(f){return Promise.resolve({data:[],error:null}).then(f);}};return q;};
+ insert(){const r=Promise.resolve({error:null});r.abortSignal=()=>r;return r;},
+ update(o){let v;const u={eq(k,x){if(k==='stamp')v=x;return u;},is(k,x){if(k==='stamp')v=x;return u;},select(){return u;},abortSignal(){return u;},then(f,g){let d=[];if(t==='estado'){const n=JSON.parse(sessionStorage.getItem('__nube')||'null');if(n&&(n.stamp||null)===(v||null)){sessionStorage.setItem('__nube',JSON.stringify(Object.assign(n,o)));d=[{stamp:o.stamp}];}}return Promise.resolve({data:d,error:null}).then(f,g);}};return u;},delete(){return q;},then(f){return Promise.resolve({data:[],error:null}).then(f);}};return q;};
  window.supabase={createClient:()=>({auth:{getSession:()=>Promise.resolve({data:{session:{user:{id:'u1',email:'a@b.pe'},access_token:'x'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:()=>Promise.resolve({}),
  mfa:{listFactors:()=>Promise.resolve({data:{totp:[]},error:null}),getAuthenticatorAssuranceLevel:()=>Promise.resolve({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null})},getUser:()=>Promise.resolve({data:{user:{id:'u1',factors:[]}},error:null})},from:tabla,rpc:()=>Promise.resolve({error:null})})};})();`;
 (async()=>{

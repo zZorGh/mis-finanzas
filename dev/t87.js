@@ -88,14 +88,17 @@ async function handle(srv,route,req){
   const b=JSON.parse(req.postData()||'{}'),op=b.op,H={'access-control-allow-origin':'*'};
   const J=(st,o)=>route.fulfill({status:st,contentType:'application/json',headers:H,body:JSON.stringify(o)}).catch(()=>{});
   if(op==='select'&&b.table==='estado'&&b.cols!=='stamp'&&srv.hold)await srv.hold;
-  if(op==='upsert'&&b.table==='estado'){srv.stats.upserts++;const m=srv.mode.upsert;if(m==='hang')return;if(m==='e500')return J(500,{message:'Internal Server Error'});srv.rows[b.uid]={registro:b.row.registro,config:b.row.config,stamp:b.row.stamp};return J(200,{});}
-  if(op==='select'){const r=srv.rows[b.uid]||null;if(b.cols==='stamp')return J(200,r?{stamp:r.stamp}:null);return J(200,r?{registro:r.registro,config:r.config}:null);}
+  if((op==='upsert'||op==='update')&&b.table==='estado'){srv.stats.upserts++;const m=srv.mode.upsert;if(m==='hang')return;if(m==='e500')return J(500,{message:'Internal Server Error'});
+   if(op==='update'){const r=srv.rows[b.uid];if(!r||(r.stamp||null)!==(b.base||null))return J(200,[]);}
+   srv.rows[b.uid]={registro:b.row.registro,config:b.row.config,stamp:b.row.stamp};return J(200,op==='update'?[{stamp:b.row.stamp}]:{});}
+  if(op==='select'){const r=srv.rows[b.uid]||null;if(b.cols==='stamp')return J(200,r?{stamp:r.stamp}:null);return J(200,r?{registro:r.registro,config:r.config,stamp:r.stamp}:null);}
   return J(200,null);}
 const stub=uid=>`window.__uid='${uid}';
 window.__call=async(o)=>{let r;try{r=await fetch('http://sb.test/rest',{method:'POST',body:JSON.stringify(o)});}catch(e){return {data:null,error:{message:'TypeError: Failed to fetch'}};}
  let j=null;try{j=await r.json();}catch(e){}if(r.status>=400)return {data:null,error:{message:(j&&j.message)||('HTTP '+r.status),status:r.status}};return {data:j,error:null};};
 const mkq=t=>{const q={t,cols:''};q.select=c=>{q.cols=c;return q};q.eq=()=>q;q.order=()=>q;q.limit=()=>q;
  q.maybeSingle=()=>window.__call({op:'select',table:t,cols:q.cols,uid:window.__uid});q.upsert=row=>window.__call({op:'upsert',table:t,row,uid:window.__uid});
+ q.update=row=>{let base;const u={eq(k,v){if(k==='stamp')base=v;return u;},is(k,v){if(k==='stamp')base=v;return u;},select(){return u;},then(a,c){return window.__call({op:'update',table:t,row,base,uid:window.__uid}).then(a,c);}};return u;};
  q.then=(a,c)=>window.__call({op:'select',table:t,cols:q.cols,uid:window.__uid}).then(a,c);return q;};
 window.supabase={createClient:()=>({auth:{getSession:()=>Promise.resolve({data:{session:sessionStorage.getItem('__out')?null:{user:{id:'${uid}',email:'x@y.pe'}}}}),
  onAuthStateChange:cb=>{window.__cb=cb;return {data:{subscription:{unsubscribe(){}}}}},signOut:()=>{sessionStorage.setItem('__out','1');return Promise.resolve({})}},

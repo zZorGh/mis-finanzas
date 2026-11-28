@@ -287,7 +287,7 @@ function liqCarry(){
 let liqTraido=0;
 function liqAlDia(){
   const de=liqCarry();if(!de)return;
-  liqTraido=Date.now();save();setTimeout(()=>toast('Tus saldos siguen desde '+MES[de.i].toLowerCase()+'.'),400);
+  liqTraido=Date.now();saveAuto();setTimeout(()=>toast('Tus saldos siguen desde '+MES[de.i].toLowerCase()+'.'),400);
 }
 /* La deuda de tarjetas pasa sola al mes nuevo. m.ch={tarjeta:1} marca el «Saldo anterior» heredado: se vuelve a
    calcular en cada guardado (deudaSync), así un pago o una compra anotados después en el mes anterior también cuentan.
@@ -315,7 +315,7 @@ function deudaCarry(){
 }
 function deudaAlDia(){
   const got=deudaCarry();if(!got)return;
-  save();if(got.length)setTimeout(()=>toast('Traje del mes anterior lo que debes en tarjetas: '+got.join(', ')+'.'),Date.now()-liqTraido<1000?6600:400);/* si acaba de salir el de los saldos, este espera su turno */
+  saveAuto();if(got.length)setTimeout(()=>toast('Traje del mes anterior lo que debes en tarjetas: '+got.join(', ')+'.'),Date.now()-liqTraido<1000?6600:400);/* si acaba de salir el de los saldos, este espera su turno */
 }
 function viewMes(i){
   const m=S[year][i],D=dv(m);

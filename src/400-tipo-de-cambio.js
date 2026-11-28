@@ -71,7 +71,7 @@ async function fxUpdate(manual){
     }
     if(sun)cfg.tcAt=fxToday();
     cfg.tcLast={f:fecha,s:sun?'SUNAT':'Mercado',usd:fxRound(usd),eur:eur?fxRound(eur):0};
-    save();render();
+    if(manual)save();else saveAuto();render();
     if(manual||sun)toast((sun?'SUNAT':'Mercado (SUNAT no respondió)')+': 1 $ = S/ '+tc3(usd)+(eur?' · 1 € = S/ '+tc3(eur):''));
   }catch(e){
     if(manual)say('No pude consultar el tipo de cambio ahora. Se mantiene el que tenías.');

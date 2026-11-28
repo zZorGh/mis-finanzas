@@ -406,7 +406,7 @@ function closeSheet(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('sheet')&&!e.defaultPrevented)closeSheet();});
 function saveSheet(more){
   if(!document.getElementById('sa')||!ent)return;
-  adoptForSheet();
+  adoptForSheet();nubeParaRegistro();
   {const sh0=document.getElementById('sheet');if(sh0&&sh0.dataset.mode==='auto'&&ent.multi&&ent.multi.length>1){saveMulti();return;}}
   {const sh0=document.getElementById('sheet');if(sh0&&sh0.dataset.mode==='auto'&&(ent.t==='hor'||ent.t==='fij'||ent.t==='pago')&&!ent.src&&!(ent.multi&&ent.multi.length>1)&&parseMonto(document.getElementById('sa').value)>0){const d=document.getElementById('sdest');if(d){d.textContent='Elige de qué cuenta sale.';d.classList.add('err');}track('auto_fallback','sin_cuenta');return;}}
   {const sh0=document.getElementById('sheet');if(sh0&&sh0.dataset.mode==='auto'){const t0=ent.t;if(((t0==='hor'||t0==='fij')&&!ent.src)||(t0==='aho'&&!ent.from)||!(parseMonto(document.getElementById('sa').value)>0)){track('auto_fallback',!(parseMonto(document.getElementById('sa').value)>0)?'sin_monto':'sin_cuenta');setMode('manual');}}}
@@ -538,7 +538,7 @@ function sheetInput(e){
   else if(t.id==='sday'){ent.day=+t.value||1;const su=g('smsum');if(su)syncSheet();}
 }
 function openSheet(ask){
-  liqAlDia();deudaAlDia();
+  liqAlDia();deudaAlDia();freshen();
   closeSheet();closePanel();sheetFrom=document.activeElement;
   const mi=(typeof view!=='number')?(year===String(now.getFullYear())?now.getMonth():0):view;
   ent={t:'hor',ax:'dep',card:'bbva',cat:'',src:'',g:'',from:'',to:'',cur:'',mo:mi,yr:year,day:now.getDate()};
