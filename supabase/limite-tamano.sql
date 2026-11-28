@@ -1,4 +1,4 @@
--- Tope por cuenta, para que una sola cuenta no pueda llenar el plan gratuito. Aplicado en PRUEBAS el 28 nov. 2026 (migración limite_tamano). Producción PENDIENTE: solo con la aprobación del
+-- Tope por cuenta, para que una sola cuenta no pueda llenar el plan gratuito. Aplicado en PRUEBAS el 28 nov. 2026 (migración limite_tamano). Aplicado también en PRODUCCIÓN el 28 nov. 2026, con la aprobación del
 -- dueño (primero en pruebas, comprobar, y recién en producción). Medido el 28 nov. 2026: la cuenta más
 -- grande ocupa 18 KB guardados (64 KB como texto).
 -- Sustituye a los topes y a historial_validar() de limites.sql: si se reconstruye un proyecto, correr este después.
