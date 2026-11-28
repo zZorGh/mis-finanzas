@@ -41,15 +41,16 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
  const gasto=async(p,monto,c)=>{await abreReg(p,monto,c);await guarda(p);};
  const vuelve=async p=>{await av(p,4000);await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await av(p,2000);};
  const guardado=c=>/Guardado/.test(c);
+ const asienta=async p=>{for(let i=0;i<20&&/Reintentar|Guardando|Cargando/.test(await chip(p));i++)await av(p,8000);};
  const limpia=async()=>{for(const p of abiertas.splice(0)){if(p.errs.length)console.log(p.errs);T('sin errores',!p.errs.length);await p.context().close();}};
  let A,B,v;
 
 
  // Conflicto de verdad: el celular anotó sin internet y la PC guardó mientras tanto
- const choque=async(o)=>{const A=await nuevo();const B=await otro(o);B.f.off=true;await gasto(B,20,'X-cel');await gasto(A,10,'X-pc');B.f.off=false;await B.evaluate(()=>window.dispatchEvent(new Event('online')));await av(B,60000,4000);await av(B,8000);return [A,B];};
+ const choque=async(o)=>{const A=await nuevo();const B=await otro(o);B.f.off=true;await gasto(B,20,'X-cel');await gasto(A,10,'X-pc');B.f.off=false;await B.evaluate(()=>window.dispatchEvent(new Event('online')));await av(B,60000,4000);await av(B,8000);await asienta(B);return [A,B];};
  const abrir=async p=>{await p.click('#confbar button');await p.waitForSelector('#sheet.conf');await av(p,500);};
  const texto=async p=>(await p.locator('#sheet').innerText()).replace(/\s+/g,' ');
- const elige=async(p,l)=>{await p.click('#sheet [data-cf="'+l+'"]');await av(p,1500,4000,4000);};
+ const elige=async(p,l)=>{await p.click('#sheet [data-cf="'+l+'"]');await av(p,1500,4000,4000);await asienta(p);};
  const copias=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k+'-descartado')||'[]'),K);
  const deCopia=x=>x.S['2026'][10].hor.map(r=>r.c).filter(c=>/^X-/.test(c)).join(',');
  const ajustes=async p=>{await p.evaluate(()=>{location.hash='#ajustes';});await av(p,800);};
@@ -75,7 +76,7 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
  v=await copias(B);T('2 la copia guarda lo de aquí',v.length===1&&v[0].lado==='equipo'&&deCopia(v[0])==='X-cel');
  await ajustes(B);T('2 la copia aparece en Ajustes',/Lo que había en este equipo/.test(await B.innerText('.dcop')));
  const w=B.waitForEvent('download');await B.click('[data-dcopia="des"]');T('2 se puede descargar',/descartada.*\.json$/.test((await w).suggestedFilename()));
- await B.click('[data-dcopia="rec"]');await av(B,1500,4000,4000);
+ await B.click('[data-dcopia="rec"]');await av(B,1500,4000,4000);await asienta(B);
  T('2 recuperar la devuelve, con su saldo, y se sube',await gastos(B)==='X-cel'&&await yape(B)===410&&enNube()==='X-cel'&&guardado(await chip(B)));
  v=await copias(B);T('2 y lo que había quedó como copia',v.length===1&&v[0].lado==='antes'&&deCopia(v[0])==='X-pc');await limpia();
 
@@ -111,7 +112,13 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
   const antes=f.slice().sort().join();const i=d.S['2026'][10].hor.findIndex(r=>r.c);await B.evaluate(i=>document.querySelector('[data-edit="hor"][data-i="'+i+'"]').click(),i);await B.waitForSelector('#sheet');await av(B,500);await guarda(B);
   T('9 editar conserva el día',(await datos(B)).S['2026'][10].hor.map(r=>r.f).filter(Boolean).sort().join()===antes);}await limpia();
  // 10. Un equipo con datos anotados aquí (sin haberlos bajado nunca) no ve diferencias falsas con la cuenta
- A=await nuevo();B=await otro();await av(B,4000);A.f.off=true;await gasto(A,10,'X-pc');await vuelve(B);await gasto(B,20,'X-cel');A.f.off=false;await A.evaluate(()=>window.dispatchEvent(new Event('online')));await av(A,60000,4000);await av(A,8000);
+ A=await nuevo();B=await otro();await av(B,4000);A.f.off=true;await gasto(A,10,'X-pc');await vuelve(B);await gasto(B,20,'X-cel');A.f.off=false;await A.evaluate(()=>window.dispatchEvent(new Event('online')));await av(A,60000,4000);await av(A,8000);await asienta(A);
  await abrir(A);t=await texto(A);T('10 solo aparece lo que de verdad cambió',/Solo en este equipo \(1\)/.test(t)&&/Solo en tu cuenta \(1\)/.test(t)&&!/Distintos/.test(t)&&!/'\d/.test(t));await limpia();
+ // 11. «Recargar mis datos» con algo sin subir (aún sin conflicto detectado) también deja copia
+ A=await nuevo();B=await otro();await av(B,4000);B.f.off=true;await gasto(B,20,'X-cel');await ajustes(B);B.f.off=false;await B.click('#gs-load');await av(B,1500,4000,4000);await asienta(B);
+ v=await copias(B);T('11 lo reemplazado queda como copia',v.length===1&&deCopia(v[0])==='X-cel'&&await gastos(B)==='');await limpia();
+ // 12. En celular, con el aviso puesto, «Deshacer» se puede tocar
+ [A,B]=await choque({ancho:390});await abreReg(B,3,'X-otro');await B.click('#sheet .sact button.p');await av(B,600);
+ T('12 el aviso no tapa «Deshacer»',await B.evaluate(()=>{const u=document.querySelector('#toast [data-undo]');if(!u)return false;const r=u.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e===u||u.contains(e);}));await limpia();
  console.log('Total '+(ok+bad)+' ok '+ok+' fallas '+bad);await b.close();process.exit(bad?1:0);
 })().catch(e=>{console.log('ERR',e.message.slice(0,600));process.exit(1);});

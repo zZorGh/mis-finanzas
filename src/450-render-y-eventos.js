@@ -167,7 +167,10 @@ app.addEventListener('click',e=>{
   if(b.id==='fx-now'||b.id==='tcm-sunat'){fxUpdate(true);return;}
   /* En conflicto, los dos botones pasan por la comparación: ningún camino descarta sin copia */
   if((b.id==='gs-load'||b.id==='gs-push')&&sync.state==='conflict'&&backend&&backend.name==='sb'){openConflicto();return;}
-  if(b.id==='gs-load'){if((sync.dirty||sync.state==='conflict')&&!confirm(T('Tienes cambios en este dispositivo que todavía no se subieron. Si recargas, se reemplazan por los de tu cuenta. ¿Recargar igual?')))return;loadFromSheet();return;}
+  if(b.id==='gs-load'){if((sync.dirty||sync.state==='conflict')&&!confirm(T('Tienes cambios en este dispositivo que todavía no se subieron. Si recargas, se reemplazan por los de tu cuenta. ¿Recargar igual?')))return;
+    /* Lo que no llegó a subirse también queda como copia antes de reemplazarlo */
+    if(sync.dirty&&!sync.autoOnly&&backend&&backend.name==='sb'&&!guardaCopia(copiaDe('equipo',S,cfg,LAY))){toast('No hay espacio en este equipo para guardar la copia.');return;}
+    loadFromSheet();return;}
   if(b.id==='gs-push'){if(sync.state==='conflict'&&!confirm(T('Tu cuenta tiene cambios hechos desde otro dispositivo. Si guardas ahora, se reemplazan por los de aquí. ¿Guardar igual?')))return;pushNow(true);return;}
   if(d.cfgcard){openPanel(d.cfgcard,b);return;}
   if(d.show){cs(d.show).hide=false;saveLay();render();return;}
