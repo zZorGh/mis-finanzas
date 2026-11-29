@@ -1,7 +1,7 @@
 /* ===== Pulido v2: calma, lectura y tacto ===== */
 ::placeholder{color:var(--muted);opacity:1}
 .hero-v.neg,.cap-big.neg,.liq-list b.neg,.carddebt.neg{color:var(--bad)}
-.hero .hero-v.neg,.liq-list b.neg{color:#FFB4A8}
+.hero .hero-v.neg{color:#FFB4A8}.liq-list b.neg{color:#FFEFEB}
 .hero-s{font-size:13px;opacity:.82;margin-top:4px}
 .hbud{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 0;border-top:1px dashed rgba(255,255,255,.22)}
 .hbud-t{display:grid;gap:1px;min-width:0}
