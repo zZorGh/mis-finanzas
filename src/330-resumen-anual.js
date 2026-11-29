@@ -50,7 +50,7 @@ function viewResumen(){
     <div class="hbar hfondo" aria-hidden="true"><span style="width:${Math.min(100,prog*100)}%;background:var(--c-aho)"></span></div>
     <div class="hleg hfondo"><span>Fondo de emergencia: ${Math.round(prog*100)}% de ${fmt(meta)}</span></div>
     <div class="hint">${any?nOn+(nOn===1?' mes':' meses')+' con datos'+(recentCount(7)?' · '+recentCount(7)+(recentCount(7)===1?' movimiento':' movimientos')+' en los últimos 7 días':'')+'. Toca una barra o una tarjeta para abrir el mes.':'Año sin movimientos todavía.'}</div>
-    ${any?'<div class="acts"><button type="button" data-act="rep">Descargar reporte (PDF o Excel)</button></div>':''}
+    ${any?'<div class="acts"><button type="button" data-act="buscar" aria-haspopup="dialog">Buscar movimientos</button><button type="button" data-act="rep">Descargar reporte (PDF o Excel)</button></div>':''}
   </section>
   <div class="board" id="board">
   <section class="card bcard" data-cid="rf"><div class="cb"><h2 class="ttl">Fondo de emergencia</h2>

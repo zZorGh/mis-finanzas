@@ -31,7 +31,7 @@ function sembrado(){
  for(const h of ['#noviembre','#resumen','#ajustes','#capturar','#diciembre']){
   await p.goto('http://127.0.0.1:8765/wrap-repo.html'+h);await p.waitForTimeout(700);await baja();await mira(h);if(await p.locator('#app').count())vistas++;
   // Controles que abren paneles, editores y diálogos
-  for(const s of ['[data-act="atasa"]','[data-act="hist"]','[data-act="rep"]','[data-act="liqedit"]','[data-act="edit"]','[data-act="new"]','#fab','[data-act="adep"]','[data-act="aaren"]','[data-act="imp"]','[data-act="cierre"]','[data-act="pagar"]','summary']){
+  for(const s of ['[data-act="atasa"]','[data-act="hist"]','[data-act="rep"]','[data-act="liqedit"]','[data-act="edit"]','[data-act="new"]','#fab','[data-act="adep"]','[data-act="aaren"]','[data-act="imp"]','[data-act="cierre"]','[data-act="pagar"]','#bq','summary']){
    await clic(s);await mira(h+' '+s);await p.keyboard.press('Escape');await p.waitForTimeout(120);}
   for(const bt of await p.locator('#app [data-act]').evaluateAll(a=>[...new Set(a.map(x=>x.dataset.act))])){if(/del|rm|quitar|borr|salir|bk-|load|push/i.test(bt))continue;await clic('#app [data-act="'+bt+'"]');await mira(h+' act:'+bt);await p.keyboard.press('Escape');await p.waitForTimeout(60);}
  }

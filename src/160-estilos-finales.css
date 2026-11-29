@@ -89,6 +89,17 @@ body.hayconf{padding-bottom:120px}
 .cfbt{display:flex;flex-direction:column;gap:8px;margin-top:12px}.cfbt .b{min-height:44px}
 .sshort.ini{background:var(--bg);border-color:var(--line)}.sshort.ini .sst{color:var(--ink)}
 .welcome .qa{margin:0}.welcome .qa .b{min-height:40px}
+.busqb{display:none}
+#bq{padding:0 9px;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:899px){#bq{display:none}.busqb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-sm);background-color:var(--surface);color:var(--muted);font:inherit;text-align:left;cursor:pointer}
+#app[data-mtab=resumen] .busqb,#app[data-mtab=todo] .busqb{display:none}}
+.sheet.busq{display:flex;flex-direction:column;height:min(680px,88dvh)}.sheet.busq>*{flex:none}
+@media (min-width:900px){.sheet.busq{width:min(640px,calc(100% - 32px))}}
+.busq .sh-h b,.busq .bqcab>b{font-family:inherit}
+.busq #bqi{height:48px;font-size:16px}.busq #bqh{margin:6px 0 10px}
+.busq .bqcab{padding:10px 0 8px;border-top:1px solid var(--line)}.busq .bqt{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;font-size:14px}
+.busq .hr{grid-template-columns:52px minmax(0,1fr) auto;min-height:48px;padding:8px 4px}.busq .hd{display:grid}.busq .hc>span{overflow-wrap:anywhere}.busq .hm b{white-space:nowrap}
+.busq .bqmas{margin:10px auto 4px;min-height:44px}
 .hsal{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:14px}.hsal .acts{margin:0}
 .dcop{display:flex;flex-direction:column;gap:6px;margin:8px 0}.dc1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.dc1 .qa{margin:0}
 @media (forced-colors:active){.confbar{border:1px solid CanvasText}}

@@ -249,7 +249,7 @@ function openAtajos(){
   closeSheet();closePanel();sheetFrom=document.activeElement;
   const bg=document.createElement('div');bg.id='sheetbg';bg.className='sheetbg';
   const sh=document.createElement('div');sh.id='sheet';sh.className='sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Atajos de teclado');
-  const filas=[['N','Registrar un movimiento'],['← →','Mes anterior o siguiente'],['R','Ir al resumen del año'],['?','Ver estos atajos'],['Esc','Cerrar la ventana'],['Ctrl + Enter','Guardar al registrar'],['Ctrl + Z','Deshacer lo último']];
+  const filas=[['N','Registrar un movimiento'],['← →','Mes anterior o siguiente'],['R','Ir al resumen del año'],['B','Buscar movimientos'],['?','Ver estos atajos'],['Esc','Cerrar la ventana'],['Ctrl + Enter','Guardar al registrar'],['Ctrl + Z','Deshacer lo último']];
   sh.innerHTML='<div class="sh-h"><b>Atajos de teclado</b><button type="button" data-s="close" aria-label="Cerrar">×</button></div><dl class="atk">'+filas.map(f=>'<div><dt><kbd>'+f[0]+'</kbd></dt><dd>'+f[1]+'</dd></div>').join('')+'</dl><div class="ms">Puedes apagarlos en Ajustes.</div>';
   document.body.append(bg,sh);sh.querySelector('button').focus();
   bg.addEventListener('click',closeSheet);sh.addEventListener('click',e=>{if(e.target.closest('[data-s="close"]'))closeSheet();});
@@ -261,6 +261,7 @@ document.addEventListener('keydown',e=>{
   if(document.querySelector('#sheet,#cpanel,.authbg,#onbg,#impbg,#tabwarn'))return;
   const k=e.key;
   if(k==='n'||k==='N'){if(e.repeat)return;e.preventDefault();openSheet(true);const c=document.querySelector('.caplink');if(c)sheetFrom=c;}
+  else if(k==='b'||k==='B'){if(e.repeat)return;e.preventDefault();openBuscar();}
   else if(k==='r'||k==='R'){if(e.repeat)return;e.preventDefault();location.hash='resumen';}
   else if((k==='ArrowLeft'||k==='ArrowRight')&&!e.shiftKey&&typeof view==='number'){const j=view+(k==='ArrowRight'?1:-1);if(j>=0&&j<12){e.preventDefault();location.hash=SLUG[j];}}
   else if(k==='?'){e.preventDefault();openAtajos();}

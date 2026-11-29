@@ -84,7 +84,7 @@ const solo=async(p,grupo)=>{const v=await visibles(p,todas);return todas.every((
    const ve=s=>q.evaluate(s=>[...document.querySelectorAll(s)].some(e=>e.getClientRects().length),s);
    T('el aviso se ve en «Resumen»',await ve('#app .avcard'));
    for(const id of ['mov','tar','aho','ana']){await q.click('#mtabs [data-mtab="'+id+'"]');await q.waitForTimeout(500);
-     const m=await q.evaluate(()=>{scrollTo(0,0);const c=[...document.querySelectorAll('#app .board .bcard')].find(e=>e.getClientRects().length),h=document.querySelector('#app .hero'),v=h.querySelector('.hero-v');return{y:Math.round(c.getBoundingClientRect().top),alto:Math.round(h.getBoundingClientRect().height),cabe:v.scrollWidth<=v.clientWidth+1,desb:document.documentElement.scrollWidth-innerWidth};});
+     const m=await q.evaluate(()=>{scrollTo(0,0);/* En Movimientos lo primero es la barra del buscador */const c=[...document.querySelectorAll('#app .busqb,#app .board .bcard')].find(e=>e.getClientRects().length),h=document.querySelector('#app .hero'),v=h.querySelector('.hero-v');return{y:Math.round(c.getBoundingClientRect().top),alto:Math.round(h.getBoundingClientRect().height),cabe:v.scrollWidth<=v.clientWidth+1,desb:document.documentElement.scrollWidth-innerWidth};});
      T(id+': el primer contenido empieza antes de 320 px ('+m.y+'), con encabezado de una línea ('+m.alto+')',m.y<320&&m.alto<90&&m.cabe&&m.desb<=0);
      T(id+': sin el aviso, con el mes y el disponible a la vista',!(await ve('#app .avcard'))&&await ve('#app .hero h1')&&/Tienes disponible/.test(await q.innerText('#app .hero')));}
    await q.click('#mtabs [data-mtab="todo"]');await q.waitForTimeout(400);T('el aviso vuelve en «Todo»',await ve('#app .avcard'));
