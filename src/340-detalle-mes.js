@@ -331,14 +331,14 @@ function viewMes(i){
   const liqEditH=`<div class="liq-h"><span class="hero-l">Edita tus cuentas</span><button type="button" class="liq-ed" data-act="liqedit">Listo</button></div><div class="liq-rows">${rowsHtml(m,'liq','bnk')}</div><button type="button" class="b add" data-add="liq">+ Agregar cuenta</button>${m.liq.map((r,i)=>liqOculta(r)?'<button type="button" class="b add" data-liqback="'+i+'">Recuperar '+esc(r.c)+'</button>':'').join('')}<div class="liq-n">Para dejar todo igual que tu banco usa «Cuadrar cuentas» en Cierre de mes.</div>`;
   return `${mtabsHtml()}<section class="hero with-liq"><div class="hero-main">
     <div class="hero-top"><div><div class="hero-k">${year}</div><h1>${MES[i]}</h1><div class="pills" style="margin-top:6px">${i===today?'<span class="pill">Mes actual</span>':''}<span class="pill" id="pillh" hidden>Cotidiano sobre ${fmt(cfg.alerta)}</span></div></div><div class="pills">${prev}${next}</div></div>
-    <div><div class="hero-l">Tienes disponible</div><div class="hero-v${lq<0?' neg':''}" id="hL">${fmtC('liq',lq)}</div><div class="hero-s">${hsub}</div></div>
+    <div><div class="hero-l">Tienes disponible</div><div class="hero-v${lq<0?' neg':''}" id="hL">${fmtC('liq',lq)}</div><div class="hero-s">${hsub}</div>${(year===String(now.getFullYear())&&i===now.getMonth())?saldosMini():''}</div>
     <div class="hbud"><div class="hbud-t"><span class="hbud-l">Te queda según tu presupuesto</span><span class="hbud-h">Ingresos de ${MES[i].toLowerCase()} menos gastos, ahorro e inversión.</span></div><b id="hR">${fmt(D.res)}</b></div>
     <div class="hbar" id="hbar" aria-hidden="true"></div><div class="hleg" id="hleg"></div>
     <div class="acts"><button type="button" data-act="cierre" aria-haspopup="dialog">Cierre de mes</button><button type="button" data-act="rep">Descargar reporte</button></div></div>
     <aside class="liq" aria-label="Dónde está tu dinero">${liqEdit?liqEditH:liqRead}<div class="liq-t"><span>Total</span><b id="t-liq">${fmtC('liq',lq)}</b></div></aside>
   </section>
   ${m.tot?'<div class="banner">Este mes trae solo totales de tu registro anterior. Lo que registres se suma a esos totales.</div>':''}
-  ${(year===String(now.getFullYear())&&i===now.getMonth())?saldosHtml():''}${cierreBarHtml(i)}${avisosHtml(i)}${porPagarHtml(i)}<div class="board" id="board"><div class="kpis bcard bare" data-cid="mk">${kp('Ingreso total','kI',fmt(D.ing))}${kp('Total gastado','kG',fmt(D.gas))}${kp('Total invertido','kV',fmt(D.inv))}${kp('Ahorro del mes','kA',fmt(D.aho))}</div>
+  ${cierreBarHtml(i)}${avisosHtml(i)}${porPagarHtml(i)}<div class="board" id="board"><div class="kpis bcard bare" data-cid="mk">${kp('Ingreso total','kI',fmt(D.ing))}${kp('Total gastado','kG',fmt(D.gas))}${kp('Total invertido','kV',fmt(D.inv))}${kp('Ahorro del mes','kA',fmt(D.aho))}</div>
   <div class="secs">
     ${cierreHtml(i)}
     <section class="card bcard" data-cid="pre" style="--h:var(--h-pre)">${secHead('pre','Presupuesto')}<div class="cb sbody"${isFold('pre')?' hidden':''}><div class="ms" style="margin-bottom:12px">Regla 50/30/20: necesidades, deseos y ahorro, según el grupo de cada gasto.</div>${pr}</div><div class="note" id="psum"></div></section>

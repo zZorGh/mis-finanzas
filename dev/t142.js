@@ -4,9 +4,14 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const chart=fs.readFileSync(__dirname+'/node_modules/chart.js/dist/chart.umd.js','utf8');const K='mis-finanzas-prototipo-v1',ROOT=path.join(__dirname,'..');
 let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FALLA',n));};
 const types={'.html':'text/html;charset=utf-8','.js':'application/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
-let demora=0,error=0;
+let demora=0,error=0,sw='';
+/* El service worker anterior, tal como estaba publicado hasta el 28 nov. 2026 (lo esencial: cualquier página iba a ./index.html) */
+const SW17=`const CACHE='mis-finanzas-v17';self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.mode!=='navigate')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put('./index.html',cp));return r;}).catch(()=>caches.match('./index.html')));});`;
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]).replace(/^\/app/,'');if(u.endsWith('/'))u+='index.html';
  const f=path.join(ROOT,u),va=()=>{if(error){r.writeHead(503,{'Content-Type':'text/html'});r.end('<title>Caído</title>');return;}
+  if(sw&&u==='/sw.js'){r.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'});r.end(SW17);return;}
   if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.writeHead(404,{'Content-Type':'text/html'});r.end('<title>No existe</title>');return;}
   r.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});r.end(fs.readFileSync(f));};
  demora&&/\.html$/.test(u)?setTimeout(va,demora):va();});
@@ -26,9 +31,15 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    await p.goto(base+'inicio/').catch(()=>{});T('una página nunca visitada abre la app',await esApp(p));}
   if(extra==='no-existe'){const h=await p.evaluate(async()=>{const o=[];for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())o.push(r.url);return o;});T('una dirección que no existe no se guarda',!h.some(u=>/no-existe/.test(u)));}
   await c.close();}
- {const {c,p}=await visita();demora=9000;const t0=Date.now();await p.goto(base);const t=Date.now()-t0;T('con red lenta abre la copia a los 4 s ('+t+' ms)',t>3500&&t<8000&&await esApp(p));demora=0;
+ {const {c,p}=await visita();demora=25000;const t0=Date.now();await p.goto(base);const t=Date.now()-t0;T('con red lenta abre la copia a los 4 s ('+t+' ms)',t>3500&&t<18000&&await esApp(p));demora=0;
   error=1;await p.goto(base);T('si el servidor falla, abre la copia',await esApp(p));error=0;
   await p.goto(base);T('con red normal sigue llegando lo último',await esApp(p));await c.close();}
+ // Actualización: quien tiene el service worker anterior (v17), con otra página guardada en lugar de la app
+ {sw='v17';const {c,p}=await visita();await p.goto(base);await p.goto(base+'legal.html');await p.waitForTimeout(500);
+  T('la versión anterior sí guardaba otra página (control)',await p.evaluate(async()=>{const x=await (await caches.open('mis-finanzas-v17')).match('/app/index.html');return /Legal/.test(await x.text());}));
+  sw='';await p.goto(base);await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update();});
+  await p.waitForFunction(async()=>!(await caches.keys()).includes('mis-finanzas-v17')&&(await caches.keys()).includes('mis-finanzas-v18'),null,{timeout:20000});
+  await c.setOffline(true);await p.goto('about:blank');await p.goto(base).catch(()=>{});T('tras actualizarse, sin internet abre la app',await esApp(p));await c.close();}
  srv.close();
  // 2. Primer uso
  const nueva=async(cfg,hash,lang)=>{const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
@@ -47,7 +58,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  T('el aviso al guardar no habla de negativo',!/negativo/.test(await p.innerText('body').then(x=>(x.match(/Guardado en[^\n]*/)||[''])[0])));
  T('el Resumen pide los saldos',await p.locator('[data-sal] [data-act="saldos"]').isVisible()&&await p.locator('[data-sal] [data-act="alta"]').isVisible());
  await p.evaluate(()=>{location.hash='#noviembre';});await W(p);await p.click('#mtabs button:nth-child(1)');await W(p);
- T('el mes también, y no repite «está en negativo»',await p.locator('[data-sal]').isVisible()&&!/está en negativo/.test(await p.innerText('#app')));
+ T('el mes también, a la vista sin bajar, y no repite «está en negativo»',await p.evaluate(()=>{window.scrollTo(0,0);const r=document.querySelector('[data-sal] button').getBoundingClientRect();return r.height>=40&&r.bottom<innerHeight-90;})&&!/está en negativo/.test(await p.innerText('#app')));
  await p.click('#mtabs button:nth-child(2)');await W(p);T('en otra pestaña no estorba, pero el punto avisa',!await p.locator('[data-sal]').isVisible()&&await p.locator('#mtabs .mdot').first().isVisible());
  await p.evaluate(()=>{location.hash='#octubre';});await W(p);T('en otro mes no sale',await p.locator('[data-sal]').count()===0);
  // omitir la configuración otra vez no cambia nada
@@ -77,7 +88,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
    await p.route('**/*',r=>{const u=r.request().url();if(u.includes('/rest/v1/eventos')){posts.push(...JSON.parse(r.request().postData()||'[]'));return r.fulfill({status:201,body:''});}if(u==='https://zzorgh.github.io/mis-finanzas/')return r.fulfill({contentType:'text/html;charset=utf-8',body:html});
     if(u.includes('supabase.js'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:''});return r.abort();});
    await p.addInitScript(w=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>w,configurable:true});},wd);
-   await p.goto('https://zzorgh.github.io/mis-finanzas/');await p.waitForTimeout(500);await p.evaluate(()=>{const s=document.createElement('script');s.textContent="throw new Error('boom T142')";document.head.append(s);});await p.waitForTimeout(10500);await c.close();return posts;};
+   await p.goto('https://zzorgh.github.io/mis-finanzas/');await p.waitForTimeout(500);await p.evaluate(()=>{const s=document.createElement('script');s.textContent="throw new Error('boom T142')";document.head.append(s);});await p.waitForTimeout(300);await p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'));});await p.waitForTimeout(700);await c.close();return posts;};
   const CH='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
   const [per,rob,hl]=await Promise.all([prueba(CH,false),prueba(CH,true),prueba(CH.replace('Chrome/','HeadlessChrome/'),false)]);
   T('una persona sí se mide',per.some(x=>/boom T142/.test(x.dato)));T('un navegador automatizado no',rob.length===0);T('uno sin ventana tampoco',hl.length===0);

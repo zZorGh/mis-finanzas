@@ -15,9 +15,14 @@ function presetSrc(){
 function sinSaldos(){
   return Object.keys(S).every(y=>(S[y]||[]).every(m=>!m||(!(m.lb&&!Array.isArray(m.lb))&&!(m.liq||[]).some(r=>(+r.m||0)>0.004)&&!(m.ing||[]).some(r=>+r._d<0))));
 }
-function saldosHtml(){
+function faltanSaldos(){
   const m=S[String(now.getFullYear())][now.getMonth()];
-  if(!(m.liq||[]).some(r=>liqVis(r)&&(+r.m||0)<-0.004)||!sinSaldos())return'';
+  return (m.liq||[]).some(r=>liqVis(r)&&(+r.m||0)<-0.004)&&sinSaldos();
+}
+/* En el mes va dentro del encabezado, junto al saldo: como tarjeta quedaba fuera de la pantalla del celular. */
+const saldosMini=()=>faltanSaldos()?'<div class="hsal" data-sal="2"><span>Tus cuentas empezaron en cero.</span><div class="acts"><button type="button" data-act="saldos">Poner mis saldos</button></div></div>':'';
+function saldosHtml(){
+  if(!faltanSaldos())return'';
   return '<section class="welcome card" data-sal="1"><h2>¿Cuánto tienes hoy?</h2><p class="ms">Tus cuentas empezaron en cero, por eso salen en negativo. Escribe el saldo que ves ahora en tu app o tu billetera y todo cuadra.</p><div class="qa"><button type="button" class="b p" data-act="saldos">Poner mis saldos</button><button type="button" class="b" data-act="alta">Configurar paso a paso</button></div></section>';
 }
 function shortInfo(){

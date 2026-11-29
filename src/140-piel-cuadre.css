@@ -31,6 +31,7 @@ button.primary,.btn-p,.sheet .save,[data-s="save"],#fab{border-radius:3px;box-sh
 .liq .hero-l,.liq-h .hero-l{color:var(--hoja-s)}
 .liq-list li{border-bottom:1px dashed var(--hoja-l)!important}
 .liq-list b,.liq-t b{font-family:var(--font-num);font-weight:500;color:var(--hoja-t)}
+.liq-list b.neg{color:var(--bad)}
 .liq-list span,.liq-list button{color:var(--hoja-t)!important}
 .liq-t{border-top:1px dashed var(--hoja-l)!important;margin-top:4px}
 .liq-t b{font-weight:600;border-bottom:3px double var(--hoja-t);padding-bottom:2px}
