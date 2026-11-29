@@ -134,6 +134,8 @@ function applyRemote(rows,conf){
 }
 const chipText=()=>({idle:'Conectar',loading:'Cargando…',saving:'Guardando…',saved:'Guardado '+new Date(sync.at).toLocaleTimeString((LANG==='en'?'en-US':'es-PE'),{hour:'2-digit',minute:'2-digit'}),dirty:'Sin guardar',error:'Reintentar',conflict:'Conflicto'})[sync.state]||'Hoja';
 function updateChip(){
+  /* Con sesión, mientras llegan los datos no se dice «0 de 3» a quien ya tiene cuenta */
+  {const i=document.querySelector('#app .ini');if(i){const c=!!sbUser&&!sync.ready;i.classList.toggle('carga',c);const x=i.querySelector('.ini-c');if(x)x.hidden=!c;}}
   avisoConflicto();
   const c=document.getElementById('syn');
   if(c){c.hidden=!backend;c.textContent=chipText();c.dataset.s=sync.state;c.title=sync.msg||'Tu cuenta';c.setAttribute('aria-label','Guardado en tu cuenta: '+chipText());}

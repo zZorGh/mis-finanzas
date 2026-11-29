@@ -65,7 +65,7 @@ function render1(){
   document.body.classList.toggle('edit',edit);
   document.getElementById('hdr').innerHTML=header();{const bn=document.getElementById('bnav');if(bn)bn.innerHTML=bnavHtml();}
   const ap=document.getElementById('app');ap.dataset.v=view==='capturar'?'c':view==='resumen'?'r':view==='ajustes'?'a':'m';
-  ap.innerHTML=(view==='capturar'?viewCapturar():view==='ajustes'?viewAjustes():(edit?editBar():'')+(view==='resumen'?viewResumen():viewMes(view)));
+  ap.innerHTML=(view==='capturar'?viewCapturar():view==='ajustes'?viewAjustes():(edit&&!(view==='resumen'&&sinMovs())?editBar():'')+(view==='resumen'?viewResumen():viewMes(view)));
   tagMes(ap);
   updateChip();
   applyLayout();

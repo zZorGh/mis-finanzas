@@ -25,20 +25,21 @@ function recentCount0(days){
 /* Nadie registró nada todavía (en ningún año): en vez de gráficos vacíos, los primeros pasos. */
 function sinMovs(){return YEARS.every(y=>S[y].every(m=>!dv(m).on));}
 function viewInicio(){
-  const m=S[String(now.getFullYear())][now.getMonth()],saldos=!sinSaldos();
+  const m=S[String(now.getFullYear())][now.getMonth()],saldos=!sinSaldos(),compra=YEARS.some(y=>S[y].some(x=>CARDS.some(k=>(x[k]||[]).some(r=>+r.m))));
   const pasos=[
     [saldos,'Pon cuánto tienes hoy','Yape, Plin, efectivo y tus tarjetas. Toma un minuto.','Configurar mis cuentas','data-act="alta"'],
-    [false,'Registra un ingreso o un gasto','El saldo de la cuenta que elijas se actualiza solo.','Registrar movimiento','data-act="new"'],
+    [compra,'Registra tu primer movimiento','El saldo de la cuenta que elijas se actualiza solo.','Registrar movimiento','data-act="new"'],
     [(cfg.rec||[]).length>0,'Agrega lo que pagas cada mes','Alquiler, internet o el colegio: verás cuánto falta y cuándo toca.','Agregar gasto fijo','data-act="altafijo"']];
   const n=pasos.filter(p=>p[0]).length,sig=pasos.findIndex(p=>!p[0]);
   return `<div class="ini">
   <section class="hero"><div><div class="hero-k">${saldos?MES[now.getMonth()]+' '+now.getFullYear():'Primeros pasos'}</div>${saldos?'<h1>Vas bien</h1>':'<h1 data-notr aria-label="'+esc(T('Bienvenido a MiS²oles').replace('MiS²oles','MiSoles'))+'">'+T('Bienvenido a MiS²oles').replace('MiS²oles','Mi<span class="sw">S<sup class="sq">2</sup></span>oles')+'</h1>'}</div>
     ${saldos?'<div><div class="hero-l">Tienes disponible</div><div class="hero-v">'+fmtC('liq',sum(m.liq))+'</div></div>':''}
-    <div class="hint">${saldos?'Registra tu primer movimiento y aquí verás en qué se va tu dinero.':'En tres pasos sabrás cuánto tienes y en qué se va tu dinero.'}</div></section>
+    <div class="hint">${saldos||compra?(compra?'Tu compra con tarjeta está en su mes. Con tu primer ingreso o gasto verás aquí en qué se va tu dinero.':'Registra tu primer movimiento y aquí verás en qué se va tu dinero.'):'En tres pasos sabrás cuánto tienes y en qué se va tu dinero.'}</div></section>
   <section class="welcome card"><div class="ini-h"><h2>Tus primeros pasos</h2><span class="ms">${n} de 3 listos</span></div>
     <ol class="ini-p">${pasos.map((p,k)=>'<li class="'+(p[0]?'ok':k===sig?'sig':'')+'"><i aria-hidden="true">'+(p[0]?'✓':k+1)+'</i><div><b>'+p[1]+'</b><span class="ms">'+(p[0]?'Listo':p[2])+'</span></div>'+(p[0]?'':'<button type="button" class="b'+(k===sig?' p':'')+'" '+p[4]+'>'+p[3]+'</button>')+'</li>').join('')}</ol></section>
   <section class="card ini-v"><h2 class="ttl">Lo que verás aquí</h2><ul>${[['--c-hor','En qué se va tu dinero','Necesidades, deseos y ahorro, por concepto.'],['--c-ing','Cómo va cada mes','Lo que entró, lo que gastaste y lo que ahorraste.'],['--c-aho','Tu fondo de emergencia','Cuánto llevas y cuánto te falta.'],['--c-inv','Tu año completo','Este año contra el anterior, en un reporte que puedes descargar.']].map(x=>'<li><i style="background:var('+x[0]+')" aria-hidden="true"></i><div><b>'+x[1]+'</b><span class="ms">'+x[2]+'</span></div></li>').join('')}</ul></section>
   <section class="card ini-f"><div><b>¿Ya llevas tus gastos en otro lado?</b><span class="ms">Sube el archivo de tu banco (CSV o Excel) y elige qué guardar.</span></div><div class="qa"><button type="button" class="b" data-ini="imp">Importar del banco</button><button type="button" class="b" data-goto="ajustes">Abrir ajustes</button></div></section>
+  <section class="card ini-c" role="status" hidden><b>Trayendo los datos de tu cuenta…</b></section>
   </div>`;
 }
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-ini="imp"]')))return;location.hash='#ajustes';
