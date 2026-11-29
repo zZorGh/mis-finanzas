@@ -1030,12 +1030,13 @@ h1,.bt{letter-spacing:-.025em}
   #hdr .tabs .tab{padding-left:9px;padding-right:9px}
   #hdr .ctl{grid-column:3;grid-row:1;flex-wrap:nowrap}
 }
-/* Entre 1340 y 1439 px se aprieta un poco para que entre con la sesión iniciada */
-@media (min-width:1340px) and (max-width:1439px){
-  #hdr{column-gap:10px;padding-left:12px;padding-right:12px}
-  #hdr .tabs{gap:0}#hdr .tabs .tab{padding-left:7px;padding-right:7px}
-  #hdr .ctl{gap:6px}#hdr .ctl button,#hdr .ctl select,#hdr .ctl .caplink{padding-left:9px;padding-right:9px}
+/* Entre 1340 y 1499 px se aprieta un poco para que entre con la sesión iniciada */
+@media (min-width:1340px) and (max-width:1499px){
+  #hdr{column-gap:8px;padding-left:12px;padding-right:12px}
+  #hdr .tabs{gap:0}#hdr .tabs .tab{padding-left:5px;padding-right:5px}
+  #hdr .ctl{gap:5px}#hdr .ctl button,#hdr .ctl select,#hdr .ctl .caplink{padding-left:8px;padding-right:8px}
 }
+@media (min-width:1420px) and (max-width:1499px){#hdr .tabs .tab{padding-left:8px;padding-right:8px}}
 /* Registro en escritorio: más ancho y compacto para no tener que bajar. Solo la pantalla rápida y el formulario completo;
    el asistente por pasos y Automático siguen angostos (una decisión por pantalla). */
 @media (min-width:900px){
@@ -3364,7 +3365,7 @@ const SB_URL=ES_PROD?'https://lmjhlghwthydpeismulb.supabase.co':'https://qfnqqhw
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.11.29.1';
+const TRACK_DEFAULT=true,APPV='2026.11.29.2';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
