@@ -28,7 +28,7 @@ let ok=0,bad=0;const T=(n,c,x)=>{c?ok++:(bad++,console.log('FALLA',n,x===undefin
  T('ahora lo principal es registrar',await p.locator('.ini .b.p').getAttribute('data-act')==='new');
  T('los gastos fijos siguen',(await g(p)).cfg.rec.length===2);
  await p.locator('.ini .b.p').click();await p.waitForSelector('#sheet');await p.fill('#sa','18');await p.fill('#sd','Taxi');await p.click('#ssrc [data-src="liq:0"]');await W(p);await p.click('#sheet [data-s=save]');await W(p);
- T('con el primer movimiento llega el Resumen completo',await p.locator('.ini').count()===0&&await p.locator('#app canvas').count()>5&&await p.locator('#ed').count()===1);
+ T('con el primer movimiento llega el Resumen',await p.locator('.ini').count()===0&&await p.locator('#board').count()===1&&await p.locator('#ed').count()===1);
  await p.locator('#toast [data-undo]').click();await W(p);T('al deshacerlo vuelven los primeros pasos',await p.locator('.ini').count()===1);
  await p.selectOption('#yr','2025');await W(p);T('también con otro año elegido',await p.locator('.ini').count()===1);
  await p.click('[data-ini="imp"]');await W(p);T('importar lleva a su botón en Ajustes',/#ajustes/.test(p.url())&&await p.evaluate(()=>document.activeElement.id==='imp-open'));

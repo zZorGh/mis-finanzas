@@ -29,13 +29,20 @@ const cwid=id=>(L().c[id]||{}).w||DEFW[grp()][id]||12;
 const ctype=(id,def)=>{const t=(L().c[id]||{}).ty;return (TYPES[id]||[]).indexOf(t)>=0?t:def;};
 let edit=false;
 
+/* Con pocos datos faltan tarjetas: cada fila se reparte para no dejar huecos. El ancho que la persona eligió se respeta y no se guarda nada. */
+function anchosPoco(cards){
+  const W={},libre=c=>!(L().c[c.dataset.cid]||{}).w;let fila=[],s=0;
+  const cierra=()=>{const f=fila.filter(libre);let r=12-s;if(r>0&&f.length){const t=f.reduce((a,c)=>a+W[c.dataset.cid],0),falta=r;f.forEach((c,i)=>{const x=i===f.length-1?r:Math.round(falta*W[c.dataset.cid]/t);W[c.dataset.cid]+=x;r-=x;});}fila=[];s=0;};
+  cards.forEach(c=>{const id=c.dataset.cid,l=L().c[id]||{};if(l.hide||l.del)return;const w=cwid(id);if(s+w>12)cierra();W[id]=w;fila.push(c);s+=w;});cierra();
+  return W;
+}
 function applyLayout(){
   const board=document.getElementById('board');if(!board)return;
   const l=L(),cards=[].slice.call(board.querySelectorAll('.bcard')),order=l.order||[];
   const idx=c=>{const i=order.indexOf(c.dataset.cid);return i<0?1e6+cards.indexOf(c):i;};
-  cards.slice().sort((a,b)=>idx(a)-idx(b)).forEach(c=>board.appendChild(c));
+  const orden=cards.slice().sort((a,b)=>idx(a)-idx(b)),W=board.hasAttribute('data-poco')?anchosPoco(orden):{};orden.forEach(c=>board.appendChild(c));
   cards.forEach(c=>{
-    const id=c.dataset.cid,s=l.c[id]||{},w=cwid(id);
+    const id=c.dataset.cid,s=l.c[id]||{},w=W[id]||cwid(id);
     if(s.del){c.remove();return;}
     c.style.setProperty('--w',w);c.classList.toggle('w-s',w<6);
     c.hidden=!!s.hide;

@@ -5,7 +5,7 @@ function faltaAnual(D){const v=D.reduce((a,x)=>a+x.fij+x.hor+x.inv+x.aho-x.ing,0
 function insights(){
   const out=[],ms=S[year].map(dv),cur=(year===String(now.getFullYear()))?now.getMonth():-1;
   const wi=ms.filter(x=>x.ing>0);
-  if(wi.length){const r2=wi.reduce((a,x)=>a+x.aho/x.ing,0)/wi.length;out.push('Tu tasa de ahorro promedio este año es '+pct(r2)+'.');}
+  if(wi.length){const r2=wi.reduce((a,x)=>a+x.aho/x.ing,0)/wi.length;if(r2||wi.length>1)out.push('Tu tasa de ahorro promedio este año es '+pct(r2)+'.');}
   if(cur>0&&ms[cur].on){const a=ms[cur].hor,b=ms[cur-1].hor;if(b>0){const d=Math.round((a-b)/b*100);out.push('En gastos cotidianos vas '+(d>=0?'+'+d:d)+'% frente a '+MES[cur-1].toLowerCase()+'.');}}
   let bi=-1,bp=0;ms.forEach((x,i)=>{if(x.ing>0&&x.aho/x.ing>bp){bp=x.aho/x.ing;bi=i;}});
   if(bi>=0)out.push('Tu mejor mes de ahorro fue '+MES[bi].toLowerCase()+' ('+pct(bp)+').');
@@ -44,9 +44,30 @@ function viewInicio(){
 }
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-ini="imp"]')))return;location.hash='#ajustes';
   let n=0;const va=()=>{const b=document.getElementById('imp-open');if(b){b.scrollIntoView({block:'center'});b.focus({preventScroll:true});}else if(n++<40)requestAnimationFrame(va);};requestAnimationFrame(va);});
+/* Con uno o dos meses con datos, qué tarjetas del Resumen aún no dicen nada (un gráfico con un solo punto, un eje vacío).
+   Devuelve null con tres meses o más, o al personalizar (ahí se ven todas, así el orden guardado siempre está completo). */
+function pocosDatos(D){
+  const n=D.filter(x=>x.on).length;if(n>2||edit)return null;
+  const con=f=>D.filter(f).length,q={},capital=D.some(x=>x.sAho||x.inv),ahorro=D.some(x=>x.aho);
+  if(n<2)q.r1=1;
+  if(con(x=>x.ing>0)<2||!ahorro)q.r2=1;
+  if(con(x=>x.hor>0)<2)q.r3=1;
+  if(['fij','hor','aho','inv'].filter(k=>D.reduce((a,x)=>a+x[k],0)>0).length<3)q.r4=1;
+  const on=YEARS.filter(y=>S[y].some(m=>dv(m).on));if(on.length<2||!on.some(y=>S[y].some(m=>dv(m).aho)))q.r5=1;
+  if(!con(x=>x.ing>0))q.r6=1;
+  if(n<2||!capital)q.r7=1;
+  const luego=[];
+  if(n){
+    if(q.r1)luego.push(['Con un segundo mes','Cómo cambian tu ingreso, tus gastos y tu ahorro de un mes a otro.']);
+    if(q.r6)luego.push(['Con un ingreso','A dónde va lo que ganas y cuánto te queda.']);
+    if(!ahorro&&!capital)luego.push(['Con un ahorro o una inversión','Cuánto guardas de tu ingreso y cómo crece.']);
+    if(luego.length&&q.r5)luego.push(['Con otro año','Lo ahorrado en un año contra otro.']);
+  }
+  return{n,q,luego};
+}
 function viewResumen(){
   if(sinMovs())return viewInicio();
-  const ms=S[year],D=ms.map(dv),any=D.some(x=>x.on),nOn=D.filter(x=>x.on).length;
+  const ms=S[year],D=ms.map(dv),any=D.some(x=>x.on),nOn=D.filter(x=>x.on).length,poco=pocosDatos(D),q=poco?poco.q:{};
   const gas=D.reduce((a,x)=>a+x.gas,0),aho=D.reduce((a,x)=>a+x.aho,0),inv=D.reduce((a,x)=>a+x.inv,0);
   let bi=-1,bp=0;D.forEach((x,i)=>{if(x.ing>0&&x.aho/x.ing>bp){bp=x.aho/x.ing;bi=i;}});
   const fm=D.filter(x=>x.fij>0),avg=fm.length?fm.reduce((a,x)=>a+x.fij,0)/fm.length:0;
@@ -54,10 +75,11 @@ function viewResumen(){
   const kp=(l,v,s)=>`<div class="kpi"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`;
   const emp=t=>`<div class="empty">${t}</div>`;
   const nodata='Todavía no hay datos en '+year+'. Abre un mes y registra el primer movimiento.';
-  const chartCard=(t,cap,id,extra,small)=>`<section class="card bcard" data-cid="${id}"><div class="cb"><h2 class="ttl">${t}</h2><div class="cap">${cap}</div>${any?`<div class="cw${small?' s':''}"><canvas id="${id}" role="img" aria-label="${t}"></canvas></div>${extra||''}`:emp(nodata)}</div></section>`;
+  const chartCard=(t,cap,id,extra,small)=>q[id]?'':`<section class="card bcard" data-cid="${id}"><div class="cb"><h2 class="ttl">${t}</h2><div class="cap">${cap}</div>${any?`<div class="cw${small?' s':''}"><canvas id="${id}" role="img" aria-label="${t}"></canvas></div>${extra||''}`:emp(nodata)}</div></section>`;
   const lg=(arr)=>`<div class="lg">${arr.map(a=>`<span><i style="background:${a[1]}"></i>${a[0]}</span>`).join('')}</div>`;
   const today=(year===String(now.getFullYear()))?now.getMonth():-1;
-  const cards=D.map((x,i)=>{
+  const mesOtro=i=>poco&&any&&!D[i].on&&i!==today,otros=D.filter((x,i)=>mesOtro(i)).length;
+  const tarjetas=D.map((x,i)=>{
     const ing=x.ing,w=v=>ing>0?Math.max(0,Math.min(100,v/ing*100)):0;
     let st='';
     if(i===today)st='<span class="pill acc">Mes actual</span>';
@@ -66,21 +88,31 @@ function viewResumen(){
     else if(!x.on)st='<span class="pill">Sin datos</span>';
     return `<a class="mcard${x.on?'':' off'}" href="#${SLUG[i]}"><div class="mh"><b>${MES[i]}</b>${st}</div><div class="mvk">Ingreso</div><div class="mv">${fmt(ing)}</div>
     <div class="pbar" aria-hidden="true"><span style="width:${w(x.fij)}%;background:var(--c-fij)"></span><span style="width:${w(x.hor)}%;background:var(--c-hor)"></span><span style="width:${w(x.aho)}%;background:var(--c-aho)"></span><span style="width:${w(x.inv)}%;background:var(--c-inv)"></span></div>
-    <div class="ms">${ing>0?'Ahorro '+pct(x.aho/ing)+' · Gastado '+fmt(x.gas):'Sin movimientos'}</div></a>`;}).join('');
+    <div class="ms">${ing>0?'Ahorro '+pct(x.aho/ing)+' · Gastado '+fmt(x.gas):x.on?'Gastado '+fmt(x.gas):'Sin movimientos'}</div></a>`;}),cards=tarjetas.filter((x,i)=>!mesOtro(i)).join('');
+  /* Con pocos datos: solo cifras que dicen algo, y lo disponible en vez de «Tienes ahorrado S/ 0.00» */
+  const kpis=()=>{const a=[],ing=D.reduce((s,x)=>s+x.ing,0);
+    if(gas)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos'));
+    if(aho)a.push(kp('Ahorro neto del año',(aho>0?'+':'')+fmt(aho),aho<0?'Sacaste más de lo que guardaste':'Lo que creció tu ahorro'));
+    if(inv)a.push(kp('Invertido',fmt(inv),'Suma de los meses'));
+    if(bi>=0&&nOn>1)a.push(kp('Mejor mes de ahorro',MES[bi],pct(bp)+' del ingreso'));
+    if(!ing&&!a.length)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos'));
+    if(ing&&a.length<4)a.unshift(kp('Ingreso del año',fmt(ing),'Suma de los meses'));
+    return a.join('');};
+  const sinAho=poco&&any&&!saldo,disp=sinAho&&today>=0&&!sinSaldos();
   return `${saldosHtml()}
   <section class="hero">
     <div class="hero-top"><div><div class="hero-k">${year}</div><h1>Resumen</h1></div></div>
-    <div><div class="hero-l">Tienes ahorrado</div><div class="hero-v">${fmt(saldo)}</div></div>
+    ${sinAho?`<div><div class="hero-l">${disp?'Tienes disponible':'Gastado en el año'}</div><div class="hero-v">${disp?fmtC('liq',sum(S[year][today].liq)):fmt(gas)}</div></div>`:`<div><div class="hero-l">Tienes ahorrado</div><div class="hero-v">${fmt(saldo)}</div></div>
     <div class="hbar hfondo" aria-hidden="true"><span style="width:${Math.min(100,prog*100)}%;background:var(--c-aho)"></span></div>
-    <div class="hleg hfondo"><span>Fondo de emergencia: ${Math.round(prog*100)}% de ${fmt(meta)}</span></div>
-    <div class="hint">${any?nOn+(nOn===1?' mes':' meses')+' con datos'+(recentCount(7)?' · '+recentCount(7)+(recentCount(7)===1?' movimiento':' movimientos')+' en los últimos 7 días':'')+'. Toca una barra o una tarjeta para abrir el mes.':'Año sin movimientos todavía.'}</div>
+    <div class="hleg hfondo"><span>Fondo de emergencia: ${Math.round(prog*100)}% de ${fmt(meta)}</span></div>`}
+    <div class="hint">${any?nOn+(nOn===1?' mes':' meses')+' con datos'+(recentCount(7)?' · '+recentCount(7)+(recentCount(7)===1?' movimiento':' movimientos')+' en los últimos 7 días':'')+(q.r1?'. Toca la tarjeta de un mes para abrirlo.':'. Toca una barra o una tarjeta para abrir el mes.'):'Año sin movimientos todavía.'}</div>
     ${any?'<div class="acts"><button type="button" data-act="buscar" aria-haspopup="dialog">Buscar movimientos</button><button type="button" data-act="rep">Descargar reporte (PDF o Excel)</button></div>':''}
   </section>
-  <div class="board" id="board">
+  <div class="board" id="board"${poco?' data-poco=""':''}>
   <section class="card bcard" data-cid="rf"><div class="cb"><h2 class="ttl">Fondo de emergencia</h2>
     ${meta>0?`<div class="fond"><b>${Math.round(prog*100)}%</b><span class="ms">${fmt(saldo)} ahorrados de una meta de ${fmt(meta)} (${cfg.meses} meses de gastos fijos)</span></div><div class="meter" role="img" aria-label="Avance del fondo de emergencia"><div style="width:${Math.min(100,prog*100)}%"></div></div><div class="ms" style="margin-top:8px">${fondoPlan(meta,saldo)}</div>${prog<1?`<label class="fld" style="margin-top:10px;max-width:220px">Fecha para llegar a la meta<input type="month" data-cfgt="fondoMes" value="${esc(cfg.fondoMes||'')}"></label>`:''}`:emp('Carga tus gastos fijos para calcular la meta del fondo.')}
   </div></section>
-  <div class="kpis bcard bare" data-cid="rk">${kp('Gastado en el año',fmt(gas),'Fijos más cotidianos')}${kp('Ahorro neto del año',(aho>0?'+':'')+fmt(aho),aho<0?'Sacaste más de lo que guardaste':'Lo que creció tu ahorro')}${kp('Invertido',fmt(inv),'Suma de los meses')}${kp('Mejor mes de ahorro',bi>=0?MES[bi]:'Sin datos',bi>=0?pct(bp)+' del ingreso':'')}</div>
+  <div class="kpis bcard bare" data-cid="rk">${poco&&any?kpis():`${kp('Gastado en el año',fmt(gas),'Fijos más cotidianos')}${kp('Ahorro neto del año',(aho>0?'+':'')+fmt(aho),aho<0?'Sacaste más de lo que guardaste':'Lo que creció tu ahorro')}${kp('Invertido',fmt(inv),'Suma de los meses')}${kp('Mejor mes de ahorro',bi>=0?MES[bi]:'Sin datos',bi>=0?pct(bp)+' del ingreso':'')}`}</div>
   ${(cfg.metas&&cfg.metas.length)?`<section class="card bcard" data-cid="mg"><div class="cb"><h2 class="ttl">Metas de ahorro</h2><div class="cap">Progreso de cada meta, según los ahorros que le asignaste.</div>${cfg.metas.map(gm=>{const pr=metaProg(gm.n),ob=+gm.o||0,pc=ob>0?Math.min(100,pr/ob*100):0;return `<div class="metarow"><div class="l"><b>${esc(gm.n)}</b><span class="ms">${fmt(pr)}${ob>0?' de '+fmt(ob):''}</span></div><div class="meter"><div style="width:${pc}%;background:var(--c-aho)"></div></div><div class="ms">${ob>0?(pr>=ob?'¡Meta cumplida!':'Faltan '+fmt(ob-pr)+' ('+Math.round(pc)+'%)'):'Sin objetivo fijado'}</div></div>`;}).join('')}</div></section>`:''}
   <div class="g2">
     ${chartCard('Ingreso, gastado y ahorrado','Ingreso, gasto y ahorro de cada mes. El saldo que sobra de un mes no se suma al siguiente.','r1',lg([['Ingreso','var(--c-ing)'],['Gastado','var(--c-gas)'],['Ahorrado','var(--c-aho)']]))}
@@ -95,7 +127,7 @@ function viewResumen(){
   ${chartCard('A dónde fue tu ingreso','Cómo se repartió el ingreso del año: gastos, inversión, ahorro y lo que quedó disponible.'+(faltaAnual(D)>0?' Faltó '+fmt(faltaAnual(D))+': salió más de lo que entró en el año.':''),'r6')}
   ${chartCard('Capital acumulado','Tu saldo de ahorros más lo invertido en el año, mes a mes.'+(year===String(now.getFullYear())?' El tramo punteado es el mes en curso.':''),'r7')}
   ${chartCard('Año contra año','Lo ahorrado en cada mes, un año contra otro.','r5','',true)}
-  <section class="bcard bare" data-cid="rm"><h2 class="ttl" style="margin:0 0 10px">Meses de ${year}</h2><div class="mgrid">${cards}</div></section>
+${poco&&poco.luego.length?`<section class="card bcard" data-cid="lg"><div class="cb"><h2 class="ttl">Más adelante verás aquí</h2><ul class="lueg">${poco.luego.map(x=>`<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ul></div></section>`:''}<section class="bcard bare" data-cid="rm"><h2 class="ttl" style="margin:0 0 10px">Meses de ${year}</h2><div class="mgrid">${cards}</div>${otros?`<details class="mas-m"><summary>${otros===1?'Ver el mes sin datos':'Ver los '+otros+' meses sin datos'}</summary><div class="mgrid">${tarjetas.filter((x,i)=>mesOtro(i)).join('')}</div></details>`:''}</section>
   <section class="card bcard" data-cid="ra"><div class="cb aj-link"><div><h2 class="ttl">Ajustes</h2><div class="cap">Estilo, cuentas y tarjetas, metas, reportes y copias de tus datos.</div></div><button type="button" class="b" data-goto="ajustes">Abrir ajustes</button></div></section>
   </div>`;
 }
