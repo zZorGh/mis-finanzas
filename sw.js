@@ -1,6 +1,6 @@
 /* Service worker: la app siempre trae lo último de la red; el caché es solo para
    abrir sin conexión (muestra tus últimos datos locales). */
-const CACHE = 'mis-finanzas-v17';
+const CACHE = 'mis-finanzas-v18';
 const PREF = 'misoles-pref';
 const SHARE = 'misoles-share';
 /* Librerías pesadas de reportes: no se precargan; se guardan la primera vez que se usan. */
@@ -16,8 +16,35 @@ const ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'
 ];
+/* Solo la app se guarda como './index.html'. La landing, la página legal y las direcciones que no existen van por su cuenta:
+   si se guardaran ahí, sin internet se abriría esa página en vez de la app. */
+const RAIZ = new URL(self.registration.scope).pathname;
+const esApp = url => url.origin === location.origin && (url.pathname === RAIZ || url.pathname === RAIZ + 'index.html');
+const sirve = r => !!(r && r.status === 200 && r.type === 'basic' && !r.redirected);
+const guarda = (clave, r) => { if (!sirve(r)) return Promise.resolve(); const cp = r.clone(); return caches.open(CACHE).then(c => c.put(clave, cp)).catch(() => {}); };
+const LENTO = 4000;
+/* Red primero. Si la red falla o no responde en LENTO ms, lo guardado (la copia nueva se guarda igual, para la próxima vez). */
+async function pagina(e, clave) {
+  const red = fetch(e.request).then(r => ({ r, g: guarda(clave, r) }));
+  e.waitUntil(red.then(x => x.g).catch(() => {}));
+  const hay = await caches.open(CACHE).then(c => c.match(clave)).catch(() => undefined);
+  if (!hay) return (await red).r;
+  let t;
+  const espera = new Promise(ok => { t = setTimeout(() => ok(null), LENTO); });
+  try {
+    const x = await Promise.race([red, espera]);
+    if (x && x.r.status < 500) return x.r;
+  } catch (_) {} finally { clearTimeout(t); }
+  return hay;
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    /* La app queda guardada desde la primera visita */
+    await fetch('./', { cache: 'no-cache' }).then(r => sirve(r) ? c.put('./index.html', r) : null).catch(() => {});
+    await c.addAll(ASSETS).catch(() => {});
+    self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== PREF && k !== SHARE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -39,17 +66,10 @@ self.addEventListener('fetch', e => {
   // La API de Supabase (auth y datos) siempre a la red, nunca cacheada.
   if (url.hostname.endsWith('supabase.co') && url.pathname !== '/') return;
 
-  const isPage = req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('/'))
-    || url.pathname.endsWith('index.html');
-
-  if (isPage) {
-    // Red primero: siempre lo último; si no hay internet, lo último cacheado.
-    e.respondWith(
-      fetch(req).then(resp => {
-        try { const cp = resp.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); } catch (_) {}
-        return resp;
-      }).catch(() => caches.match('./index.html').then(r => r || caches.match(req)))
-    );
+  if (esApp(url)) { e.respondWith(pagina(e, './index.html')); return; }
+  if (req.mode === 'navigate') {
+    // Otras páginas del sitio: cada una con su propia copia; si nunca se visitó, sin internet se abre la app.
+    e.respondWith(pagina(e, url.origin + url.pathname).catch(() => caches.match('./index.html').then(r => r || Response.error())));
     return;
   }
   // Recursos estáticos (scripts, íconos): caché primero, rápido.

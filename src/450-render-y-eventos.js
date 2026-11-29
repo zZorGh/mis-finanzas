@@ -16,13 +16,13 @@ function mtabsHtml(){return '<div id="mtabs0"></div><nav class="mtabs" id="mtabs
    Cuenta «Para tener en cuenta», la franja de cierre y lo de «Por pagar» que vence hoy o ya venció. */
 function mtabsAviso(){
   const d=document.querySelector('#mtabs .mdot');
-  if(d){const hay=!document.querySelector('#app .avcard,#app .ciebar,#app .ppcard .late,#app .ppcard .today');if(d.hidden!==hay)d.hidden=hay;}
+  if(d){const hay=!document.querySelector('#app .avcard,#app .ciebar,#app [data-sal],#app .ppcard .late,#app .ppcard .today');if(d.hidden!==hay)d.hidden=hay;}
 }
 function tagMes(ap){
   if(typeof view!=='number'){delete ap.dataset.mtab;return;}
   ap.dataset.mtab=mesTab;
   ap.querySelectorAll('.bcard[data-cid]').forEach(c=>{const g=TABMAP[c.dataset.cid];if(g)c.dataset.t=g;});
-  ap.querySelectorAll('.ppcard,.avcard,.ciebar').forEach(c=>{c.dataset.t='resumen';});
+  ap.querySelectorAll('.ppcard,.avcard,.ciebar,[data-sal]').forEach(c=>{c.dataset.t='resumen';});
 }
 function setMesTab(id){
   if(!MTABS.some(x=>x[0]===id))return;mesTab=id;try{localStorage.setItem(KEY+'-tab',id);}catch(e){}
@@ -142,6 +142,7 @@ app.addEventListener('click',e=>{
   if(d.act==='adep'||d.act==='aret'||d.act==='aadj'||d.act==='anew'){openSheet();ent.t='aho';ent.ax=d.act==='aret'?'ret':d.act==='adep'?'dep':'aj';ent.from=d.acct?'aho:'+d.acct:(d.act==='anew'?'aho:+':'');syncSheet();const sa=document.getElementById('sa');if(sa)sa.focus();return;}
   if(d.pay!==undefined){payRec(+d.pay);return;}
   if(d.vp!==undefined&&typeof view==='number'){const [ix,vv]=String(d.vp).split(':'),rw=S[year][view].hor[+ix];if(rw){const nv=+vv;if(rw.v===nv)delete rw.v;else rw.v=nv;save();render();}return;}
+  if(d.act==='saldos'){liqAlDia();openCuadre(true);return;}
   if(d.act==='alta'){showOnboard(true);return;}
   if(d.act==='hist'){openHist(+d.i);return;}
   if(d.act==='cierre'){openCierre();return;}

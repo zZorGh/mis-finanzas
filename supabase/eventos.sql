@@ -1,4 +1,4 @@
--- Métricas de uso anónimas y errores de la app (PROPUESTA: no aplicada todavía; requiere aprobación del dueño).
+-- Métricas de uso anónimas y errores de la app (aplicado el 16 nov. 2026; los topes de eventos_freno() los reemplaza anti-abuso.sql). Consultas semanales: metricas.sql.
 --
 -- Qué guarda: un id aleatorio del dispositivo (sid), el nombre del evento, un dato corto (modo, paso, tipo de movimiento)
 -- y la versión de la app. Qué NO guarda, nunca: montos, conceptos, nombres de cuentas, correos ni el id del usuario.

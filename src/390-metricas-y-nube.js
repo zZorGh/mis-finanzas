@@ -2,10 +2,12 @@
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.11.28.9';
+const TRACK_DEFAULT=true,APPV='2026.11.28.10';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
-const statsOn=()=>{let v=null;try{v=localStorage.getItem('cuadra-stats');}catch(e){}return v==='1'?true:v==='0'?false:(TRACK_DEFAULT&&!trLocal);};
+/* Tampoco los navegadores automatizados ni los robots que visitan la página. */
+const trRobot=!!navigator.webdriver||/Headless|Lighthouse|bot\b|crawl|spider/i.test(navigator.userAgent||'');
+const statsOn=()=>{let v=null;try{v=localStorage.getItem('cuadra-stats');}catch(e){}return v==='1'?true:v==='0'?false:(TRACK_DEFAULT&&!trLocal&&!trRobot);};
 const sidGet=()=>{try{let s=localStorage.getItem('cuadra-sid');if(!s||s.length<8){const a=new Uint8Array(10);crypto.getRandomValues(a);s=Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('cuadra-sid',s);}return s;}catch(e){return '';}};
 let trQ=[],trT=0,trErr=0;
 function track(ev,dato){
@@ -19,8 +21,9 @@ function trFlush(){
   if(!trQ.length)return;const body=JSON.stringify(trQ);trQ=[];
   try{fetch(SB_URL+'/rest/v1/eventos',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Prefer:'return=minimal'},body}).catch(()=>{});}catch(e){}
 }
+/* «Día activo» = alguien con la sesión abierta; quien solo mira la pantalla de acceso no cuenta. */
 function trDay(){
-  try{if(!statsOn())return;const d=limaD(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  try{if(!statsOn()||(IS_SB&&!sbUser))return;const d=limaD(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
     if(localStorage.getItem('cuadra-stats-day')!==k){localStorage.setItem('cuadra-stats-day',k);track('dia_activo');}}catch(e){}
 }
 const trRuido=/failed to fetch|networkerror|load failed|abort|timeout|network request/i;
@@ -499,7 +502,7 @@ function sbReady(session){
   if(prev&&prev!==session.user.id){wipeLocal();try{localStorage.setItem(OKEY,session.user.id);}catch(e){}location.reload();return;}
   if(!prev){try{localStorage.setItem(OKEY,session.user.id);}catch(e){}}
   authLocked=false;myOwner=session.user.id;
-  sbUser=session.user;backend=supabaseBackend;sync.connected=true;hideAuth();updateChip();mfaRemoto(session).then(u=>{if(u){sbUser=null;backend=null;sync.connected=false;updateChip();showMfaLogin(Object.assign({},session,{user:u}));return;}if(document.getElementById('sb-logout'))render();Promise.resolve(loadFromSheet(true)).then(()=>{recSync();try{if(!cfg.onb&&toRows().length===0)showOnboard();else shareAbrir().then(a=>{if(!a)setTimeout(ofrecerInstalar,1500);});}catch(e){}});});}
+  sbUser=session.user;backend=supabaseBackend;sync.connected=true;hideAuth();updateChip();trDay();mfaRemoto(session).then(u=>{if(u){sbUser=null;backend=null;sync.connected=false;updateChip();showMfaLogin(Object.assign({},session,{user:u}));return;}if(document.getElementById('sb-logout'))render();Promise.resolve(loadFromSheet(true)).then(()=>{recSync();try{if(!cfg.onb&&toRows().length===0)showOnboard();else shareAbrir().then(a=>{if(!a)setTimeout(ofrecerInstalar,1500);});}catch(e){}});});}
 async function sbAuth(mode,email,pass,msgEl,btn){
   if(!sb)return;msgEl.className='ms err';msgEl.textContent='';if(btn)btn.disabled=true;
   try{

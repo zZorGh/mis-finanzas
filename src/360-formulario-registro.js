@@ -11,6 +11,15 @@ function presetSrc(){
 }
 /* ¿Le alcanza a la cuenta? Cubre gastos, pago de tarjeta, depósitos a ahorro y movimientos desde liquidez, y retiros o movimientos desde una cuenta de ahorro.
    Devuelve null si alcanza (o si no aplica); si no, el saldo, lo que falta y otras cuentas de liquidez a las que sí les alcanza. */
+/* Cuenta recién abierta: nunca se puso un saldo ni entró dinero. Ahí «no te alcanza» sería falso: la app no sabe cuánto hay. */
+function sinSaldos(){
+  return Object.keys(S).every(y=>(S[y]||[]).every(m=>!m||(!(m.lb&&!Array.isArray(m.lb))&&!(m.liq||[]).some(r=>(+r.m||0)>0.004)&&!(m.ing||[]).some(r=>+r._d<0))));
+}
+function saldosHtml(){
+  const m=S[String(now.getFullYear())][now.getMonth()];
+  if(!(m.liq||[]).some(r=>liqVis(r)&&(+r.m||0)<-0.004)||!sinSaldos())return'';
+  return '<section class="welcome card" data-sal="1"><h2>¿Cuánto tienes hoy?</h2><p class="ms">Tus cuentas empezaron en cero, por eso salen en negativo. Escribe el saldo que ves ahora en tu app o tu billetera y todo cuadra.</p><div class="qa"><button type="button" class="b p" data-act="saldos">Poner mis saldos</button><button type="button" class="b" data-act="alta">Configurar paso a paso</button></div></section>';
+}
 function shortInfo(){
   const sa=document.getElementById('sa');if(!ent||!sa)return null;
   const amt=parseMonto(sa.value);if(!(amt>0)||(ent.multi&&ent.multi.length>1))return null;
@@ -36,7 +45,7 @@ function shortInfo(){
     const a2=m.liq.map((r,i)=>[i,r]).filter(([i,r])=>'liq:'+i!==id&&(r.c||'').trim()&&(+r.m||0)-rn>=0).slice(0,4).map(([i,r])=>['liq:'+i,r.c.trim(),+r.m||0]);
     if(part>0&&rest>0&&a2.length)sp={part,rest,alts:a2};
   }
-  return{kind,fld,name:name||'Esa cuenta',bal,need,after,alts,sp,amt};
+  return{kind,fld,name:name||'Esa cuenta',bal,need,after,alts,sp,amt,ini:kind==='liq'&&!cfg.bloquearNeg&&sinSaldos()};
 }
 /* ¿La persona eligió completar el pago con otra cuenta, y sigue siendo válido para este monto y esta cuenta? */
 function splitOk(si){
@@ -52,6 +61,7 @@ function splitHtml(sp){
 }
 function shortHtml(si){
   const fm=v=>esc(si.kind==='aho'?fmt(v):fmtC('liq',v));
+  if(si.ini)return '<div class="sst"><span>Aún no pusiste tus saldos</span></div><div class="k">Guarda sin problema. Después te pediré cuánto tienes hoy y tus cuentas quedarán al día.</div>';
   let h='<div class="sst"><span aria-hidden="true">⚠</span><span>No te alcanza el saldo</span></div>';
   h+='<div><span>'+esc(si.name)+'</span> <span class="k">tiene</span> <b>'+fm(si.bal)+'</b> · <span class="k">este movimiento</span> <b>'+fm(si.need)+'</b></div>';
   h+='<div><span class="k">Quedaría en</span> <b class="ng">'+fm(si.after)+'</b></div>';
@@ -75,7 +85,8 @@ function negWarn(){
   const w=document.getElementById('sshort');if(!w||!ent)return;
   const si=shortInfo(),sv=document.querySelector('#sheet [data-s="save"]'),mo=document.querySelector('#sheet [data-s="more"]');
   if(sv&&!sv.dataset.lbl)sv.dataset.lbl=sv.textContent;
-  if(!si){w.classList.remove('on');w.innerHTML='';if(sv){sv.disabled=false;sv.classList.remove('warn');if(sv.dataset.lbl&&sv.textContent!==sv.dataset.lbl)sv.textContent=sv.dataset.lbl;}if(mo)mo.style.display='';if(sv&&sv.parentElement)sv.parentElement.style.gridTemplateColumns='';return;}
+  w.classList.toggle('ini',!!(si&&si.ini));
+  if(!si||si.ini){w.classList.toggle('on',!!si);w.innerHTML=si?shortHtml(si):'';if(sv){sv.disabled=false;sv.classList.remove('warn');if(sv.dataset.lbl&&sv.textContent!==sv.dataset.lbl)sv.textContent=sv.dataset.lbl;}if(mo)mo.style.display='';if(sv&&sv.parentElement)sv.parentElement.style.gridTemplateColumns='';return;}
   const so=splitOk(si);
   if(so){w.classList.add('on');w.innerHTML=splitHtml(so);if(sv){sv.disabled=false;sv.classList.remove('warn');sv.textContent='Guardar dividido';}if(mo){mo.style.display='none';if(sv&&sv.parentElement)sv.parentElement.style.gridTemplateColumns='1fr';}return;}
   w.classList.add('on');w.innerHTML=shortHtml(si);
@@ -102,7 +113,7 @@ function srcList(none){
 }
 function liqRef(m,src){return (src&&src.slice(0,4)==='liq:')?m.liq[+src.slice(4)]:null;}
 function dedAmt(m,r,sec){return Math.round((+r.m||0)*(sec==='aho'?ahoTc:rateC)(rowCur(sec,r),m)/rate('liq',m)*100)/100;}
-function applyDed(m,r,sec){const l=liqRef(m,r.src);if(!l)return'';const a=(sec==='ing'?-1:1)*dedAmt(m,r,sec);l.m=Math.round(((+l.m||0)-a)*100)/100;r._d=a;return sec==='ing'?' · sumado a '+l.c:' · descontado de '+l.c+(l.m<0?' (quedó en negativo)':'');}
+function applyDed(m,r,sec){const l=liqRef(m,r.src);if(!l)return'';const a=(sec==='ing'?-1:1)*dedAmt(m,r,sec);l.m=Math.round(((+l.m||0)-a)*100)/100;r._d=a;return sec==='ing'?' · sumado a '+l.c:' · descontado de '+l.c+(l.m<0&&!sinSaldos()?' (quedó en negativo)':'');}
 function revDed(m,r){const l=liqRef(m,r.src);if(l&&r._d!=null)l.m=Math.round(((+l.m||0)+r._d)*100)/100;delete r._d;}
 function reconcile(m,r,sec){if(!r.src)return;revDed(m,r);applyDed(m,r,sec);}
 function paymentsTo(m,k){let d=0;(m.fij||[]).forEach(r=>{if(r.card===k)d+=(+r.m||0)*rateC(rowCur('fij',r),m)/rate(k,m);});return d;}
@@ -359,7 +370,8 @@ function wizClickStep(e){
 function multiNeed(){
   const m=(S[ent.yr]||[])[+ent.mo];if(!m||!ent.multi)return{rows:[],bad:[],sinCuenta:false};const by={};let sin=false;
   const rows=ent.multi.map(it=>{const id=it.src||ent.src||'';const need=dedAmt(m,{m:it.amt,cur:it.cur||ent.cur},it.sec);if(!id)sin=true;else by[id]=(by[id]||0)+need;return{it,id};});
-  const bad=Object.keys(by).map(id=>{const l=m.liq[+id.slice(4)];return l&&(+l.m||0)-by[id]<-0.004?{id,name:(l.c||'').trim(),bal:+l.m||0,need:by[id]}:null;}).filter(Boolean);
+  const ini=!cfg.bloquearNeg&&sinSaldos();
+  const bad=Object.keys(by).map(id=>{const l=m.liq[+id.slice(4)];return l&&!ini&&(+l.m||0)-by[id]<-0.004?{id,name:(l.c||'').trim(),bal:+l.m||0,need:by[id]}:null;}).filter(Boolean);
   return{rows,bad,sinCuenta:sin};
 }
 function multiHtml(){
@@ -492,7 +504,7 @@ function sheetClick(e){
     ent.t=r.s==='fij'?'fij':'hor';ent.clsManual=1;sdE.value=r.c;saE.value=String(r.m);if(r.k){ent.cat=r.k;ent.catTocada=1;}
     if(r.src&&r.src!=='none'&&srcList(true).some(x=>x[0]===r.src))ent.src=r.src;
     syncSheet();
-    if(ent.src&&ent.src!=='none'){if(shortInfo()){const sh=document.getElementById('sheet');if(sh&&sh.dataset.wiz)wizGo('form');return;}saveSheet(false);return;}
+    if(ent.src&&ent.src!=='none'){if((x=>x&&!x.ini)(shortInfo())){const sh=document.getElementById('sheet');if(sh&&sh.dataset.wiz)wizGo('form');return;}saveSheet(false);return;}
     saE.focus();try{saE.select();}catch(e){}}
   else if(d.src!==undefined){ent.src=d.src;ent.srcTocada=1;syncSheet();}
   else if(d.meta!==undefined){ent.g=ent.g===d.meta?'':d.meta;syncSheet();}

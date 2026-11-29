@@ -86,7 +86,8 @@ function avisosMes(i){
   if(cfg.alerta>0&&D.hor>0){
     if(D.hor>cfg.alerta)out.push({s:3,t:'Ya pasaste tu alerta de gastos cotidianos: '+fmt(D.hor)+' de '+fmt(cfg.alerta)+'.'});
     else if(d>=5){const pr=D.hor/d*dim;if(pr>cfg.alerta*1.05)out.push({s:2,t:'A este ritmo cerrarás cotidianos en '+fmt(pr)+' (tu alerta es '+fmt(cfg.alerta)+'). Quedan '+(dim-d)+(dim-d===1?' día':' días')+'.'});}}
-  (m.liq||[]).forEach(r=>{if((r.c||'').trim()&&(+r.m||0)<-0.004)out.push({s:3,t:'«'+r.c.trim()+'» está en negativo ('+fmt(+r.m)+'). Cuadra tus cuentas o mueve dinero.'});});
+  const sinS=sinSaldos();/* la tarjeta «¿Cuánto tienes hoy?» ya lo explica */
+  (m.liq||[]).forEach(r=>{if(!sinS&&(r.c||'').trim()&&(+r.m||0)<-0.004)out.push({s:3,t:'«'+r.c.trim()+'» está en negativo ('+fmt(+r.m)+'). Cuadra tus cuentas o mueve dinero.'});});
   const lq=sumIn(m,'liq'),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   CARDS.forEach(k=>{
     const pd=+((cfg.pagoDia||{})[k])||0,st=cardStmt(k),debt=st?st.due:cardEnding(year,i,k);if(!pd||!(debt>0))return;
@@ -195,18 +196,18 @@ function openHist(i){
     if(b.dataset.hedit){const [s,k]=b.dataset.hedit.split(':');closeSheet();openEdit(s,+k,view);}});
   const f=sh.querySelector('button');if(f)f.focus();
 }
-function openCuadre(){
+function openCuadre(hoy){
   closeSheet();closePanel();sheetFrom=document.activeElement;
-  const m=S[year][view],items=[];
+  const yr=hoy?String(now.getFullYear()):year,mi=hoy?now.getMonth():view,m=S[yr][mi],items=[];
   m.liq.forEach((r,i)=>{if(liqVis(r))items.push({k:'liq',i,label:r.c.trim(),cur:curOf('liq'),val:+r.m||0});});
   const bg=document.createElement('div');bg.id='sheetbg';bg.className='sheetbg';
   const sh=document.createElement('div');sh.id='sheet';sh.className='sheet';
-  sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Cuadrar cuentas');
-  sh.innerHTML=`<div class="sh-h"><b>Cuadrar cuentas · ${MES[view]}</b><button type="button" data-s="close" aria-label="Cerrar">×</button></div>
+  sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label',hoy?'¿Cuánto tienes hoy?':'Cuadrar cuentas');
+  sh.innerHTML=`<div class="sh-h"><b>${hoy?'¿Cuánto tienes hoy?':`Cuadrar cuentas · ${MES[mi]}`}</b><button type="button" data-s="close" aria-label="Cerrar">×</button></div>
   <div class="ms">Escribe el saldo real que ves en tu app o tu billetera. Lo que no escribas se deja igual.</div>
   <div class="cuad">${items.map((it,j)=>`<div class="cr"><div><b>${esc(it.label)}</b><div class="ms">En la página: ${it.cur} ${num2(it.val)}</div></div><input type="text" inputmode="decimal" data-cq="${j}" placeholder="Real" aria-label="Saldo real de ${esc(it.label)}"><span class="cd" id="cd${j}"></span></div>`).join('')}</div>
   <div class="sdest" id="cmsg" role="status"></div>
-  <div class="sact"><button class="b" type="button" data-s="close">Cerrar</button><button class="b p" type="button" data-s="apply">Aplicar ajustes</button></div>`;
+  <div class="sact"><button class="b" type="button" data-s="close">Cerrar</button><button class="b p" type="button" data-s="apply">${hoy?'Guardar saldos':'Aplicar ajustes'}</button></div>`;
   document.body.append(bg,sh);
   const val=j=>{const v=document.getElementById('sheet').querySelector('[data-cq="'+j+'"]').value.trim();return v===''?null:num(v);};
   bg.addEventListener('click',closeSheet);

@@ -95,7 +95,7 @@ function applyNames(liq,cards){
 function showOnboard(force){
   if(document.getElementById('onbg'))return;
   const mm=()=>S[String(now.getFullYear())][now.getMonth()];
-  const st={liq:LIQN().slice(),bal:mm().liq.slice(0,4).map(r=>force&&+r.m?String(+r.m):''),
+  const st={liq:LIQN().slice(),bal:mm().liq.slice(0,4).map(r=>force&&+r.m>0?String(+r.m):''),
     cards:['bbva','bcp','oh'].map(k=>({n:(force&&cfg.bancos&&cfg.bancos[k])?cfg.bancos[k]:'',l:force&&+((cfg.credito||{})[k])?String(+cfg.credito[k]):'',d:force&&+((mm().copen||{})[k])?String(+mm().copen[k]):'',cd:force&&+((cfg.corteDia||{})[k])?String(+cfg.corteDia[k]):'',pd:force&&+((cfg.pagoDia||{})[k])?String(+cfg.pagoDia[k]):''})),fijos:[]};
   if(!force)st.liq=DEFLIQ.slice();
   let paso=0;const N=5;

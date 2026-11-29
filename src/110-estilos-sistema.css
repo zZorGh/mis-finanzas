@@ -221,7 +221,7 @@ input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--
 /* Mes en escritorio: el encabezado ocupa todo el ancho de la ventana (papel cuadriculado oscuro) y el contenido se alinea a la misma columna de 1528 px que las tarjetas */
 @media (min-width:900px){
   #app[data-v=m]{max-width:none;padding-left:0;padding-right:0}
-  #app[data-v=m]>.banner,#app[data-v=m]>.ppcard,#app[data-v=m]>.avcard,#app[data-v=m]>.ciebar,#app[data-v=m]>.board,#app[data-v=m]>.ebar{width:min(calc(100% - 32px),1528px);margin-left:auto;margin-right:auto}
+  #app[data-v=m]>.banner,#app[data-v=m]>.ppcard,#app[data-v=m]>.avcard,#app[data-v=m]>.welcome,#app[data-v=m]>.ciebar,#app[data-v=m]>.board,#app[data-v=m]>.ebar{width:min(calc(100% - 32px),1528px);margin-left:auto;margin-right:auto}
   #app[data-v=m] .hero.with-liq{border-radius:0;box-shadow:none;border-left:0;border-right:0;margin-bottom:var(--sp-5);align-items:center;gap:clamp(24px,4vw,64px);padding:clamp(28px,4vw,60px) max(16px,calc((100% - 1528px)/2));
     background:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px) 0 0/40px 40px,radial-gradient(760px 340px at 88% 0%,rgba(255,255,255,.14),transparent 70%),linear-gradient(135deg,var(--hero-a),var(--hero-b))}
   #app[data-v=m] .board{grid-auto-flow:dense}

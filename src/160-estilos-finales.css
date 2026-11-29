@@ -87,6 +87,8 @@
 body.hayconf{padding-bottom:120px}
 .cfg1{margin:10px 0}.cfg1 h3{font-size:13px;margin:0 0 4px}.cfg1 ul{margin:0;padding:0;list-style:none}.cfg1 li{border-top:1px solid var(--line);padding:6px 0;font-size:13.5px;overflow-wrap:anywhere}
 .cfbt{display:flex;flex-direction:column;gap:8px;margin-top:12px}.cfbt .b{min-height:44px}
+.sshort.ini{background:var(--bg);border-color:var(--line)}.sshort.ini .sst{color:var(--ink)}
+.welcome .qa{margin:0}
 .dcop{display:flex;flex-direction:column;gap:6px;margin:8px 0}.dc1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.dc1 .qa{margin:0}
 @media (forced-colors:active){.confbar{border:1px solid CanvasText}}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
