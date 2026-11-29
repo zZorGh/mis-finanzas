@@ -1111,7 +1111,8 @@ body.hayconf{padding-bottom:120px}
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <!-- integrity: el navegador rechaza la librería si el CDN la entrega alterada. Al cambiar de versión, recalcular la huella. -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
+<!-- Los gráficos no frenan la primera pantalla: 450 pone este script cuando la app ya se dibujó -->
+<script id="chartjs" type="text/plain" data-src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script>
 (function(){
@@ -1516,10 +1517,11 @@ function chDesc(conf){
   else s=ds.map(x=>(x.label||'')+': '+L.map((l,i)=>[l,v((x.data||[])[i])]).filter(y=>y[1]!=='').map(y=>y[0]+' '+y[1]).join(', ')).join('. ');
   return s.length>600?s.slice(0,600)+'…':s;
 }
-function mkChart(id,conf){const el=document.getElementById(id);if(!el||!window.Chart)return;if(LANG==='en'){try{const dd=conf.data;if(dd.labels)dd.labels=dd.labels.map(T);dd.datasets.forEach(s=>{if(typeof s.label==='string')s.label=T(s.label);});}catch(x){}}try{el.setAttribute('aria-label',T(el.getAttribute('aria-label')||'')+'. '+chDesc(conf));}catch(x){}
+function mkChart(id,conf){const el=document.getElementById(id);if(!el)return;if(LANG==='en'){try{const dd=conf.data;if(dd.labels)dd.labels=dd.labels.map(T);dd.datasets.forEach(s=>{if(typeof s.label==='string')s.label=T(s.label);});}catch(x){}}try{el.setAttribute('aria-label',T(el.getAttribute('aria-label')||'')+'. '+chDesc(conf));}catch(x){}
   chQ.push({el,make:()=>CH.push(new Chart(el,conf))});if(!chQ.t)chQ.t=Promise.resolve().then(chFlush);}
 const chQ=[];
 function chFlush(){
+  if(!window.Chart){chQ.t=null;return;}/* la librería llega después de la página: al cargar se dibuja lo que quedó en la cola */
   const q=chQ.splice(0);chQ.t=null;
   const vis=q.map(x=>{if(!x.el.isConnected)return null;if(!('IntersectionObserver' in window))return true;const r=x.el.getBoundingClientRect();return r.top<innerHeight+300&&r.bottom>-300;});
   q.forEach((x,i)=>{if(vis[i]===null)return;if(vis[i]){x.make();return;}
@@ -3349,7 +3351,7 @@ const SB_URL=ES_PROD?'https://lmjhlghwthydpeismulb.supabase.co':'https://qfnqqhw
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.11.28.10';
+const TRACK_DEFAULT=true,APPV='2026.11.28.11';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
@@ -3994,10 +3996,12 @@ async function loadFromSheet(auto){
     const d=await backend.read();const rows=(Array.isArray(d.reg)?d.reg:[]).filter(Array.isArray);
     if((sync.rev||0)!==rev0){sync.ready=true;sync.dirty=true;persistSync();sync.msg='Seguiste editando mientras se cargaban tus datos: se conservaron tus cambios de aquí.';await pushNow(false);if(sync.state==='conflict'){sync.msg='Seguiste editando mientras se cargaban tus datos y tu cuenta también tenía cambios. Tus datos de aquí se conservan: toca «Resolver» para ver las diferencias y elegir.';}updateChip();return;}
     if(!rows.length){sync.ready=true;sync.msg='Tu cuenta estaba vacía: guardando tus datos…';await pushNow(true);render();toast('Tus datos se guardaron en tu cuenta');return;}
+    /* Al abrir con sesión, si la cuenta tiene los mismos movimientos que ya se ven, no hace falta avisar */
+    const igual=auto&&JSON.stringify(rows)===JSON.stringify(toRows(true));
     applyRemote(rows,d.conf||[]);if(d.stamp)sync.stamp=d.stamp;fresco.d=null;
     sync.ready=true;sync.connected=true;sync.dirty=false;sync.autoOnly=false;sync.tried=[];persistSync();
     sync.state='saved';sync.at=Date.now();sync.msg='Datos cargados desde tu cuenta ('+rows.length+' movimientos).';
-    render();toast('Datos cargados desde tu cuenta');fxAuto();
+    render();if(!igual)toast('Datos cargados desde tu cuenta');fxAuto();
   }catch(e){sync.state='error';sync.msg=errMsg(e);updateChip();scheduleRetry(e,()=>loadFromSheet(true));}
 }
 function initSync(){if(IS_SB)initSupabase();}
@@ -5171,8 +5175,13 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',()=>{const comp=location.hash==='#compartido';closePanel();if(document.getElementById('sheet'))closeSheet();parseHash();render();window.scrollTo(0,0);if(comp&&(!IS_SB||sbUser))shareAbrir();});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);}catch(e){}
 try{const th=localStorage.getItem(KEY+'-tema');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th;}catch(e){}
-if(window.Chart){Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;}
+/* Chart.js se pide cuando la página ya está armada, para que no compita con el acceso (la primera carga mejora ~20 % con red lenta).
+   mkChart encola y, al llegar la librería, se dibuja lo pendiente. */
+const chListo=()=>{if(!window.Chart)return;Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;if(chQ.length)chFlush();};
+const chCarga=()=>{const s=document.getElementById('chartjs');if(window.Chart||!s){chListo();return;}
+  const n=document.createElement('script');n.integrity=s.integrity;n.crossOrigin='anonymous';n.onload=chListo;n.src=s.dataset.src;document.head.appendChild(n);};
 render();
+chCarga();
 initSync();initDl();if(!IS_SB)shareAbrir();
 if(!IS_SB&&!IS_GAS)fxAuto();
 if('serviceWorker' in navigator && !(window.claude&&window.claude.use) && !IS_GAS){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}

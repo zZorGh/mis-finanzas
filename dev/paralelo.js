@@ -20,8 +20,12 @@ const num=f=>+/^t(\d+)\.js$/.exec(f)[1];
 let previos={};try{previos=JSON.parse(fs.readFileSync(TIEMPOS,'utf8'));}catch(e){}
 const todas=fs.readdirSync(DIR).filter(f=>/^t\d+\.js$/.test(f)).sort((a,b)=>num(a)-num(b));
 let trabajos=[];
+// --parte=1/2 reparte las pruebas entre máquinas (GitHub); juntas, las partes cubren todas.
+const parte=/^--parte=(\d+)\/(\d+)$/.exec(arg.find(a=>a.startsWith('--parte'))||'');
 if(!soloEscaneos)trabajos=trabajos.concat(todas.filter(f=>!elegidas.length||elegidas.includes(f.replace(/\.js$/,''))).map(f=>({f,args:f==='t61.js'?['wrap-repo.html']:[]})));
 if(!soloPruebas&&!elegidas.length)trabajos=trabajos.concat(['scan.js','scan-auth.js','scan-web.js'].map(f=>({f,args:[]})));
+if(parte){if(+parte[1]<1||+parte[1]>+parte[2]||!soloPruebas){console.error('--parte va con --pruebas y entre 1 y el total.');process.exit(1);}trabajos=trabajos.filter((t,i)=>i%+parte[2]===+parte[1]-1);}
+else if(arg.some(a=>a.startsWith('--parte'))){console.error('Usa --parte=1/2.');process.exit(1);}
 if(!trabajos.length){console.error('No hay nada que correr (revisa los nombres).');process.exit(1);}
 // Las más lentas primero: así ninguna se queda sola al final.
 trabajos.sort((a,b)=>(previos[b.f]||0)-(previos[a.f]||0));

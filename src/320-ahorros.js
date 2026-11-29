@@ -131,10 +131,11 @@ function chDesc(conf){
   else s=ds.map(x=>(x.label||'')+': '+L.map((l,i)=>[l,v((x.data||[])[i])]).filter(y=>y[1]!=='').map(y=>y[0]+' '+y[1]).join(', ')).join('. ');
   return s.length>600?s.slice(0,600)+'…':s;
 }
-function mkChart(id,conf){const el=document.getElementById(id);if(!el||!window.Chart)return;if(LANG==='en'){try{const dd=conf.data;if(dd.labels)dd.labels=dd.labels.map(T);dd.datasets.forEach(s=>{if(typeof s.label==='string')s.label=T(s.label);});}catch(x){}}try{el.setAttribute('aria-label',T(el.getAttribute('aria-label')||'')+'. '+chDesc(conf));}catch(x){}
+function mkChart(id,conf){const el=document.getElementById(id);if(!el)return;if(LANG==='en'){try{const dd=conf.data;if(dd.labels)dd.labels=dd.labels.map(T);dd.datasets.forEach(s=>{if(typeof s.label==='string')s.label=T(s.label);});}catch(x){}}try{el.setAttribute('aria-label',T(el.getAttribute('aria-label')||'')+'. '+chDesc(conf));}catch(x){}
   chQ.push({el,make:()=>CH.push(new Chart(el,conf))});if(!chQ.t)chQ.t=Promise.resolve().then(chFlush);}
 const chQ=[];
 function chFlush(){
+  if(!window.Chart){chQ.t=null;return;}/* la librería llega después de la página: al cargar se dibuja lo que quedó en la cola */
   const q=chQ.splice(0);chQ.t=null;
   const vis=q.map(x=>{if(!x.el.isConnected)return null;if(!('IntersectionObserver' in window))return true;const r=x.el.getBoundingClientRect();return r.top<innerHeight+300&&r.bottom>-300;});
   q.forEach((x,i)=>{if(vis[i]===null)return;if(vis[i]){x.make();return;}

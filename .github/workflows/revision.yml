@@ -37,6 +37,10 @@ jobs:
     needs: revision
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ["--pruebas --parte=1/2", "--pruebas --parte=2/2", "--escaneos"]
     defaults:
       run:
         working-directory: dev
@@ -53,10 +57,8 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       - run: npx playwright install --with-deps chromium
-      - name: Pruebas de regresión
-        run: node paralelo.js --pruebas
-      - name: Escáneres de errores
-        run: node paralelo.js --escaneos
+      - name: Pruebas de regresión y escáneres (repartidos en tres máquinas)
+        run: node paralelo.js ${{ matrix.parte }}
 
   simulacro-respaldo:
     needs: revision

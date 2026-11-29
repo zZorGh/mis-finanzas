@@ -2,7 +2,7 @@
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.11.28.10';
+const TRACK_DEFAULT=true,APPV='2026.11.28.11';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
@@ -647,10 +647,12 @@ async function loadFromSheet(auto){
     const d=await backend.read();const rows=(Array.isArray(d.reg)?d.reg:[]).filter(Array.isArray);
     if((sync.rev||0)!==rev0){sync.ready=true;sync.dirty=true;persistSync();sync.msg='Seguiste editando mientras se cargaban tus datos: se conservaron tus cambios de aquí.';await pushNow(false);if(sync.state==='conflict'){sync.msg='Seguiste editando mientras se cargaban tus datos y tu cuenta también tenía cambios. Tus datos de aquí se conservan: toca «Resolver» para ver las diferencias y elegir.';}updateChip();return;}
     if(!rows.length){sync.ready=true;sync.msg='Tu cuenta estaba vacía: guardando tus datos…';await pushNow(true);render();toast('Tus datos se guardaron en tu cuenta');return;}
+    /* Al abrir con sesión, si la cuenta tiene los mismos movimientos que ya se ven, no hace falta avisar */
+    const igual=auto&&JSON.stringify(rows)===JSON.stringify(toRows(true));
     applyRemote(rows,d.conf||[]);if(d.stamp)sync.stamp=d.stamp;fresco.d=null;
     sync.ready=true;sync.connected=true;sync.dirty=false;sync.autoOnly=false;sync.tried=[];persistSync();
     sync.state='saved';sync.at=Date.now();sync.msg='Datos cargados desde tu cuenta ('+rows.length+' movimientos).';
-    render();toast('Datos cargados desde tu cuenta');fxAuto();
+    render();if(!igual)toast('Datos cargados desde tu cuenta');fxAuto();
   }catch(e){sync.state='error';sync.msg=errMsg(e);updateChip();scheduleRetry(e,()=>loadFromSheet(true));}
 }
 function initSync(){if(IS_SB)initSupabase();}

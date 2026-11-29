@@ -1,0 +1,36 @@
+// t143: los gráficos no frenan la app (Chart.js llega después, tarde o nunca) y al abrir con sesión no se avisa si nada cambió.
+const {chromium}=require('playwright');const fs=require('fs');const K='mis-finanzas-prototipo-v1',U='http://127.0.0.1:8765/wrap-repo.html';
+const chart=fs.readFileSync(__dirname+'/node_modules/chart.js/dist/chart.umd.js','utf8'),demo=JSON.parse(fs.readFileSync(__dirname+'/demo.json','utf8'));
+let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FALLA',n));};
+const L=JSON.stringify({v:1,S:demo.S,cfg:Object.assign({},demo.cfg,{onb:1,ahoV:3,rec:[],tcAuto:false})});
+(async()=>{const b=await chromium.launch();
+ const abre=async(modo)=>{const c=await b.newContext({viewport:{width:1366,height:800}});const f={soltar:null};const espera=new Promise(r=>{f.soltar=r;});
+  await c.route('**/*',async r=>{const u=r.request().url();if(u.startsWith('http://127'))return r.continue();
+   if(u.includes('hart')){if(modo==='nunca')return r.abort();await espera;return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:chart});}return r.abort();});
+  await c.addInitScript(([d,k])=>{localStorage.setItem(k,d);localStorage.setItem(k+'-instalar','1');},[L,K]);
+  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.f=f;await p.goto(U+'#noviembre',{waitUntil:'domcontentloaded'});await p.waitForSelector('#app .card');return p;};
+ const dibujados=p=>p.evaluate(()=>window.Chart?[...document.querySelectorAll('#app canvas')].filter(x=>Chart.getChart(x)).length:0);
+ const p=await abre('tarde');T('la app está lista sin esperar a los gráficos',await p.evaluate(()=>!window.Chart&&!!document.querySelector('#hL')));
+ await p.evaluate(()=>{location.hash='#octubre';});await p.waitForTimeout(300);await p.evaluate(()=>{location.hash='#noviembre';});await p.waitForTimeout(300);
+ await p.click('.caplink');await p.waitForTimeout(400);T('se puede registrar mientras tanto',await p.locator('#sheet').isVisible());await p.keyboard.press('Escape');await p.waitForTimeout(300);
+ p.f.soltar();await p.waitForFunction(()=>!!window.Chart);await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=400){scrollTo(0,y);await new Promise(r=>setTimeout(r,80));}});await p.waitForTimeout(500);
+ const n=await dibujados(p),cv=await p.locator('#app canvas').count(),tot=await p.evaluate(()=>Object.keys(Chart.instances).length);T('al llegar, se dibujan todos una sola vez ('+n+'/'+cv+'/'+tot+')',cv>2&&n===cv&&tot===cv);
+ T('con la letra de la app',await p.evaluate(()=>Chart.defaults.font.family===getComputedStyle(document.body).fontFamily));
+ T('sin errores',!p.errs.length);await p.context().close();
+ const q=await abre('nunca');await q.evaluate(()=>{location.hash='#resumen';});await q.waitForTimeout(400);T('si nunca llegan, la app sigue y no da error',!q.errs.length&&await q.locator('#app .card').count()>0);await q.context().close();
+ // Abrir con sesión: la nube simulada de t140
+ const base=fs.readFileSync(__dirname+'/t135.js','utf8').match(/const stub=`([\s\S]*?)`;\n/)[1],tabla=fs.readFileSync(__dirname+'/t140.js','utf8').match(/const tabla=`([\s\S]*?)`;\n/)[1];
+ const stub=base.slice(0,base.indexOf('const tabla'))+tabla+'\n '+base.slice(base.indexOf('window.supabase'));
+ let row=null;const J=JSON.stringify;const c=await b.newContext();
+ await c.route('**/*',r=>r.request().url().startsWith('http://127')?r.continue():r.abort());
+ await c.exposeFunction('__cg',async()=>J({data:row,error:null}));await c.exposeFunction('__cs',async s=>{row=Object.assign({},row,JSON.parse(s));return J({error:null});});
+ await c.exposeFunction('__cu',async s=>{row=Object.assign({},row,JSON.parse(s));return J({data:[{stamp:row.stamp}],error:null});});
+ await c.addInitScript(stub);await c.addInitScript(([d,k])=>{if(localStorage.getItem(k+'-instalar'))return;localStorage.setItem(k,d);localStorage.setItem(k+'-instalar','1');},[L,K]);
+ await c.addInitScript(()=>{window.__av=0;new MutationObserver(()=>{if(/Datos cargados desde tu cuenta/.test((document.getElementById('toast')||{}).textContent||''))window.__av++;}).observe(document,{childList:true,subtree:true,characterData:true});});
+ const s=await c.newPage();await s.goto(U+'#noviembre');await s.waitForFunction(()=>/Guardado/.test((document.getElementById('syn')||{}).textContent||''),null,{timeout:20000});T('la cuenta recibió los datos',!!row);
+ await s.waitForTimeout(4000);await s.reload();await s.waitForTimeout(2500);
+ T('al reabrir sin cambios no avisa',(await s.evaluate(()=>window.__av))===0&&/Guardado/.test(await s.locator('#syn').textContent()));
+ row.registro=row.registro.slice(0,-1);row.stamp='v-otro';await s.reload();await s.waitForTimeout(2500);
+ T('si la cuenta cambió, sí avisa',(await s.evaluate(()=>window.__av))>0);
+ await b.close();console.log('Total',ok+bad,'ok',ok,'fallas',bad);process.exit(bad?1:0);
+})().catch(e=>{console.log('ERROR',e.message);process.exit(1);});

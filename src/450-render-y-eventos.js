@@ -268,8 +268,13 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',()=>{const comp=location.hash==='#compartido';closePanel();if(document.getElementById('sheet'))closeSheet();parseHash();render();window.scrollTo(0,0);if(comp&&(!IS_SB||sbUser))shareAbrir();});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);}catch(e){}
 try{const th=localStorage.getItem(KEY+'-tema');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th;}catch(e){}
-if(window.Chart){Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;}
+/* Chart.js se pide cuando la página ya está armada, para que no compita con el acceso (la primera carga mejora ~20 % con red lenta).
+   mkChart encola y, al llegar la librería, se dibuja lo pendiente. */
+const chListo=()=>{if(!window.Chart)return;Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;if(chQ.length)chFlush();};
+const chCarga=()=>{const s=document.getElementById('chartjs');if(window.Chart||!s){chListo();return;}
+  const n=document.createElement('script');n.integrity=s.integrity;n.crossOrigin='anonymous';n.onload=chListo;n.src=s.dataset.src;document.head.appendChild(n);};
 render();
+chCarga();
 initSync();initDl();if(!IS_SB)shareAbrir();
 if(!IS_SB&&!IS_GAS)fxAuto();
 if('serviceWorker' in navigator && !(window.claude&&window.claude.use) && !IS_GAS){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
