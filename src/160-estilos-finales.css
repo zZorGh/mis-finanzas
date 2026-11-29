@@ -92,7 +92,7 @@ body.hayconf{padding-bottom:120px}
 .busqb{display:none}
 #bq{padding:0 9px;display:inline-flex;align-items:center;justify-content:center}
 @media (max-width:899px){#bq{display:none}.busqb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-sm);background-color:var(--surface);color:var(--muted);font:inherit;text-align:left;cursor:pointer}
-#app[data-mtab=resumen] .busqb,#app[data-mtab=todo] .busqb{display:none}}
+#app[data-mtab=resumen] .busqb{display:none}}
 .sheet.busq{display:flex;flex-direction:column;height:min(680px,88dvh)}.sheet.busq>*{flex:none}
 @media (min-width:900px){.sheet.busq{width:min(640px,calc(100% - 32px))}}
 .busq .sh-h b,.busq .bqcab>b{font-family:inherit}

@@ -29,13 +29,13 @@ let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FALLA',n));};
  await tecla(p,'r');T('10 R abre el resumen',await hash(p)==='#resumen');
  await tecla(p,'ArrowLeft');T('11 en el resumen las flechas no cambian de vista',await hash(p)==='#resumen');
  await p.goto('http://127.0.0.1:8765/wrap-repo.html#noviembre');await p.waitForSelector('#app .card');await W(p);
- await p.focus('#yr');await tecla(p,'n');T('12 con el foco en un selector, N no abre',!(await abierta(p)));await sinFoco(p);
+ await p.focus('#yr');await tecla(p,'n');await tecla(p,'b');T('12 con el foco en un selector, N y B no abren',!(await abierta(p)));await sinFoco(p);
  await tecla(p,'Shift+?');T('13 ? muestra la ayuda',/Atajos de teclado/.test(await p.innerText('#sheet')));
  await tecla(p,'ArrowLeft');T('14 con una ventana abierta no cambia de mes',await hash(p)==='#noviembre');
  await tecla(p,'Escape');T('15 Esc la cierra',!(await abierta(p)));
  T('16 el botón Registrar anuncia el atajo',await p.getAttribute('.caplink','aria-keyshortcuts')==='n');T('sin errores',!p.errs.length);await p.context().close();
 
- p=await mk({hash:'#ajustes'});await p.uncheck('#atk');await W(p);await sinFoco(p);await tecla(p,'n');T('17 apagados en Ajustes, N no abre',!(await abierta(p)));
+ p=await mk({hash:'#ajustes'});await p.uncheck('#atk');await W(p);await sinFoco(p);await tecla(p,'n');await tecla(p,'b');T('17 apagados en Ajustes, N y B no abren',!(await abierta(p)));
  await p.goto('http://127.0.0.1:8765/wrap-repo.html#noviembre');await p.waitForSelector('#app .card');await W(p);await tecla(p,'ArrowLeft');T('18 apagados, las flechas tampoco y se recuerda',await hash(p)==='#noviembre'&&!(await p.getAttribute('.caplink','aria-keyshortcuts')));await p.context().close();
 
  p=await mk({lang:'en'});await sinFoco(p);await tecla(p,'Shift+?');const tx=await p.innerText('#sheet');T('19 la ayuda sale en inglés',/Keyboard shortcuts/.test(tx)&&/Previous or next month/.test(tx)&&!/Registrar|Mes anterior|Ajustes/.test(tx));await p.context().close();

@@ -1103,7 +1103,7 @@ body.hayconf{padding-bottom:120px}
 .busqb{display:none}
 #bq{padding:0 9px;display:inline-flex;align-items:center;justify-content:center}
 @media (max-width:899px){#bq{display:none}.busqb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-sm);background-color:var(--surface);color:var(--muted);font:inherit;text-align:left;cursor:pointer}
-#app[data-mtab=resumen] .busqb,#app[data-mtab=todo] .busqb{display:none}}
+#app[data-mtab=resumen] .busqb{display:none}}
 .sheet.busq{display:flex;flex-direction:column;height:min(680px,88dvh)}.sheet.busq>*{flex:none}
 @media (min-width:900px){.sheet.busq{width:min(640px,calc(100% - 32px))}}
 .busq .sh-h b,.busq .bqcab>b{font-family:inherit}
@@ -3364,7 +3364,7 @@ const SB_URL=ES_PROD?'https://lmjhlghwthydpeismulb.supabase.co':'https://qfnqqhw
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.11.28.12';
+const TRACK_DEFAULT=true,APPV='2026.11.29.1';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
@@ -4760,7 +4760,7 @@ function openBuscar(){
     closeSheet();
     if(x.edita){openEdit(x.sec,k,x.mi,x.y);sheetFrom=de;return;}
     /* Movimientos entre cuentas y ajustes de ahorro no se editan desde el registro: se abre su mes */
-    setMesTab('aho');year=x.y;if(location.hash==='#'+SLUG[x.mi])render();else location.hash='#'+SLUG[x.mi];
+    if(innerWidth<900)setMesTab('aho');year=x.y;if(location.hash==='#'+SLUG[x.mi])render();else location.hash='#'+SLUG[x.mi];
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-act="buscar"]'))openBuscar();});

@@ -62,7 +62,7 @@ function openBuscar(){
     closeSheet();
     if(x.edita){openEdit(x.sec,k,x.mi,x.y);sheetFrom=de;return;}
     /* Movimientos entre cuentas y ajustes de ahorro no se editan desde el registro: se abre su mes */
-    setMesTab('aho');year=x.y;if(location.hash==='#'+SLUG[x.mi])render();else location.hash='#'+SLUG[x.mi];
+    if(innerWidth<900)setMesTab('aho');year=x.y;if(location.hash==='#'+SLUG[x.mi])render();else location.hash='#'+SLUG[x.mi];
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-act="buscar"]'))openBuscar();});

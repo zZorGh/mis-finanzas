@@ -15,6 +15,9 @@ S['2026'][10].aho.push({c:'Ahorro farmacia',m:100,f:'6-nov'},{c:'Ahorro farmacia
 S['2026'][10].hor.push({c:'<img src=x onerror="window.__xss=1">',m:1,f:'9-nov'},{c:'',m:0});
 S['2026'][11].hor.push({c:'Futuro',m:9,f:'20-dic'});
 for(let i=0;i<120;i++)S['2025'][1].hor.push({c:'Chicle',m:1,f:(i%28+1)+'-feb',k:'Deseo'});
+S['2025'][6].ing.push({c:'Prueba ingreso',m:200,f:'2-jul',src:'liq:0',_d:-200});S['2025'][6].fij.push({c:'Prueba fijo',m:25,f:'4-jul',k:'Necesidad',src:'liq:1',_d:25},{c:'Pago oh!',m:40,f:'9-jul',k:'Pago tarjeta',card:'oh',src:'liq:0',_d:40});
+S['2025'][6].hor.push({c:'Prueba antojo',m:8,f:'5-jul',k:'Deseo',t:'ant',v:1,src:'liq:0',_d:8});S['2025'][6].oh.push({c:'Prueba compra',m:60,f:'6-jul'});S['2025'][6].inv.push({c:'Prueba inversion',m:70,f:'7-jul'});
+S['2025'][6].aho.push({c:'Prueba cuenta',m:150,f:'8-jul',k:'',src:'liq:0',_d:150},{c:'Prueba cuenta',m:-30,f:'10-jul',k:'',src:'liq:0',_d:-30});
 (async()=>{const b=await chromium.launch();
  const abre=async x=>{x=x||{};const mob=(x.w||1366)<700,c=await b.newContext({viewport:{width:x.w||1366,height:x.h||768},hasTouch:mob,isMobile:mob});
   await c.route('**/*',r=>{const u=r.request().url();if(u.startsWith('http://127'))return r.continue();if(u.includes('hart'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:chart});return r.abort();});
@@ -38,8 +41,8 @@ for(let i=0;i<120;i++)S['2025'][1].hor.push({c:'Chicle',m:1,f:(i%28+1)+'-feb',k:
  r=await busca(p,'farmacia plin');T('concepto y cuenta',r.n===1&&/10\.50/.test(r.filas[0]),r);
  r=await busca(p,'farmacia 2025');T('concepto y año',r.n===1,r);
  r=await busca(p,'10.50');T('monto exacto',r.n===1,r);r=await busca(p,'10');T('monto entero',r.n===2&&/S\/ 45\.50/.test(r.cab),r);
- r=await busca(p,'pago tarjeta oh');T('pago de tarjeta aparte de los gastos',r.n===1&&/Pagos de tarjeta S\/ 20\.00/.test(r.cab)&&!/Gastos/.test(r.cab),r);
- r=await busca(p,'compra tarjeta');T('compra con tarjeta',r.n===1,r);
+ r=await busca(p,'pago tarjeta oh 2026');T('pago de tarjeta aparte de los gastos',r.n===1&&/Pagos de tarjeta S\/ 20\.00/.test(r.cab)&&!/Gastos/.test(r.cab),r);
+ r=await busca(p,'compra tarjeta 2026');T('compra con tarjeta',r.n===1,r);
  r=await busca(p,'zzz');T('sin resultados lo dice',r.n===0&&/Sin resultados/.test(r.cab));
  r=await busca(p,'onerror');T('el HTML se muestra como texto',r.n===1&&/<img/.test(r.filas[0])&&!(await p.evaluate(()=>window.__xss||document.querySelectorAll('.busq img').length)),r);
  r=await busca(p,'chicle');T('muchos: 50 y «Ver más», total de todos',r.n===50&&/120 movimientos/.test(r.cab)&&/120\.00/.test(r.cab),r.cab);
@@ -55,11 +58,18 @@ for(let i=0;i<120;i++)S['2025'][1].hor.push({c:'Chicle',m:1,f:(i%28+1)+'-feb',k:
  T('la pantalla sigue en su mes',await p.evaluate(()=>location.hash==='#noviembre'&&document.getElementById('yr').value==='2026'));
  await p.click('#bq');await busca(p,'farmacia central');await p.locator('[data-bq]').first().click();await p.waitForTimeout(400);await p.locator('#sheet [data-s=del-mov]').click();await p.waitForTimeout(600);
  g=await guardado(p);T('se borra solo ese',!g.S['2025'][4].hor.some(x=>x.c)&&g.S['2026'][9].hor.length===3&&g.S['2025'][4].liq[0].m===530,[g.S['2025'][4].hor,g.S['2025'][4].liq]);
+ // De otro año y de cada tipo: guardar sin cambios no toca ni la fila ni los saldos; borrar y deshacer, tampoco
+ const jul=async()=>{const m=(await guardado(p)).S['2025'][6],o={};for(const s of ['ing','fij','hor','oh','inv','aho'])o[s]=m[s].filter(x=>x.c).map(x=>{const y=Object.assign({},x);delete y.id;return JSON.stringify(Object.keys(y).sort().filter(k=>y[k]!=='').map(k=>[k,y[k]]));}).sort();o.liq=m.liq.map(x=>[x.c,x.m]);return JSON.stringify(o);};
+ for(const [q,mm] of [['prueba ingreso','200'],['prueba fijo','25'],['pago de tarjeta julio 2025','40'],['prueba antojo','8'],['prueba compra','60'],['prueba inversion','70'],['deposito prueba','150'],['retiro prueba','30']]){
+  const antes=await jul();await p.click('#bq');r=await busca(p,q);const una=r.n===1;await p.locator('[data-bq]').first().click();await p.waitForTimeout(300);const v=await p.inputValue('#sa');
+  await p.locator('#sheet [data-s=save]:visible').first().click();await p.waitForTimeout(400);const des=await jul();T('guardar sin cambios: '+q,una&&v===mm&&des===antes,[r.n,v,antes,des]);await p.evaluate(()=>{const s=document.getElementById('sheet');if(s)document.querySelector('#sheet [data-s=close]').click();});
+  const a2=await jul();await p.click('#bq');await busca(p,q);await p.locator('[data-bq]').first().click();await p.waitForTimeout(300);await p.locator('#sheet [data-s=del-mov]').click();await p.waitForTimeout(300);const bo=await jul();
+  await p.locator('#toast button').first().click();await p.waitForTimeout(400);const de=await jul();T('borrar y deshacer: '+q,bo!==a2&&de===a2,[a2,bo,de]);}
  await p.click('#bq');r=await busca(p,'ajuste ahorro');T('el ajuste de ahorro sale',r.n===1,r);await p.locator('[data-bq]').first().click();await p.waitForTimeout(400);
  T('un ajuste no se edita: abre su mes',!(await p.locator('#sheet').count())&&await p.evaluate(()=>location.hash)==='#noviembre');
  T('sin errores',!p.errs.length,p.errs);await p.context().close();
  // Encabezado en una fila a 1340 px con la marca de guardado, en los dos idiomas
- for(const lang of ['es','en']){p=await abre({w:1340,h:650,lang});const m=await p.evaluate(()=>{const s=document.getElementById('syn'),h=document.getElementById('hdr');s.hidden=false;s.textContent='Guardado';const a=h.offsetHeight;return {alto:a,des:document.documentElement.scrollWidth-innerWidth,tops:new Set([...h.querySelectorAll('.ctl>button,.ctl>a,.ctl>select')].filter(x=>x.offsetWidth).map(x=>Math.round((x.getBoundingClientRect().top+x.offsetHeight/2)/4))).size};});
+ for(const lang of ['es','en']){p=await abre({w:1340,h:650,lang});const m=await p.evaluate(l=>{const s=document.getElementById('syn'),h=document.getElementById('hdr');s.hidden=false;s.textContent=l==='en'?'Saved 10:58 PM':'Guardado 10:58 p. m.';const a=h.offsetHeight;return {alto:a,des:document.documentElement.scrollWidth-innerWidth,tops:new Set([...h.querySelectorAll('.ctl>button,.ctl>a,.ctl>select')].filter(x=>x.offsetWidth).map(x=>Math.round((x.getBoundingClientRect().top+x.offsetHeight/2)/4))).size};},lang);
   T('encabezado en una fila a 1340 ('+lang+')',m.alto<=80&&m.des<=0&&m.tops===1,m);await p.context().close();}
  p=await abre({lang:'en'});await p.click('#bq');r=await busca(p,'october pharmacy');T('en inglés: sin resultados',r.n===0&&/No results/.test(r.cab),r);
  r=await busca(p,'farmacia october');T('en inglés encuentra por mes',r.n===2&&/2 transactions/.test(r.cab)&&/Expenses/.test(r.cab),r);
