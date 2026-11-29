@@ -144,6 +144,7 @@ app.addEventListener('click',e=>{
   if(d.vp!==undefined&&typeof view==='number'){const [ix,vv]=String(d.vp).split(':'),rw=S[year][view].hor[+ix];if(rw){const nv=+vv;if(rw.v===nv)delete rw.v;else rw.v=nv;save();render();}return;}
   if(d.act==='saldos'){liqAlDia();openCuadre(true);return;}
   if(d.act==='alta'){showOnboard(true);return;}
+  if(d.act==='altafijo'){showOnboard(true,true);return;}
   if(d.act==='hist'){openHist(+d.i);return;}
   if(d.act==='cierre'){openCierre();return;}
   if(d.act==='liqedit'){liqEdit=!liqEdit;render();return;}

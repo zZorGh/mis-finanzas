@@ -22,7 +22,29 @@ function recentCount0(days){
     if(!(+r.m))return;const dd=parseInt(r.f)||0;if(!dd)return;const dt=new Date(+y,mi,dd);if(dt>=cut&&dt<=today)n++;}))));
   return n;
 }
+/* Nadie registró nada todavía (en ningún año): en vez de gráficos vacíos, los primeros pasos. */
+function sinMovs(){return YEARS.every(y=>S[y].every(m=>!dv(m).on));}
+function viewInicio(){
+  const m=S[String(now.getFullYear())][now.getMonth()],saldos=!sinSaldos();
+  const pasos=[
+    [saldos,'Pon cuánto tienes hoy','Yape, Plin, efectivo y tus tarjetas. Toma un minuto.','Configurar mis cuentas','data-act="alta"'],
+    [false,'Registra un ingreso o un gasto','El saldo de la cuenta que elijas se actualiza solo.','Registrar movimiento','data-act="new"'],
+    [(cfg.rec||[]).length>0,'Agrega lo que pagas cada mes','Alquiler, internet o el colegio: verás cuánto falta y cuándo toca.','Agregar gasto fijo','data-act="altafijo"']];
+  const n=pasos.filter(p=>p[0]).length,sig=pasos.findIndex(p=>!p[0]);
+  return `<div class="ini">
+  <section class="hero"><div><div class="hero-k">${saldos?MES[now.getMonth()]+' '+now.getFullYear():'Primeros pasos'}</div>${saldos?'<h1>Vas bien</h1>':'<h1 data-notr aria-label="'+esc(T('Bienvenido a MiS²oles').replace('MiS²oles','MiSoles'))+'">'+T('Bienvenido a MiS²oles').replace('MiS²oles','Mi<span class="sw">S<sup class="sq">2</sup></span>oles')+'</h1>'}</div>
+    ${saldos?'<div><div class="hero-l">Tienes disponible</div><div class="hero-v">'+fmtC('liq',sum(m.liq))+'</div></div>':''}
+    <div class="hint">${saldos?'Registra tu primer movimiento y aquí verás en qué se va tu dinero.':'En tres pasos sabrás cuánto tienes y en qué se va tu dinero.'}</div></section>
+  <section class="welcome card"><div class="ini-h"><h2>Tus primeros pasos</h2><span class="ms">${n} de 3 listos</span></div>
+    <ol class="ini-p">${pasos.map((p,k)=>'<li class="'+(p[0]?'ok':k===sig?'sig':'')+'"><i aria-hidden="true">'+(p[0]?'✓':k+1)+'</i><div><b>'+p[1]+'</b><span class="ms">'+(p[0]?'Listo':p[2])+'</span></div>'+(p[0]?'':'<button type="button" class="b'+(k===sig?' p':'')+'" '+p[4]+'>'+p[3]+'</button>')+'</li>').join('')}</ol></section>
+  <section class="card ini-v"><h2 class="ttl">Lo que verás aquí</h2><ul>${[['--c-hor','En qué se va tu dinero','Necesidades, deseos y ahorro, por concepto.'],['--c-ing','Cómo va cada mes','Lo que entró, lo que gastaste y lo que ahorraste.'],['--c-aho','Tu fondo de emergencia','Cuánto llevas y cuánto te falta.'],['--c-inv','Tu año completo','Este año contra el anterior, en un reporte que puedes descargar.']].map(x=>'<li><i style="background:var('+x[0]+')" aria-hidden="true"></i><div><b>'+x[1]+'</b><span class="ms">'+x[2]+'</span></div></li>').join('')}</ul></section>
+  <section class="card ini-f"><div><b>¿Ya llevas tus gastos en otro lado?</b><span class="ms">Sube el archivo de tu banco (CSV o Excel) y elige qué guardar.</span></div><div class="qa"><button type="button" class="b" data-ini="imp">Importar del banco</button><button type="button" class="b" data-goto="ajustes">Abrir ajustes</button></div></section>
+  </div>`;
+}
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-ini="imp"]')))return;location.hash='#ajustes';
+  let n=0;const va=()=>{const b=document.getElementById('imp-open');if(b){b.scrollIntoView({block:'center'});b.focus({preventScroll:true});}else if(n++<40)requestAnimationFrame(va);};requestAnimationFrame(va);});
 function viewResumen(){
+  if(sinMovs())return viewInicio();
   const ms=S[year],D=ms.map(dv),any=D.some(x=>x.on),nOn=D.filter(x=>x.on).length;
   const gas=D.reduce((a,x)=>a+x.gas,0),aho=D.reduce((a,x)=>a+x.aho,0),inv=D.reduce((a,x)=>a+x.inv,0);
   let bi=-1,bp=0;D.forEach((x,i)=>{if(x.ing>0&&x.aho/x.ing>bp){bp=x.aho/x.ing;bi=i;}});
@@ -44,8 +66,7 @@ function viewResumen(){
     return `<a class="mcard${x.on?'':' off'}" href="#${SLUG[i]}"><div class="mh"><b>${MES[i]}</b>${st}</div><div class="mvk">Ingreso</div><div class="mv">${fmt(ing)}</div>
     <div class="pbar" aria-hidden="true"><span style="width:${w(x.fij)}%;background:var(--c-fij)"></span><span style="width:${w(x.hor)}%;background:var(--c-hor)"></span><span style="width:${w(x.aho)}%;background:var(--c-aho)"></span><span style="width:${w(x.inv)}%;background:var(--c-inv)"></span></div>
     <div class="ms">${ing>0?'Ahorro '+pct(x.aho/ing)+' · Gastado '+fmt(x.gas):'Sin movimientos'}</div></a>`;}).join('');
-  const vacio=YEARS.every(y=>S[y].every(m=>!dv(m).on));
-  return `${vacio?`<section class="welcome card"><h2>Bienvenido a MiS²oles</h2><p class="ms">Aún no hay datos. Registra tu primer movimiento y verás aparecer tus gráficos, metas y el resumen del año.</p><ul class="welcome-ul ms"><li>Toca <b>Registrar</b> (o el <b>+</b> en el celular) para anotar un ingreso o un gasto.</li><li>Elige de dónde sale cada gasto y se descuenta solo de esa cuenta.</li><li>Ponle la línea de crédito a tus tarjetas para ver cuánto te queda.</li></ul><div class="qa">${sinSaldos()?'<button type="button" class="b p" data-act="alta">Configurar mis cuentas y tarjetas</button><button type="button" class="b" data-act="new">Registrar mi primer movimiento</button>':'<button type="button" class="b p" data-act="new">Registrar mi primer movimiento</button><button type="button" class="b" data-act="alta">Configurar mis cuentas y tarjetas</button>'}</div></section>`:saldosHtml()}
+  return `${saldosHtml()}
   <section class="hero">
     <div class="hero-top"><div><div class="hero-k">${year}</div><h1>Resumen</h1></div></div>
     <div><div class="hero-l">Tienes ahorrado</div><div class="hero-v">${fmt(saldo)}</div></div>

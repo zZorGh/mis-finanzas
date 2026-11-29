@@ -92,13 +92,14 @@ function applyNames(liq,cards){
 }
 /* Alta inicial guiada: una decisión por pantalla (cuentas → saldos de hoy → tarjetas → un gasto fijo → listo).
    Lo que se escribe se guarda al terminar o al «Terminar aquí»; «Omitir por ahora» deja todo como estaba. Se puede volver a abrir desde el Resumen. */
-function showOnboard(force){
+/* soloFijo: abre directo el paso del gasto fijo y guarda solo eso (sin tocar cuentas, saldos ni tarjetas). */
+function showOnboard(force,soloFijo){
   if(document.getElementById('onbg'))return;
   const mm=()=>S[String(now.getFullYear())][now.getMonth()];
   const st={liq:LIQN().slice(),bal:mm().liq.slice(0,4).map(r=>force&&+r.m>0?String(+r.m):''),
     cards:['bbva','bcp','oh'].map(k=>({n:(force&&cfg.bancos&&cfg.bancos[k])?cfg.bancos[k]:'',l:force&&+((cfg.credito||{})[k])?String(+cfg.credito[k]):'',d:force&&+((mm().copen||{})[k])?String(+mm().copen[k]):'',cd:force&&+((cfg.corteDia||{})[k])?String(+cfg.corteDia[k]):'',pd:force&&+((cfg.pagoDia||{})[k])?String(+cfg.pagoDia[k]):''})),fijos:[]};
   if(!force)st.liq=DEFLIQ.slice();
-  let paso=0;const N=5;
+  let paso=soloFijo?3:0;const N=5;
   const bg=document.createElement('div');bg.id='onbg';bg.className='authbg';bg.setAttribute('role','region');bg.setAttribute('aria-label','MiSoles');document.body.appendChild(bg);
   const g=id=>document.getElementById(id),v=id=>{const e=g(id);return e?e.value:'';};
   const nombres=()=>st.liq.map((n,j)=>(n||'').trim()||DEFLIQ[j]);
@@ -109,6 +110,7 @@ function showOnboard(force){
   };
   const err=m=>{const e=g('ob-err');if(e){e.textContent=m;e.hidden=!m;}};
   const aplicar=()=>{
+    if(!soloFijo){
     applyNames(nombres(),st.cards.map((c,j)=>c.n||('Tarjeta '+(j+1))));
     const m=mm();
     st.bal.forEach((b,j)=>{const x=parseMonto(b);if(b&&Number.isFinite(x)&&m.liq[j]){m.liq[j].m=Math.round(x*100)/100;m.lb={x:1};}});
@@ -118,14 +120,15 @@ function showOnboard(force){
       const kd=Math.round(parseFloat(c.cd)),pd=Math.round(parseFloat(c.pd));
       if(c.cd&&kd>=1&&kd<=31){cfg.corteDia=Object.assign({},cfg.corteDia);cfg.corteDia[k]=kd;}
       if(c.pd&&pd>=1&&pd<=31){cfg.pagoDia=Object.assign({},cfg.pagoDia);cfg.pagoDia[k]=pd;}});
+    }
     st.fijos.forEach(f=>{cfg.rec=cfg.rec||[];if(!cfg.rec.some(r=>(r.c||'').trim().toLowerCase()===f.c.toLowerCase()))cfg.rec.push({sec:'fij',s:'fij',c:f.c,m:f.m,k:'',src:f.src,f:f.f});});
     cfg.onb=1;save();
   };
   const terminar=(ir)=>{try{aplicar();}catch(e){}bg.remove();render();if(ir)location.hash='#'+SLUG[now.getMonth()];setTimeout(ofrecerInstalar,1500);};
   const STEPS=['Tus cuentas','Saldos de hoy','Tarjetas','Un gasto fijo','Listo'];
-  const side=()=>'<aside class="authside obside" aria-hidden="true"><b class="wm"><i>S/</i><span>Mi<span class="sw">S<sup class="sq">2</sup></span>oles</span></b><h2><span class="l1">Armemos</span> <span class="l2">tu app</span> <span class="l3">a tu medida.</span></h2><ol class="obsteps">'+STEPS.map((s,i)=>'<li'+(i===paso?' class="on"':(i<paso?' class="done"':''))+'><i>'+(i<paso?'✓':(i+1))+'</i><span>'+s+'</span></li>').join('')+'</ol></aside>';
-  const hd=(q,sub)=>'<div class="authlogo" aria-hidden="true">S/</div><div class="ms ob-st">Paso '+(paso+1)+' de '+N+'</div><h2 id="ob-q">'+q+'</h2>'+(sub?'<p class="ms">'+sub+'</p>':'');
-  const pie=(sig,atras)=>'<div class="sdest err" id="ob-err" role="alert" hidden></div><button class="b p" type="submit" id="ob-go">'+sig+'</button>'+(atras?'<button class="lnk" type="button" id="ob-back">← Atrás</button>':'')+'<button class="lnk" type="button" id="ob-skip">'+(paso===0?'Omitir por ahora':'Terminar aquí')+'</button><button class="lnk" type="button" data-lang-toggle data-notr>'+langTxt(0)+'</button>';
+  const side=()=>'<aside class="authside obside" aria-hidden="true"><b class="wm"><i>S/</i><span>Mi<span class="sw">S<sup class="sq">2</sup></span>oles</span></b><h2><span class="l1">Armemos</span> <span class="l2">tu app</span> <span class="l3">a tu medida.</span></h2>'+(soloFijo?'':'<ol class="obsteps">')+(soloFijo?[]:STEPS).map((s,i)=>'<li'+(i===paso?' class="on"':(i<paso?' class="done"':''))+'><i>'+(i<paso?'✓':(i+1))+'</i><span>'+s+'</span></li>').join('')+'</ol></aside>';
+  const hd=(q,sub)=>'<div class="authlogo" aria-hidden="true">S/</div>'+(soloFijo?'':'<div class="ms ob-st">Paso '+(paso+1)+' de '+N+'</div>')+'<h2 id="ob-q">'+q+'</h2>'+(sub?'<p class="ms">'+sub+'</p>':'');
+  const pie=(sig,atras)=>'<div class="sdest err" id="ob-err" role="alert" hidden></div><button class="b p" type="submit" id="ob-go">'+sig+'</button>'+(atras?'<button class="lnk" type="button" id="ob-back">← Atrás</button>':'')+'<button class="lnk" type="button" id="ob-skip">'+(soloFijo?(st.fijos.length?'Terminar aquí':'Cancelar'):paso===0?'Omitir por ahora':'Terminar aquí')+'</button><button class="lnk" type="button" data-lang-toggle data-notr>'+langTxt(0)+'</button>';
   const dibujar=()=>{
     let h='';
     if(paso===0){
@@ -141,7 +144,7 @@ function showOnboard(force){
       h=hd('¿Tienes un gasto fijo cada mes?','Por ejemplo alquiler, internet o el colegio. Queda como recurrente y aparece en «Por pagar este mes» para marcarlo con un toque.')
        +(st.fijos.length?'<div class="chips">'+st.fijos.map(f=>'<span class="chip">'+esc(f.c)+' · '+num2(f.m)+' · día '+f.f+'</span>').join('')+'</div>':'')
        +'<div class="ob-row"><label class="fld">Concepto<input type="text" id="ob-fc" placeholder="Ej. Alquiler" maxlength="40" autocomplete="off"></label><div class="ob-two"><label class="fld">Monto<input type="text" inputmode="decimal" id="ob-fm" placeholder="0.00" autocomplete="off"></label><label class="fld">Día del mes<input type="number" id="ob-fd" min="1" max="31" value="1" inputmode="numeric"></label></div><label class="fld">Sale de<select id="ob-fs" class="f">'+nombres().map((n,j)=>'<option value="liq:'+j+'">'+esc(n)+'</option>').join('')+'<option value="none">No descontar</option></select></label></div>'
-       +'<button class="b" type="button" id="ob-more">Agregar otro</button>'+pie('Siguiente',true);
+       +'<button class="b" type="button" id="ob-more">Agregar otro</button>'+pie(soloFijo?'Guardar':'Siguiente',!soloFijo);
     }else{
       const tot=st.bal.reduce((a,b)=>{const x=parseMonto(b);return a+(Number.isFinite(x)?x:0);},0),nt=st.cards.filter(c=>c.n).length;
       h=hd('¡Listo!','Así quedó tu punto de partida. Desde ahora cada gasto que registres se descuenta de la cuenta que elijas.')
@@ -163,10 +166,11 @@ function showOnboard(force){
     if(paso===1){const mal=[0,1,2,3].find(j=>{const s=v('ob-s'+j).trim();return s&&!Number.isFinite(parseMonto(s));});if(mal!==undefined){err('No entiendo ese monto. Escríbelo así: 1,200.50 o 25.');g('ob-s'+mal).focus();return;}}
     if(paso===2){const dm=st.cards.map((c,j)=>[v('ob-k'+j).trim(),v('ob-p'+j).trim(),j]).find(x=>[x[0],x[1]].some(s=>s&&!(Math.round(parseFloat(s))>=1&&Math.round(parseFloat(s))<=31)));if(dm){err('El día de corte y de pago van del 1 al 31.');g('ob-'+(dm[0]&&!(Math.round(parseFloat(dm[0]))>=1&&Math.round(parseFloat(dm[0]))<=31)?'k':'p')+dm[2]).focus();return;}}
     if(paso===2){const mal=st.cards.map((c,j)=>[v('ob-c'+j).trim(),v('ob-d'+j).trim(),j]).find(x=>(x[0]&&!Number.isFinite(parseMonto(x[0])))||(x[1]&&!Number.isFinite(parseMonto(x[1]))));if(mal){err('No entiendo ese monto. Escríbelo así: 1,200.50 o 25.');g('ob-'+(mal[0]&&!Number.isFinite(parseMonto(mal[0]))?'c':'d')+mal[2]).focus();return;}}
-    if(paso===3){if(!agregarFijo())return;}else leer();
+    if(paso===3){if(!agregarFijo())return;if(soloFijo){if(!st.fijos.length){err('Escribe el concepto del gasto.');g('ob-fc').focus();return;}terminar(false);toast(st.fijos.length===1?'Gasto fijo agregado':'Gastos fijos agregados');return;}}else leer();
     paso++;dibujar();});
   bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.id==='ob-skip'){if(paso<=2)leer();terminar(false);}
+    if(b.id==='ob-skip'&&soloFijo){bg.remove();if(st.fijos.length){terminar(false);}const x=document.querySelector('[data-act="altafijo"]');if(x)x.focus();}
+    else if(b.id==='ob-skip'){if(paso<=2)leer();terminar(false);}
     else if(b.id==='ob-back'){if(paso<=2)leer();paso=Math.max(0,paso-1);dibujar();}
     else if(b.id==='ob-more'){if(agregarFijo()){paso=3;dibujar();}}});
   dibujar();

@@ -50,7 +50,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  const gasto=async(p,m,c)=>{await p.click('#fab');await p.waitForSelector('#sheet');await p.fill('#sa',String(m));await p.fill('#sd',c);await p.click('#ssrc [data-src="liq:0"]');await W(p);};
  let p=await nueva();
  {const r=await p.evaluate(()=>[...document.querySelectorAll('.welcome button')].map(x=>{const q=x.getBoundingClientRect();return[x.dataset.act,q.top,q.bottom,x.classList.contains('p')];}));
-  T('la bienvenida propone primero configurar y los botones no se tocan',r.length===2&&r[0][0]==='alta'&&r[0][3]&&!r[1][3]&&r[1][1]-r[0][2]>=6);}
+  T('la bienvenida propone primero configurar y los botones no se tocan',r.length===3&&r[1][0]==='new'&&r[0][0]==='alta'&&r[0][3]&&!r[1][3]&&r[1][1]-r[0][2]>=6);}
  await gasto(p,18,'T142 taxi');
  T('no dice «No te alcanza»; explica que faltan los saldos',await p.locator('#sshort.ini').count()===1&&/Aún no pusiste tus saldos/.test(await p.innerText('#sshort'))&&!/No te alcanza/.test(await p.innerText('#sheet')));
  T('el botón es «Guardar» normal',(await p.innerText('#sheet [data-s="save"]')).trim()==='Guardar'&&!await p.evaluate(()=>document.querySelector('#sheet [data-s="save"]').classList.contains('warn'))&&await p.locator('#sheet [data-s="more"]').isVisible());
