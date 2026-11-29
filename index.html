@@ -1142,6 +1142,7 @@ body.hayconf{padding-bottom:120px}
 .lueg{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 24px}
 .lueg li{display:grid;gap:2px;align-content:start}.lueg span{color:var(--muted);font-size:14px}
 .mas-m{margin-top:12px}.mas-m>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;cursor:pointer;list-style:none;font-weight:600}.mas-m>summary::-webkit-details-marker{display:none}.mas-m>summary::before{content:"▸"}.mas-m[open]>summary::before{content:"▾"}.mas-m>.mgrid{margin-top:12px}
+#app[data-v=r] [data-poco] [data-cid=rk]>.kpi::before{background:var(--kc,var(--accent))}
 #app[data-v=r] [data-poco] [data-cid=rk]>.kpi:last-child:nth-child(odd){grid-column:1/-1}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
 
@@ -1668,7 +1669,7 @@ function viewResumen(){
   let bi=-1,bp=0;D.forEach((x,i)=>{if(x.ing>0&&x.aho/x.ing>bp){bp=x.aho/x.ing;bi=i;}});
   const fm=D.filter(x=>x.fij>0),avg=fm.length?fm.reduce((a,x)=>a+x.fij,0)/fm.length:0;
   const saldo=ahoNow(year),meta=cfg.meses*avg,prog=meta>0?Math.max(0,saldo)/meta:0;
-  const kp=(l,v,s)=>`<div class="kpi"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`;
+  const kp=(l,v,s,c)=>`<div class="kpi"${c?` style="--kc:var(--c-${c})"`:''}><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`;
   const emp=t=>`<div class="empty">${t}</div>`;
   const nodata='Todavía no hay datos en '+year+'. Abre un mes y registra el primer movimiento.';
   const chartCard=(t,cap,id,extra,small)=>q[id]?'':`<section class="card bcard" data-cid="${id}"><div class="cb"><h2 class="ttl">${t}</h2><div class="cap">${cap}</div>${any?`<div class="cw${small?' s':''}"><canvas id="${id}" role="img" aria-label="${t}"></canvas></div>${extra||''}`:emp(nodata)}</div></section>`;
@@ -1687,12 +1688,12 @@ function viewResumen(){
     <div class="ms">${ing>0?'Ahorro '+pct(x.aho/ing)+' · Gastado '+fmt(x.gas):x.on?'Gastado '+fmt(x.gas):'Sin movimientos'}</div></a>`;}),cards=tarjetas.filter((x,i)=>!mesOtro(i)).join('');
   /* Con pocos datos: solo cifras que dicen algo, y lo disponible en vez de «Tienes ahorrado S/ 0.00» */
   const kpis=()=>{const a=[],ing=D.reduce((s,x)=>s+x.ing,0);
-    if(gas)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos'));
-    if(aho)a.push(kp('Ahorro neto del año',(aho>0?'+':'')+fmt(aho),aho<0?'Sacaste más de lo que guardaste':'Lo que creció tu ahorro'));
-    if(inv)a.push(kp('Invertido',fmt(inv),'Suma de los meses'));
+    if(gas)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos','gas'));
+    if(aho)a.push(kp('Ahorro neto del año',(aho>0?'+':'')+fmt(aho),aho<0?'Sacaste más de lo que guardaste':'Lo que creció tu ahorro','aho'));
+    if(inv)a.push(kp('Invertido',fmt(inv),'Suma de los meses','inv'));
     if(bi>=0&&nOn>1)a.push(kp('Mejor mes de ahorro',MES[bi],pct(bp)+' del ingreso'));
-    if(!ing&&!a.length)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos'));
-    if(ing&&a.length<4)a.unshift(kp('Ingreso del año',fmt(ing),'Suma de los meses'));
+    if(!ing&&!a.length)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos','gas'));
+    if(ing&&a.length<4)a.unshift(kp('Ingreso del año',fmt(ing),'Suma de los meses','ing'));
     return a.join('');};
   const sinAho=poco&&any&&!saldo,disp=sinAho&&today>=0&&!sinSaldos();
   return `${saldosHtml()}
@@ -3206,7 +3207,7 @@ function anchosPoco(cards){
 function applyLayout(){
   const board=document.getElementById('board');if(!board)return;
   const l=L(),cards=[].slice.call(board.querySelectorAll('.bcard')),order=l.order||[];
-  const idx=c=>{const i=order.indexOf(c.dataset.cid);return i<0?1e6+cards.indexOf(c):i;};
+  const idx=c=>{const i=order.indexOf(c.dataset.cid);if(c.dataset.cid==='lg'&&i<0&&order.indexOf('rm')>=0)return order.indexOf('rm')-.5;return i<0?1e6+cards.indexOf(c):i;};
   const orden=cards.slice().sort((a,b)=>idx(a)-idx(b)),W=board.hasAttribute('data-poco')?anchosPoco(orden):{};orden.forEach(c=>board.appendChild(c));
   cards.forEach(c=>{
     const id=c.dataset.cid,s=l.c[id]||{},w=W[id]||cwid(id);

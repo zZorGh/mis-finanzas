@@ -39,7 +39,7 @@ function anchosPoco(cards){
 function applyLayout(){
   const board=document.getElementById('board');if(!board)return;
   const l=L(),cards=[].slice.call(board.querySelectorAll('.bcard')),order=l.order||[];
-  const idx=c=>{const i=order.indexOf(c.dataset.cid);return i<0?1e6+cards.indexOf(c):i;};
+  const idx=c=>{const i=order.indexOf(c.dataset.cid);if(c.dataset.cid==='lg'&&i<0&&order.indexOf('rm')>=0)return order.indexOf('rm')-.5;return i<0?1e6+cards.indexOf(c):i;};
   const orden=cards.slice().sort((a,b)=>idx(a)-idx(b)),W=board.hasAttribute('data-poco')?anchosPoco(orden):{};orden.forEach(c=>board.appendChild(c));
   cards.forEach(c=>{
     const id=c.dataset.cid,s=l.c[id]||{},w=W[id]||cwid(id);

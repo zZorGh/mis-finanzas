@@ -72,7 +72,7 @@ function viewResumen(){
   let bi=-1,bp=0;D.forEach((x,i)=>{if(x.ing>0&&x.aho/x.ing>bp){bp=x.aho/x.ing;bi=i;}});
   const fm=D.filter(x=>x.fij>0),avg=fm.length?fm.reduce((a,x)=>a+x.fij,0)/fm.length:0;
   const saldo=ahoNow(year),meta=cfg.meses*avg,prog=meta>0?Math.max(0,saldo)/meta:0;
-  const kp=(l,v,s)=>`<div class="kpi"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`;
+  const kp=(l,v,s,c)=>`<div class="kpi"${c?` style="--kc:var(--c-${c})"`:''}><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`;
   const emp=t=>`<div class="empty">${t}</div>`;
   const nodata='Todavía no hay datos en '+year+'. Abre un mes y registra el primer movimiento.';
   const chartCard=(t,cap,id,extra,small)=>q[id]?'':`<section class="card bcard" data-cid="${id}"><div class="cb"><h2 class="ttl">${t}</h2><div class="cap">${cap}</div>${any?`<div class="cw${small?' s':''}"><canvas id="${id}" role="img" aria-label="${t}"></canvas></div>${extra||''}`:emp(nodata)}</div></section>`;
@@ -91,12 +91,12 @@ function viewResumen(){
     <div class="ms">${ing>0?'Ahorro '+pct(x.aho/ing)+' · Gastado '+fmt(x.gas):x.on?'Gastado '+fmt(x.gas):'Sin movimientos'}</div></a>`;}),cards=tarjetas.filter((x,i)=>!mesOtro(i)).join('');
   /* Con pocos datos: solo cifras que dicen algo, y lo disponible en vez de «Tienes ahorrado S/ 0.00» */
   const kpis=()=>{const a=[],ing=D.reduce((s,x)=>s+x.ing,0);
-    if(gas)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos'));
-    if(aho)a.push(kp('Ahorro neto del año',(aho>0?'+':'')+fmt(aho),aho<0?'Sacaste más de lo que guardaste':'Lo que creció tu ahorro'));
-    if(inv)a.push(kp('Invertido',fmt(inv),'Suma de los meses'));
+    if(gas)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos','gas'));
+    if(aho)a.push(kp('Ahorro neto del año',(aho>0?'+':'')+fmt(aho),aho<0?'Sacaste más de lo que guardaste':'Lo que creció tu ahorro','aho'));
+    if(inv)a.push(kp('Invertido',fmt(inv),'Suma de los meses','inv'));
     if(bi>=0&&nOn>1)a.push(kp('Mejor mes de ahorro',MES[bi],pct(bp)+' del ingreso'));
-    if(!ing&&!a.length)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos'));
-    if(ing&&a.length<4)a.unshift(kp('Ingreso del año',fmt(ing),'Suma de los meses'));
+    if(!ing&&!a.length)a.push(kp('Gastado en el año',fmt(gas),'Fijos más cotidianos','gas'));
+    if(ing&&a.length<4)a.unshift(kp('Ingreso del año',fmt(ing),'Suma de los meses','ing'));
     return a.join('');};
   const sinAho=poco&&any&&!saldo,disp=sinAho&&today>=0&&!sinSaldos();
   return `${saldosHtml()}
