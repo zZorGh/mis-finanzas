@@ -9,6 +9,7 @@ const datos=o=>{o=o||{};const S={};for(const y of ['2025','2026'])S[y]=Array.fro
  m.hor.push({c:'Taxi',m:30,f:'10-nov',k:'Deseo',src:'liq:0',_d:30});
  m.aho.push({c:'Fondo',m:o.aho||700,f:'11-nov'});m.inv.push({c:'Bonos',m:80,f:'12-nov'});
  m.hor.push({c:'Curso web con un nombre larguísimo que no cabe en una sola línea del celular',m:10,cur:'$',f:'14-nov',k:'Deseo',src:'liq:0',_d:35});
+ if(o.ret)m.aho.push({c:'Fondo',m:-50,f:'15-nov'});
  m.bbva.push({c:'Compra',m:90,f:'3-nov'});m.copen={bbva:100};return S;};
 (async()=>{const b=await chromium.launch();
  const abre=async x=>{x=x||{};const mob=(x.w||1366)<700,c=await b.newContext({viewport:{width:x.w||1366,height:x.h||768},hasTouch:mob,isMobile:mob});
@@ -33,6 +34,15 @@ const datos=o=>{o=o||{};const S={};for(const y of ['2025','2026'])S[y]=Array.fro
    else T(w+' al volver a gasto reaparece',await p.locator('#sd').isVisible());}
   const l=await p.evaluate(()=>[...document.querySelectorAll('#sheet .sact .b')].filter(x=>x.offsetWidth).map(x=>{const r=document.createRange();r.selectNodeContents(x);return [x.innerText,r.getClientRects().length,x.scrollWidth-x.clientWidth];}));
   T(w+' los botones de abajo caben en una línea',l.length===2&&l.every(x=>x[1]===1&&x[2]<=0),l);
+  T(w+' ni se salen de la ventana',await p.evaluate(()=>[...document.querySelectorAll('#sheet .sact')].every(x=>x.scrollWidth<=x.clientWidth)));
+  // Guardar pagos nuevos: en la pantalla rápida y por pasos
+  const pagos=async()=>(await mes(p)).fij.filter(r=>r.card==='bbva'&&r.c==='Pago BBVA').length;
+  await p.locator('#stype [data-g="tarjeta"]').first().click();await W(p);await p.locator('#sheet [data-t=pago]:visible').first().click();await W(p);await p.locator('#sbank [data-b=bbva]').click();await W(p);await p.fill('#sa','12');await p.locator('#ssrc [data-src="liq:0"]').click();await W(p);await p.locator('#sheet [data-s=save]:visible').first().click();await W(p);
+  T(w+' pago nuevo en la pantalla rápida',await pagos()===2,(await mes(p)).fij);
+  await p.evaluate(()=>(document.querySelector('[data-act="new"]')||document.querySelector('#fab')).click());await W(p);await p.locator('[data-mode=manual]:visible').first().click();await W(p);
+  for(const s of ['#stype [data-g=tarjeta]','#ssub [data-t=pago]','#sbank [data-b=bbva]','#ssrc [data-src="liq:0"]']){await p.locator(s).click();await W(p);}
+  T(w+' por pasos, el último paso pide monto y no concepto',await p.locator('#sa').isVisible()&&!(await p.locator('#sd').isVisible())&&!(await p.locator('#sdlbl').isVisible()));
+  await p.fill('#sa','13');await p.locator('#sheet [data-s=save]:visible').first().click();await W(p);T(w+' pago nuevo por pasos',await pagos()===3,(await mes(p)).fij);
   T(w+' sin errores',!p.errs.length,p.errs);await p.context().close();}
  // 2 y 7 y 8. Resumen del año
  let p=await abre({hash:'#resumen'});let t=await p.evaluate(()=>document.getElementById('app').innerText);
@@ -54,7 +64,7 @@ const datos=o=>{o=o||{};const S={};for(const y of ['2025','2026'])S[y]=Array.fro
  for(const w of [360,1366]){p=await abre({hash:'#capturar',w});
   let f=await p.evaluate(()=>[...document.querySelectorAll('.cap-r')].map(x=>({t:x.innerText.replace(/\s+/g,' '),b:Math.round(x.querySelector('b').getBoundingClientRect().right)})));
   T(w+' los últimos, con fecha y tipo',f.length===5&&/14 nov · Cotidiano/.test(f[0].t)&&/Pago de tarjeta/.test(f[4].t),f);
-  T(w+' moneda y signo',/−\$ 10\.00/.test(f[0].t)&&/−S\/ 80\.00/.test(f[1].t)&&/ S\/ 700\.00/.test(f[2].t),f);
+  T(w+' moneda y signo',/−\$ 10\.00/.test(f[0].t)&&/−S\/ 80\.00/.test(f[1].t)&&/−S\/ 700\.00/.test(f[2].t),f);
   T(w+' montos en la misma columna',new Set(f.map(x=>x.b)).size===1,f);
   T(w+' un solo título y sin desborde',await p.evaluate(()=>document.querySelectorAll('h1').length===1&&document.documentElement.scrollWidth<=innerWidth));
   const antes=JSON.stringify(await lim(p));
@@ -62,6 +72,7 @@ const datos=o=>{o=o||{};const S={};for(const y of ['2025','2026'])S[y]=Array.fro
   await p.locator('#toast [data-undo]').click();await W(p);T(w+' y se puede deshacer, también el saldo',JSON.stringify(await lim(p))===antes,[antes,await lim(p)]);
   await p.locator('[data-capedit]').first().click();await W(p);T(w+' editar abre el suyo',/^Curso/.test(await p.inputValue('#sd')));
   T(w+' sin errores (2)',!p.errs.length,p.errs);await p.context().close();}
+ p=await abre({hash:'#capturar',S:datos({ret:1})});T('un retiro suma a lo disponible',/Retiro de ahorro.*\+S\/ 50\.00/.test((await p.locator('.cap-r').first().innerText()).replace(/\s+/g,' ')));await p.context().close();
  // 4. Alta
  p=await abre({hash:'#resumen',S:{}});const al=p.locator('[data-act="alta"]');if(await al.count()){await al.first().click();await W(p);}t=await p.evaluate(()=>document.body.innerText);
  T('el alta manda a Ajustes',/cuando quieras en Ajustes/.test(t)&&!/en Personalizar/.test(t));await p.context().close();
