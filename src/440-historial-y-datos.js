@@ -62,16 +62,16 @@ function initDl(){if(window.claude&&window.claude.use)window.claude.use('downloa
 
 function viewCapturar(){
   const mi=(year===String(now.getFullYear()))?now.getMonth():0;
-  const m=S[year][mi],D=dv(m),rec=[];
-  ['ing','fij','hor','aho','inv'].forEach(s=>m[s].forEach((r,i)=>{if(+r.m)rec.push({s,c:r.c,mt:+r.m||0,d:parseInt(r.f)||0,idx:i});}));
-  rec.sort((a,b)=>b.d-a.d);const last=rec.slice(0,5),gastos=['fij','hor'],r7=recentCount(7);
+  const m=S[year][mi],D=dv(m),rec=[],hoyMes=year===String(now.getFullYear())&&mi===now.getMonth();
+  ['ing','fij','hor','aho','inv'].forEach(s=>m[s].forEach((r,i)=>{const d=parseInt(r.f)||0,k=s==='aho'?ahoKind(r):'';if(+r.m&&!(hoyMes&&d>now.getDate()))rec.push({s,c:s==='aho'?ahoName(r):r.c,mt:+r.m||0,d,idx:i,cur:rowCur(s,r),fijo:k==='tr'||k==='aj',tipo:s==='fij'&&r.card?'Pago de tarjeta':s==='hor'&&r.t==='ant'?'Antojo':s==='aho'?{dep:'Depósito a ahorro',ret:'Retiro de ahorro',tr:'Movimiento entre cuentas',aj:'Ajuste de ahorro'}[k]:SECN_C[s]});}));
+  rec.sort((a,b)=>b.d-a.d);const last=rec.slice(0,5),r7=recentCount(7);
   return `<section class="cap-wrap">
-    <div class="cap-top"><div><div class="hero-k">${MES[mi]} ${year}</div><div class="cap-l">Tienes disponible</div></div><a class="cap-link" href="#resumen">Ver panel completo →</a></div>
+    <div class="cap-top"><div><h1 class="hero-k" style="margin:0">${MES[mi]} ${year}</h1><div class="cap-l">Tienes disponible</div></div><a class="cap-link" href="#resumen">Ver panel completo →</a></div>
     <div class="cap-big ${sum(m.liq)<0?'neg':''}">${fmtC('liq',sum(m.liq))}</div>
     <button type="button" class="cap-btn" data-act="new">+ Registrar movimiento</button>
     <div class="cap-liq"><span>Te queda según tu presupuesto</span><b>${fmt(D.res)}</b></div>
     <div class="cap-streak">Has registrado <b>${r7}</b> ${r7===1?'movimiento':'movimientos'} en los últimos 7 días</div>
-    <div class="cap-recent"><div class="cap-rt">Últimos movimientos</div>${last.length?last.map(r=>`<div class="cap-r"><span>${esc(r.c||'(sin concepto)')}</span><b class="${gastos.indexOf(r.s)>=0?'g':''}">${gastos.indexOf(r.s)>=0?'-':''}${num2(r.mt)}</b><button type="button" class="capx" data-capedit="${r.s}:${r.idx}" aria-label="Editar ${esc(r.c||'')}"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="capx" data-capdel="${r.s}:${r.idx}" aria-label="Borrar ${esc(r.c||'')}">×</button></div>`).join(''):'<div class="ms">Aún no registras nada este mes.</div>'}</div>
+    <div class="cap-recent"><div class="cap-rt">Últimos movimientos</div>${last.length?last.map(r=>`<div class="cap-r"><span class="cap-c"><span data-notr>${esc(String(r.c||'').trim()||T('(sin concepto)'))}</span><span class="cap-d">${r.d?'<span data-notr>'+r.d+' '+esc(T(ABR[mi]).toLowerCase())+'</span> · ':''}<span>${esc(r.tipo)}</span></span></span><b data-notr>${r.s==='ing'?'+':r.s==='aho'?(r.mt<0?'−':''):'−'}${esc(r.cur)} ${num2(Math.abs(r.mt))}</b>${r.fijo?'<span></span>':`<button type="button" class="capx" data-capedit="${r.s}:${r.idx}" aria-label="Editar ${esc(r.c||'')}"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`}<button type="button" class="capx" data-capdel="${r.s}:${r.idx}" aria-label="Borrar ${esc(r.c||'')}">×</button></div>`).join(''):'<div class="ms">Aún no registras nada este mes.</div>'}</div>
     <div class="ms cap-tip">Guarda esta pantalla en tu celular: menú del navegador → «Agregar a pantalla de inicio».</div>
   </section>`;
 }

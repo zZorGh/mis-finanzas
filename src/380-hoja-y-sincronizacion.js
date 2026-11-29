@@ -129,7 +129,7 @@ function showOnboard(force){
   const dibujar=()=>{
     let h='';
     if(paso===0){
-      h=hd('¿Dónde tienes tu dinero hoy?','Escribe cómo se llama cada cuenta. Si no usas alguna, déjala como está. Puedes cambiarlo cuando quieras en Personalizar.')
+      h=hd('¿Dónde tienes tu dinero hoy?','Escribe cómo se llama cada cuenta. Si no usas alguna, déjala como está. Puedes cambiarlo cuando quieras en Ajustes.')
        +'<div class="nmg">'+DEFLIQ.map((n,j)=>'<label class="fld">Cuenta '+(j+1)+'<input type="text" id="ob-l'+j+'" value="'+esc(st.liq[j]||'')+'" placeholder="Ej. '+esc(n)+'" maxlength="28" autocomplete="off"></label>').join('')+'</div><div class="ms" style="margin-top:8px">¿Tienes más cuentas? Podrás agregarlas después en Ajustes.</div>'+pie('Siguiente',false);
     }else if(paso===1){
       h=hd('¿Cuánto hay hoy en cada una?','Mira el saldo real en tu app o tu billetera. Lo que dejes vacío queda en cero.')

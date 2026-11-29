@@ -127,7 +127,7 @@ const killCharts=()=>{chQ.length=0;CH.splice(0).forEach(c=>c.destroy());if(chIO)
 function chDesc(conf){
   const d=(conf&&conf.data)||{},L=d.labels||[],ds=d.datasets||[],v=x=>(typeof x==='number'&&Number.isFinite(x))?num2(x):'';
   let s='';
-  if(ds.length===1)s=L.map((l,i)=>[l,v((ds[0].data||[])[i])]).filter(x=>x[1]!=='').map(x=>x[0]+' '+x[1]).join('; ');
+  if(ds.length===1)s=L.map((l,i)=>[l,v((ds[0].montos||ds[0].data||[])[i])]).filter(x=>x[1]!=='').map(x=>x[0]+' '+x[1]).join('; ');
   else s=ds.map(x=>(x.label||'')+': '+L.map((l,i)=>[l,v((x.data||[])[i])]).filter(y=>y[1]!=='').map(y=>y[0]+' '+y[1]).join(', ')).join('. ');
   return s.length>600?s.slice(0,600)+'…':s;
 }
@@ -143,7 +143,7 @@ function chFlush(){
     chPend.set(x.el,x.make);chIO.observe(x.el);});
 }
 const base=anim=>({responsive:true,maintainAspectRatio:false,animation:(anim&&!reduce)?{duration:450}:false});
-const axes=yf=>({x:{ticks:{color:cv('--muted'),font:{size:11},autoSkip:false},grid:{display:false},border:{color:cv('--line')}},y:{beginAtZero:true,ticks:{color:cv('--muted'),font:{size:11},callback:yf||(v=>v>=1000?(v/1000)+'k':v)},grid:{color:cv('--line')},border:{display:false}}});
+const axes=yf=>({x:{ticks:{color:cv('--muted'),font:{size:11},autoSkip:false},grid:{display:false},border:{color:cv('--line')}},y:{beginAtZero:true,ticks:{color:cv('--muted'),font:{size:11},callback:yf||(v=>Math.abs(v)>=1000?(v/1000)+'k':v)},grid:{color:cv('--line')},border:{display:false}}});
 const tipMoney={callbacks:{label:c=>' '+c.dataset.label+': '+fmt(c.parsed.y)}};
 const goMonth=(e,els)=>{if(els&&els.length)location.hash='#'+SLUG[els[0].index];};
 

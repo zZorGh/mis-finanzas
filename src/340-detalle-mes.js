@@ -144,7 +144,7 @@ function gruposMes(mm){
 function dgInner(m){
   const an=Array.isArray(m),{G,total}=gruposMes(m);
   if(!(total>0))return'<div class="ms">'+(an?'Cuando registres gastos en el año verás aquí a qué grupo van y en cuál gastas más.':'Cuando registres gastos verás aquí a qué grupo van y en cuál gastas más.')+'</div>';
-  const pc=v=>Math.round(v/total*100);let best=null;G.forEach(g=>g.l.forEach(e=>{if(!best||e.v>best.v)best=e;}));
+  const pc=v=>Math.round(v/total*100);let best=null;/* ahorrar o invertir no es gastar */G.forEach(g=>g.id!=='ai'&&g.l.forEach(e=>{if(!best||e.v>best.v)best=e;}));
   let h=best?'<div class="dgtop"><span>Tu mayor gasto</span> <b>'+esc(best.n)+'</b> · '+fmt(best.v)+' <span class="ms">('+pc(best.v)+'%)</span></div>':'';
   h+=G.filter(g=>g.t>0).sort((a,b)=>b.t-a.t).map(g=>{
     const rows=[...g.l.values()].sort((a,b)=>b.v-a.v),top=rows.slice(0,3),rest=rows.slice(3).reduce((a,e)=>a+e.v,0);
@@ -197,7 +197,7 @@ function semanaHtml(i){
     :st('Días con registro',w.dias.size+' de 7','<span class="ms">Anotar a diario es lo que más ayuda.</span>');
   return '<section class="card bcard" data-cid="sem" style="--h:var(--h-pre)">'+secHead('sem','Tu semana')+'<div class="cb sbody"><div class="ms">Últimos 7 días, hasta hoy.</div><div class="semgrid">'
     +st('Gastaste',fmt(w.tot),cmp)
-    +st('Donde más gastaste',esc(top.k),'<span class="ms">'+fmt(top.v)+' · '+Math.round(top.v/w.tot*100)+'% de la semana</span>')
+    +st('Dónde más gastaste',esc(top.k),'<span class="ms">'+fmt(top.v)+' · '+Math.round(top.v/w.tot*100)+'% de la semana</span>')
     +st('Día de más gasto',DN[new Date(dia.k).getDay()],'<span class="ms">'+fmt(dia.v)+'</span>')
     +ant+'</div></div></section>';
 }
@@ -233,7 +233,7 @@ function cierreInner(i){
   const nota=cur?'<div class="ms">'+(fal===0?'Hoy termina el mes: estos números todavía pueden cambiar.':fal===1?'Falta 1 día para cerrar: estos números todavía pueden cambiar.':'Faltan '+fal+' días para cerrar: estos números todavía pueden cambiar.')+'</div>':'';
   return nota+'<div class="semgrid ciegrid">'+st('Entró',fmt(D.ing),ingS)+st('Salió',fmt(D.gas),cmp)
     +st(D.aho<0?'Sacaste de tus ahorros':'Ahorraste',fmt(Math.abs(D.aho)),ahoS)
-    +st('Donde más gastaste',top?esc(top.k):'Sin detalle',top?'<span class="ms">'+fmt(top.v)+' · '+Math.round(top.v/(D.gas||top.v)*100)+'% de tus gastos</span>':'')
+    +st('Dónde más gastaste',top?esc(top.k):'Sin detalle',top?'<span class="ms">'+fmt(top.v)+' · '+Math.round(top.v/(D.gas||top.v)*100)+'% de tus gastos</span>':'')
     +'</div><div class="ciesug"><b>Una idea para el próximo mes</b><span>'+esc(cierreIdea(c))+'</span></div>';
 }
 function cierreHtml(i){

@@ -23,7 +23,7 @@ const datos=mod=>{const d=JSON.parse(JSON.stringify({v:1,S:demo.S,cfg:Object.ass
  const guarda=async p=>{await p.click('#sheet .sact button.p');await avanza(p,1500);};
  const registro=async p=>{await p.click('.caplink');await p.waitForSelector('#sheet');await avanza(p,400);};
  const tarjeta=async(p,tipo,monto,mes,dia)=>{await registro(p);await p.click('#stype [data-g="tarjeta"]');await avanza(p,300);await p.click('#ssub [data-t="'+tipo+'"]');await avanza(p,300);
-  await p.evaluate(()=>document.getElementById('smore').open=true);await p.selectOption('#smo',String(mes));await p.fill('#sday',String(dia));await avanza(p,300);await p.click('#sbank [data-b="bbva"]');await p.fill('#sa',String(monto));await p.fill('#sd','T137');
+  await p.evaluate(()=>document.getElementById('smore').open=true);await p.selectOption('#smo',String(mes));await p.fill('#sday',String(dia));await avanza(p,300);await p.click('#sbank [data-b="bbva"]');await p.fill('#sa',String(monto));if(tipo!=='pago')await p.fill('#sd','T137');/* el pago no pide concepto */
   if(tipo==='pago')await p.click('#ssrc [data-src="liq:0"]');await guarda(p);};
 
  // 1. Primero de diciembre sin haber abierto noviembre (mes saltado)

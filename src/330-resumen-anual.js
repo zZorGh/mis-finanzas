@@ -1,12 +1,14 @@
 /* ---------- Resumen del año ---------- */
 function metaProg(name){let s=0;YEARS.forEach(y=>(S[y]||[]).forEach(m=>(m.aho||[]).forEach(r=>{if((r.k||'')===name&&ahoKind(r)!=='tr')s+=(+r.m||0)*ahoTc(rowCur('aho',r),m);})));return Math.round(s*100)/100;}
+/* Lo que salió de más en el año (gastos, inversión y ahorro por encima del ingreso); 0 si alcanzó */
+function faltaAnual(D){const v=D.reduce((a,x)=>a+x.fij+x.hor+x.inv+x.aho-x.ing,0);return v>0.5?Math.round(v*100)/100:0;}
 function insights(){
   const out=[],ms=S[year].map(dv),cur=(year===String(now.getFullYear()))?now.getMonth():-1;
   const wi=ms.filter(x=>x.ing>0);
   if(wi.length){const r2=wi.reduce((a,x)=>a+x.aho/x.ing,0)/wi.length;out.push('Tu tasa de ahorro promedio este año es '+pct(r2)+'.');}
-  if(cur>0&&ms[cur].on){const a=ms[cur].hor,b=ms[cur-1].hor;if(b>0){const d=Math.round((a-b)/b*100);out.push('En gastos cotidianos vas '+(d>=0?'+'+d:d)+'% frente a '+MES[cur-1]+'.');}}
+  if(cur>0&&ms[cur].on){const a=ms[cur].hor,b=ms[cur-1].hor;if(b>0){const d=Math.round((a-b)/b*100);out.push('En gastos cotidianos vas '+(d>=0?'+'+d:d)+'% frente a '+MES[cur-1].toLowerCase()+'.');}}
   let bi=-1,bp=0;ms.forEach((x,i)=>{if(x.ing>0&&x.aho/x.ing>bp){bp=x.aho/x.ing;bi=i;}});
-  if(bi>=0)out.push('Tu mejor mes de ahorro fue '+MES[bi]+' ('+pct(bp)+').');
+  if(bi>=0)out.push('Tu mejor mes de ahorro fue '+MES[bi].toLowerCase()+' ('+pct(bp)+').');
   if(cur>=0){const m=S[year][cur],cat={};['fij','hor'].forEach(sec=>(m[sec]||[]).forEach(r=>{if(+r.m&&!r.card&&(r.c||'').trim()){const n=concNom(r);cat[n]=(cat[n]||0)+(+r.m);}}));const top=Object.keys(cat).sort((x,y)=>cat[y]-cat[x])[0];if(top)out.push('En '+MES[cur].toLowerCase()+', tu mayor gasto es '+esc(top)+' ('+fmt(cat[top])+').');}
   const r7=recentCount(7);if(r7)out.push('Registraste '+r7+(r7===1?' movimiento':' movimientos')+' en los últimos 7 días.');
   return out.slice(0,4);
@@ -68,7 +70,7 @@ function viewResumen(){
   ${(()=>{const ins=insights();return ins.length?`<section class="card bcard" data-cid="ins"><div class="cb"><h2 class="ttl">En resumen</h2><ul class="inslist">${ins.map(t=>`<li>${t}</li>`).join('')}</ul></div></section>`:'';})()}
   </div>
   <section class="card bcard" data-cid="dga"><div class="cb"><h2 class="ttl">¿Dónde gastaste más en ${year}?</h2><div class="cap">Todo lo que salió en el año, repartido en tus tres grupos y por concepto.</div>${any?dgInner(ms):emp(nodata)}</div></section>
-  ${chartCard('A dónde fue tu ingreso','Cómo se repartió el ingreso del año: gastos, inversión, ahorro y lo que quedó disponible.','r6')}
+  ${chartCard('A dónde fue tu ingreso','Cómo se repartió el ingreso del año: gastos, inversión, ahorro y lo que quedó disponible.'+(faltaAnual(D)>0?' Faltó '+fmt(faltaAnual(D))+': salió más de lo que entró en el año.':''),'r6')}
   ${chartCard('Capital acumulado','Tu saldo de ahorros más lo invertido en el año, mes a mes.'+(year===String(now.getFullYear())?' El tramo punteado es el mes en curso.':''),'r7')}
   ${chartCard('Año contra año','Lo ahorrado en cada mes, un año contra otro.','r5','',true)}
   <section class="bcard bare" data-cid="rm"><h2 class="ttl" style="margin:0 0 10px">Meses de ${year}</h2><div class="mgrid">${cards}</div></section>
@@ -199,11 +201,14 @@ function drawResumen(){
   mkChart('r4',{type:t4,data:{labels:['Gastos fijos','Gastos cotidianos','Ahorros','Inversión'],datasets:[{data:[t('fij'),t('hor'),Math.max(0,t('aho')),t('inv')],backgroundColor:[cv('--c-fij'),cv('--c-hor'),cv('--c-aho'),cv('--c-inv')],borderColor:cv('--surface'),borderWidth:2}]},options:{...b,cutout:t4==='doughnut'?'64%':0,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+fmt(c.parsed)}}}}});
   /* Cascada: a dónde fue el ingreso del año (barras flotantes) */
   if(document.getElementById('r6')){
-    const steps=[['Ingreso',t('ing'),'--muted'],['Fijos',-t('fij'),'--c-fij'],['Cotidiano',-t('hor'),'--c-hor'],['Inversión',-t('inv'),'--c-inv'],['Ahorro',-t('aho'),'--c-aho']];
+    /* Primero lo que entró (y lo sacado del ahorro o lo que faltó); después, en qué se fue. Así la cascada nunca baja de cero. */
+    const steps=[['Ingreso',t('ing'),'--muted']],aho=t('aho'),falta=faltaAnual(D);
+    if(aho<0)steps.push(['Del ahorro',-aho,'--c-aho']);if(falta>0)steps.push(['Faltó',falta,'--bad']);
+    steps.push(['Fijos',-t('fij'),'--c-fij'],['Cotidiano',-t('hor'),'--c-hor'],['Inversión',-t('inv'),'--c-inv']);if(aho>=0)steps.push(['Ahorro',-aho,'--c-aho']);
     let run=0;const bars=[],cols=[],mags=[];
     steps.forEach(s=>{const start=run;run+=s[1];bars.push([Math.min(start,run),Math.max(start,run)]);cols.push(cv(s[2]));mags.push(s[1]);});
-    bars.push([Math.min(0,run),Math.max(0,run)]);cols.push(cv('--accent'));mags.push(run);
-    mkChart('r6',{type:'bar',data:{labels:['Ingreso','Fijos','Cotidiano','Inversión','Ahorro','Queda'],datasets:[{data:bars,backgroundColor:cols,borderColor:cols,borderRadius:4,maxBarThickness:46}]},options:{...b,plugins:{legend:{display:false},tooltip:{callbacks:{title:c=>c[0].label,label:c=>{const m=mags[c.dataIndex];return ' '+(m<0?'−':'')+fmt(Math.abs(m));}}}},scales:axes()}});
+    if(!falta){steps.push(['Queda']);bars.push([0,Math.max(0,run)]);cols.push(cv('--accent'));mags.push(run);}
+    mkChart('r6',{type:'bar',data:{labels:steps.map(s=>s[0]),datasets:[{montos:mags,data:bars,backgroundColor:cols,borderColor:cols,borderRadius:4,maxBarThickness:46}]},options:{...b,plugins:{legend:{display:false},tooltip:{callbacks:{title:c=>c[0].label,label:c=>{const m=mags[c.dataIndex];return ' '+(m<0?'−':'')+fmt(Math.abs(m));}}}},scales:axes()}});
   }
   /* Capital acumulado: ahorro + inversión acumulados mes a mes */
   if(document.getElementById('r7')){

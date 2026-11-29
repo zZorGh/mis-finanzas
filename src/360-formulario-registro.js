@@ -249,7 +249,7 @@ function syncSheet(){
       const items=accs.map(a=>['aho:'+a.c,a.c+' · '+fmt(a.v),'--c-aho']);if(ent.ax!=='ret')items.push(['aho:+','+ Nueva cuenta','--c-aho']);
       g('sfrom').innerHTML=chipH(items,ent.from,'from',true);g('stow').hidden=true;
     }}}
-  const sdl=g('sdlbl');if(sdl)sdl.firstChild.textContent=t==='aho'?((ent.ax==='mov'?ent.to:ent.from)==='aho:+'?'Nombre de la cuenta nueva':'Nota (opcional)'):'Concepto';
+  const sdl=g('sdlbl');if(sdl){const pg=t==='pago';sdl.hidden=pg;sdl.style.display=pg?'none':'';/* el pago siempre se llama «Pago» y la tarjeta */sdl.firstChild.textContent=t==='aho'?((ent.ax==='mov'?ent.to:ent.from)==='aho:+'?'Nombre de la cuenta nueva':'Nota (opcional)'):'Concepto';}
   g('sbank').hidden=!card;g('sbank').innerHTML=chipH(BANCOS,ent.card,'b');
   g('ssug').innerHTML=(gasto&&!ent.edit)?atajosRec().map(([i,r])=>`<button type="button" class="cp sm fast" data-rec1="${i}" title="Un toque: se registra al instante">${esc(r.c)} · ${esc(fmt(r.m))}</button>`).join(''):'';
   {const gw=g('sgrpw');if(gw){gw.hidden=!gasto;g('sgrp').innerHTML=gasto?chipH(GRUPOS3.slice(0,3).map(x=>[x[0],x[1],({need:'--c-fij',want:'--c-hor',ai:'--c-aho'})[x[0]]]),ent.grp||'','sgrp'):'';}

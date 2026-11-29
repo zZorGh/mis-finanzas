@@ -90,6 +90,14 @@ body.hayconf{padding-bottom:120px}
 .cfbt{display:flex;flex-direction:column;gap:8px;margin-top:12px}.cfbt .b{min-height:44px}
 .sshort.ini{background:var(--bg);border-color:var(--line)}.sshort.ini .sst{color:var(--ink)}
 .welcome .qa{margin:0}.welcome .qa .b{min-height:40px}
+.cap-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px}
+.cap-r .cap-c{display:grid;min-width:0;white-space:normal}.cap-r .cap-c>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cap-r .cap-d,.cap-r .cap-d span{font-size:12px;color:var(--muted)}
+.cap-r .capx{margin-left:0;min-width:32px}.cap-r .capx,.cap-r>span:not(.cap-c){width:36px}
+@media (pointer:coarse){.cap-r .capx,.cap-r>span:not(.cap-c){width:44px}}
+/* Los desplegables de la tarjeta también muestran su flecha en el celular (allí summary es flex y pierde la del navegador) */
+.cardcfg summary{display:flex;align-items:center;gap:6px;list-style:none}.cardcfg summary::-webkit-details-marker{display:none}.cardcfg summary::before{content:"▸";flex:none;font-size:15px;color:var(--accent);transition:transform .15s}.cardcfg[open] summary::before{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.cardcfg summary::before{transition:none}}
+@media (max-width:899px){.sheet .sact .b{white-space:nowrap;padding-left:6px;padding-right:6px}.sheet .sact [data-s=more]{font-size:13.5px;letter-spacing:-.01em}}
 .busqb{display:none}
 #bq{padding:0 9px;display:inline-flex;align-items:center;justify-content:center}
 @media (max-width:899px){#bq{display:none}.busqb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-sm);background-color:var(--surface);color:var(--muted);font:inherit;text-align:left;cursor:pointer}
