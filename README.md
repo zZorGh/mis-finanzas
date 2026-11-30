@@ -55,7 +55,7 @@ docs/           arquitectura, decisiones y documentos históricos
 cd dev
 npm install
 npx playwright install chromium
-npm run verificar   # lint + pruebas + escáneres (unos 5 a 9 min)
+npm run verificar   # lint + pruebas + escáneres (unos 5 a 6 min)
 ```
 Más detalle en [`dev/README.md`](dev/README.md). Las pruebas usan datos de ejemplo o inventados y un Supabase simulado: nada toca la base real. GitHub las repite en cada subida.
 

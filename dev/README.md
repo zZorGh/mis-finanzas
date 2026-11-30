@@ -12,7 +12,7 @@ git config core.hooksPath .githooks   # activa los controles de commit y subida
 
 ## Uso
 - `npm run armar` — une las piezas de `../src/` en `../index.html` (`armar.js`). **Edita en `src/`, nunca `index.html`.**
-- `npm run verificar` — comprueba el armado, corre el lint y después **todas las pruebas y escáneres en paralelo** (unos 5 a 9 min). Si todo pasa, guarda el sello `dev/.sello-pruebas` (no se sube); el gancho `pre-push` no deja subir cambios de la app sin un sello de esa versión exacta.
+- `npm run verificar` — comprueba el armado, corre el lint y después **todas las pruebas y escáneres en paralelo** (unos 5 a 6 min). Si todo pasa, guarda el sello `dev/.sello-pruebas` (no se sube); el gancho `pre-push` no deja subir cambios de la app sin un sello de esa versión exacta.
 - `npm test` — solo las pruebas. `npm run scan` — solo los escáneres.
 - `node paralelo.js t90 t94` — pruebas sueltas (sin sello). **No uses `node t90.js`:** correría con la fecha real.
 - `npm run lint` — errores reales, también dentro de los HTML (`lint.js`).
