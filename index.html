@@ -1890,8 +1890,11 @@ const isFold=s=>false;
 function secHead(s,title,extra,solid){return `<div class="sh${solid?' solid':''}"><i></i><h2 class="ttl"><span class="fold-t">${title}</span></h2>${extra||''}</div>`;}
 const ADDL={ing:'+ Agregar ingreso',fij:'+ Agregar gasto fijo',hor:'+ Agregar gasto cotidiano',inv:'+ Agregar inversión',bbva:'+ Agregar consumo',bcp:'+ Agregar consumo',oh:'+ Agregar consumo',c4:'+ Agregar consumo',c5:'+ Agregar consumo',c6:'+ Agregar consumo',c7:'+ Agregar consumo',c8:'+ Agregar consumo'};
 const EMPTYTXT={ing:'Todavía no registras ingresos este mes.',fij:'Sin gastos fijos este mes. En «Cierre de mes» puedes cargar tus recurrentes.',hor:'Sin gastos cotidianos este mes.',inv:'Sin inversiones este mes.'};
+/* Las listas del mes se ven de lo más reciente a lo más antiguo. Solo cambia el orden en pantalla: m[s] no se toca (la posición
+   identifica la fila al editar y borrar). Mismo día: arriba lo último registrado. Sin fecha: al final. */
+const porFecha=(a,b)=>(parseInt(b.r.f,10)||0)-(parseInt(a.r.f,10)||0)||b.i-a.i;
 function mvList(m,s){
-  const rows=(m[s]||[]).map((r,i)=>({r,i})).filter(x=>((x.r.c||'').trim())||+x.r.m);
+  const rows=(m[s]||[]).map((r,i)=>({r,i})).filter(x=>((x.r.c||'').trim())||+x.r.m).sort(porFecha);
   if(!rows.length)return `<div class="mv-empty">${EMPTYTXT[s]||'Sin consumos este mes.'}</div>`;
   const out=s==='fij'||s==='hor';
   return '<ul class="mvl">'+rows.map(({r,i})=>{
@@ -1936,8 +1939,8 @@ function ahoCard(m){
   const gana=conT?`<div class="ms ahogana">Con las tasas que anotaste ganarías ≈ <b>${fmt(gm)}</b> al mes y <b>${fmt(ga)}</b> al año${conT<list.length?' (solo cuentas con tasa)':''}.</div>`:'';
   const sum=parts.length?`<div class="ms ahoflow">En ${MES[i].toLowerCase()} ${parts.join(' y ')}.</div>`:'';
   const accH=list.length?list.map(a=>`<div class="aacct"><div class="aa-h"><span class="aa-l"><b class="aa-n" title="${esc(a.c)}">${esc(a.c)}</b><button type="button" class="x aa-ed" data-act="aren" data-acct="${esc(a.c)}" aria-label="Cambiar el nombre de ${esc(a.c)}" title="Cambiar nombre"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="x aa-ed" data-act="adel" data-acct="${esc(a.c)}" aria-label="Quitar cuenta ${esc(a.c)}" title="Quitar cuenta"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></button></span><b class="aa-v">${fmt(a.v)}</b></div>${ahoFx(a,m)}<div class="aa-t">${tasaHtml(a)}</div></div>`).join(''):(hasLeg?'<div class="empty ahoempty">Tu saldo viene de meses que solo traían totales. Crea tus cuentas con «+ Nueva cuenta».</div>':'<div class="empty ahoempty">Todavía no tienes cuentas de ahorro. Crea la primera con «+ Nueva cuenta» y tu saldo actual.</div>');
-  const led=ml.map((r,j)=>({r,j})).filter(x=>(x.r.c||'').trim()||+x.r.m),nm={dep:'Depósito',ret:'Retiro',aj:'Ajuste',tr:'Traspaso'};
-  const ledH=led.length?`<div class="movl"><div class="ms">Movimientos de ${MES[i].toLowerCase()}</div>${led.map(({r,j})=>{const k=ahoKind(r),v=+r.m||0,cu=rowCur('aho',r);return `<div class="aml"><span class="amt-t ${k}">${nm[k]}</span><span class="aml-c">${esc(ahoName(r))}${r.f?' · '+esc(r.f):''}</span><b class="aml-v${v<0?' neg':''}">${v>0?'+':v<0?'−':''}${cu} ${num2(Math.abs(v))}</b><span class="rwx">${(k==='dep'||k==='ret')?`<button type="button" class="x ed-row" data-edit="aho" data-i="${j}" aria-label="Editar movimiento" title="Editar"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`:''}<button type="button" class="x" data-del="aho" data-i="${j}" aria-label="Quitar movimiento">×</button></span></div>`;}).join('')}</div>`:'';
+  const led=ml.map((r,i)=>({r,i})).filter(x=>(x.r.c||'').trim()||+x.r.m).sort(porFecha),nm={dep:'Depósito',ret:'Retiro',aj:'Ajuste',tr:'Traspaso'};
+  const ledH=led.length?`<div class="movl"><div class="ms">Movimientos de ${MES[i].toLowerCase()}</div>${led.map(({r,i:j})=>{const k=ahoKind(r),v=+r.m||0,cu=rowCur('aho',r);return `<div class="aml"><span class="amt-t ${k}">${nm[k]}</span><span class="aml-c">${esc(ahoName(r))}${r.f?' · '+esc(r.f):''}</span><b class="aml-v${v<0?' neg':''}">${v>0?'+':v<0?'−':''}${cu} ${num2(Math.abs(v))}</b><span class="rwx">${(k==='dep'||k==='ret')?`<button type="button" class="x ed-row" data-edit="aho" data-i="${j}" aria-label="Editar movimiento" title="Editar"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`:''}<button type="button" class="x" data-del="aho" data-i="${j}" aria-label="Quitar movimiento">×</button></span></div>`;}).join('')}</div>`:'';
   return `<section class="card bcard ahocard" data-cid="aho" style="--h:var(--h-aho)">${secHead('aho','Ahorros')}<div class="sbody"${isFold('aho')?' hidden':''}><div class="ahobody">${sum}${accH}${gana}</div>${ledH}<button type="button" class="b add" data-act="anew">+ Nueva cuenta</button><button type="button" class="b add" data-act="mover">Mover dinero</button></div><div class="tot"><span>Saldo total</span><span id="t-aho">${fmt(bal)}</span></div></section>`;
 }
 /* Estado de cuenta de una tarjeta (solo mes actual, con día de corte): lo que se paga es lo consumido hasta el último corte
@@ -2026,7 +2029,7 @@ function dgInner(m){
 }
 /* Antojos del mes (gastos cotidianos con la marca t:'ant'). «¿Valió la pena?» se guarda en la fila (v: 1 sí, 0 no) y se puede cambiar o quitar. */
 function antojosHtml(m){
-  const rows=(m.hor||[]).map((r,i)=>({r,i})).filter(x=>x.r&&x.r.t==='ant'&&(+x.r.m||0)>0);
+  const rows=(m.hor||[]).map((r,i)=>({r,i})).filter(x=>x.r&&x.r.t==='ant'&&(+x.r.m||0)>0).sort(porFecha);
   if(!rows.length)return'';
   const val=x=>(+x.r.m||0)*rateC(rowCur('hor',x.r),m),tot=rows.reduce((a,x)=>a+val(x),0),gas=dv(m).gas||0,pct=gas>0?Math.round(tot/gas*100):0;
   const no=rows.filter(x=>x.r.v===0).reduce((a,x)=>a+val(x),0),si=rows.filter(x=>x.r.v===1).length,pend=rows.filter(x=>x.r.v!==0&&x.r.v!==1).length;
@@ -3464,7 +3467,7 @@ const SB_URL=ES_PROD?'https://lmjhlghwthydpeismulb.supabase.co':'https://qfnqqhw
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.11.29.5';
+const TRACK_DEFAULT=true,APPV='2026.11.30.1';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
