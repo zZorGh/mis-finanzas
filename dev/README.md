@@ -1,49 +1,68 @@
-# dev/ — pruebas y herramientas
+# dev/ — armado, pruebas y herramientas
 
-No forma parte de la app (GitHub Pages solo publica lo que enlaza `index.html`). No contiene datos personales: `demo.json` es una cuenta de ejemplo.
+No forma parte de la app: nada de aquí lo carga quien la usa (aunque, como el repositorio, es público). No contiene datos personales: `demo.json` es una cuenta de ejemplo.
 
 ## Primera vez
 ```
 cd dev
 npm install
 npx playwright install chromium
+git config core.hooksPath .githooks   # activa los controles de commit y subida
 ```
 
 ## Uso
-- `npm run serve` — servidor local en http://127.0.0.1:8765 (déjalo corriendo en otra terminal; sirve esta carpeta).
-- `npm run wrap` — genera `wrap-repo.html` (el `../index.html` dentro de un esqueleto mínimo). **Hay que volver a correrlo después de cada cambio en `index.html`**; `npm test` y `npm run scan` ya lo hacen.
-- `npm test` — regresión completa, **en paralelo** (~3 min en 12 núcleos; ver `paralelo.js` más abajo): t61 (74 comprobaciones: flujos, móvil, desbordes), t73 (acceso, recuperar contraseña, borrar cuenta, onboarding), t74 (sugerencias de metas), t82 (idioma ES/EN), t83 (quitar cuentas de ahorro), t84 (abrir en el mes actual), t85 (equipo compartido: los datos del navegador no pasan a otra cuenta y se borran al cerrar sesión), t86 (integridad de librerías: una alterada no se ejecuta; PDF y Excel siguen funcionando — **necesita internet**, baja ExcelJS y jsPDF reales).
-- Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro de `index.html`). Si cambias de versión, recalcula la huella: `curl -s URL | openssl dgst -sha384 -binary | openssl base64 -A`. Al simular un script en una prueba, responde con `access-control-allow-origin: *` o el navegador lo rechaza.
-- Además corren `t87` (datos dañados, montos, almacenamiento lleno y sincronización con un Supabase simulado), `t88` (accesibilidad e inglés), `t89` (atajos de un toque, solo desde recurrentes), `t90` (ventana Manual/Automático, asistente por pasos y el nombre «Cotidiano»), `t91` (los ingresos se suman a la cuenta elegida y se revierten) `t93` (el botón de moneda rota entre soles y las monedas activas en Ajustes), `t94` (saldo insuficiente: aviso, alternativas, «Guardar igual» y bloqueo opcional) y `t92` (métricas anónimas: apagadas por defecto, sin datos personales). Los registros abren primero la ventana de elección: en las pruebas, el ayudante `man(p, 'auto' | 'wizard')` elige el modo (sin parámetro entra al formulario completo por «Cambiar a manual»).
-- `t95.js`: «Por pagar este mes» (tarjeta de recurrentes pendientes, `Pagado` con un toque, deshacer, sin saldo, meses pasados/futuros, inglés).
-- `t96.js`: los tres grupos de categorías (tarjeta «¿Dónde gastas más?», clasificar en Ajustes, 50/30/20, datos dañados, inglés).
-- `t97.js`: modo preferido del «+» (preguntar, siempre manual, siempre automático).
-- `t98.js`: pasos de grupo y categoría al registrar un gasto.
-- `t99.js`: Automático más listo (números en palabras, lucas, mil, dólares, ayer/anteayer, varios gastos, saldo, inglés).
-- `t100.js`: botón de micrófono (reconocedor simulado: aviso, dictado en vivo, errores, apagado, sin soporte, inglés).
-- `t101.js`: historial por cuenta (saldo ahora/partida, movimientos con efecto y saldo, editar desde ahí, otra cuenta, inglés).
-- `t102.js`: alta inicial guiada (5 pasos, validaciones, atrás, terminar/omitir, qué se guarda, Por pagar, inglés).
-- `t103.js`: Antojo (tipo al registrar, tarjeta del mes, ¿Valió la pena?, editar, Automático, 50/30/20, inglés).
-- `t104.js`: pestañas del mes en celular (qué muestra cada una, hero compacto, recordar la pestaña, barra pegada, escritorio sin cambios, inglés). Se abre con `?tabs=on`: el esqueleto de pruebas arranca en «Todo».
-- `t105.js`: acceso en pantalla partida y Resumen en bento (filas, 1280/1100/390 px, inglés).
-- `t106.js`: mes en escritorio (encabezado a pantalla completa alineado a las tarjetas, bento sin huecos, «Personalizar», 3 estilos).
-- `t107.js`: Ajustes en bento (tarjetas por tema, filas, ids de los controles, tablet y celular) y alta inicial en pantalla partida con el recorrido.
-- `t108.js`: dictado con «concepto, precio, moneda y cuenta» (cuenta por nombre, moneda por gasto, fichas, sin cuenta, varios gastos, voz simulada, inglés).
-- `npm run capturas` — regenera las capturas de celular de la landing (`inicio/img/*.jpg`) y `og.jpg` con los datos de ejemplo (`landing-shots.js`, plantilla `og.html`). Si cambian, sube también `CACHE` en `sw.js`.
-- `npm run verificar` — `node paralelo.js`: pruebas + escáneres a la vez (~4 min; antes ~13 en serie) y, si todo pasa, guarda el sello `dev/.sello-pruebas` (no se sube). El gancho `pre-push` no deja subir cambios de la app sin un sello de esa versión exacta. Todas las pruebas salen con código 1 si alguna comprobación falla; el escáner, solo si hay errores de JS.
+- `npm run armar` — une las piezas de `../src/` en `../index.html` (`armar.js`). **Edita en `src/`, nunca `index.html`.**
+- `npm run verificar` — comprueba el armado, corre el lint y después **todas las pruebas y escáneres en paralelo** (unos 5 a 9 min). Si todo pasa, guarda el sello `dev/.sello-pruebas` (no se sube); el gancho `pre-push` no deja subir cambios de la app sin un sello de esa versión exacta.
+- `npm test` — solo las pruebas. `npm run scan` — solo los escáneres.
+- `node paralelo.js t90 t94` — pruebas sueltas (sin sello). **No uses `node t90.js`:** correría con la fecha real.
+- `npm run lint` — errores reales, también dentro de los HTML (`lint.js`).
+- `npm run serve` — servidor local en http://127.0.0.1:8765 (sirve esta carpeta). `npm run wrap` genera `wrap-repo.html` (el `../index.html` dentro de un esqueleto mínimo). `paralelo.js` hace las dos cosas solo.
 - `npm run regla` — revisa todo el repo contra la regla de oro (claves secretas, archivos de datos y tu lista privada `~/.cuadra/vigilar.txt`). Ver `regla-de-oro.js`.
-- `npm run scan` — escáner automático: contraste de texto, desbordes y errores de JS en 3 estilos × claro/oscuro × móvil/escritorio, en la app, acceso/onboarding, landing y legal. Los avisos con `need:"grad"` y los de campos desactivados son falsos positivos conocidos (fondos con degradado).
+- `npm run capturas` — regenera las capturas de celular de la landing (`inicio/img/*.jpg`) y `og.jpg` con los datos de ejemplo (`landing-shots.js`, plantilla `og.html`). Si cambian, sube también `CACHE` en `sw.js`.
+- `cf-build.js` — versión para Cloudflare Pages (solo archivos públicos).
 - `sk.js` / `ed.js` — capturas rápidas por estilo y del modo «Editar cuentas».
 
+El escáner revisa contraste, desbordes y errores de JS en 3 estilos × claro/oscuro × móvil/escritorio, en la app, acceso y alta, landing y legal. Los avisos con `need:"grad"` y los de campos desactivados son falsos positivos conocidos (fondos con degradado).
+
+Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro de la app). Si cambias de versión, recalcula la huella: `curl -s URL | openssl dgst -sha384 -binary | openssl base64 -A`.
+
 ## Reglas del arnés
-- Las pruebas bloquean toda red salvo 127.0.0.1:8765 y reemplazan Chart.js por la copia local de `node_modules`. Supabase está simulado (nada toca la base real).
-- Una prueba nueva debe imitar a t84 (plantilla corta): siembra `localStorage['mis-finanzas-prototipo-v1']` con `demo.json` y abre `wrap-repo.html#mes`.
-- Para probar fechas (mes actual, Lima) se reemplaza `Date` con un `addInitScript` (ver t84).
+- Las pruebas bloquean la red salvo el servidor local y reemplazan Chart.js por la copia de `node_modules`. Supabase está simulado: nada toca la base real. Excepción: `t86` **necesita internet** (baja ExcelJS y jsPDF reales).
+- `entorno-pruebas.js` hace que todo navegador de prueba viva el **22 nov. 2026 en Lima**, en `es-PE`. Una prueba puede fijar otra fecha con `context.clock.setFixedTime`.
+- Una prueba nueva puede imitar a `t84` (plantilla corta): siembra `localStorage['mis-finanzas-prototipo-v1']` y abre `wrap-repo.html#mes`. Siempre con datos inventados.
+- El esqueleto abre el mes en la pestaña «Todo»; para el comportamiento real del celular usa `wrap-repo.html?tabs=on`.
+- Al registrar, el ayudante `man(p, 'auto' | 'wizard')` de varias pruebas elige el modo (sin parámetro entra al formulario completo).
+- Al simular un script del CDN, responde con `access-control-allow-origin: *` o el navegador lo rechaza.
+
+## Qué cubre cada prueba
+
+**Base y datos**
+- `t61` recorrido completo, web y celular · `t73` acceso, contraseña, borrar cuenta y alta · `t74` sugerencias de metas · `t82` idioma ES/EN · `t83` quitar cuentas de ahorro · `t84` abrir en el mes actual
+- `t85` equipo compartido · `t86` integridad de librerías · `t87` datos dañados, montos, almacenamiento lleno y sincronización · `t88` accesibilidad e inglés · `t92` métricas anónimas
+
+**Registro**
+- `t89` atajos de un toque · `t90` Manual/Automático y asistente · `t91` ingresos a una cuenta · `t93` botón de moneda · `t94` saldo insuficiente · `t97` modo preferido del «+» · `t98` grupo al registrar
+- `t99` Automático: números y varios gastos · `t100` micrófono · `t108` dictado con cuenta y moneda · `t112` frases habladas · `t123` compartir a la app · `t124` importar
+- `t128` registro en una pantalla · `t129` todos los movimientos en una pantalla · `t133` registro y atajos en escritorio
+
+**Mes, resumen y pantallas**
+- `t95` Por pagar · `t96` tres grupos de gasto en el mes · `t101` historial por cuenta · `t102` alta guiada · `t103` antojos · `t104` pestañas en celular
+- `t105` acceso y Resumen en bento · `t106` mes en escritorio · `t107` Ajustes y alta · `t109` gasto del año por grupo · `t111` tarjeta de ingresos
+- `t113` avisos · `t114` Tu semana · `t121` cierre del mes · `t127` solo tres grupos, sin categorías · `t134` sombreado al pasar el cursor
+- `t144` buscador · `t145` correcciones de diseño · `t146` Resumen sin datos · `t147` Resumen con pocos datos · `t148` listas por fecha
+
+**Cuentas, tarjetas, ahorro y reportes**
+- `t110` reportes ES/EN · `t115` cuentas de liquidez · `t116` corte y pago · `t117` saldo anterior · `t125` más de 3 tarjetas
+- `t135` movimientos y cambio de mes con sesión · `t136` saldos al mes nuevo · `t137` deuda al mes nuevo · `t138` quitar una cuenta · `t139` ahorro en otra moneda
+
+**Sincronización, seguridad y entorno**
+- `t118` seguridad del navegador · `t119` dos pestañas · `t120` verificación en dos pasos · `t122` recordatorios · `t126` versión Cloudflare · `t130` ids y campos en la nube
+- `t131` producción y pruebas · `t132` datos manipulados · `t140` dos dispositivos · `t141` conflictos · `t142` sin internet y primer uso · `t143` gráficos sin frenar la app
 
 ## Pruebas en paralelo (`paralelo.js`)
-- `npm run verificar` / `npm test` / `npm run scan` usan `paralelo.js`: cada `t*.js` y cada escáner abre su propio navegador, así que corren a la vez (por defecto la mitad de tus núcleos, entre 2 y 8; cámbialo con `PRUEBAS_HILOS=4`). **Una prueba nueva `tNNN.js` se incluye sola**, sin tocar `package.json`.
-- Levanta el servidor de pruebas si no está corriendo, genera `wrap-repo.html` una vez y muestra una línea por trabajo con su tiempo. Las más lentas arrancan primero (los tiempos se guardan en `.tiempos-pruebas.json`, que no se sube).
-- Lo que falla se vuelve a correr **a solas, una vez**: si pasa, se avisa como «intermitente» (suele ser carga de la máquina) y no tumba la verificación; si falla otra vez, es un fallo real y se muestran sus últimas líneas.
-- `node paralelo.js t90 t94` corre solo esas pruebas (sin sello). `--pruebas` y `--escaneos` corren solo una parte.
-- **El sello solo se guarda si la app no cambió mientras corrían las pruebas** (la huella de `index.html`, `legal.html`, etc. se compara al empezar y al terminar). Aun así, no edites la app mientras corre.
-- Para volver a correr todo en serie (más lento, por si se sospecha de la carga): `npm run verificar:serie`, `npm run test:serie`, `npm run scan:serie`. Esa lista de `package.json` sí hay que mantenerla a mano.
+- Cada `t*.js` y cada escáner abre su propio navegador, así que corren a la vez (por defecto la mitad de tus núcleos, entre 2 y 8; cámbialo con `PRUEBAS_HILOS=4`). **Una prueba nueva `tNNN.js` se incluye sola.**
+- Levanta el servidor si no está corriendo, genera `wrap-repo.html` una vez y muestra una línea por trabajo con su tiempo. Las más lentas arrancan primero (los tiempos se guardan en `.tiempos-pruebas.json`, que no se sube).
+- Lo que falla se vuelve a correr **a solas, una vez**: si pasa, se avisa como «intermitente»; si falla otra vez, es un fallo real.
+- **El sello solo se guarda si la app no cambió mientras corrían las pruebas.** No la edites mientras corre.
+- Todo en serie (más lento, por si se sospecha de la carga): `npm run verificar:serie`, `test:serie`, `scan:serie`. Esa lista de `package.json` sí se mantiene a mano.
+- GitHub repite lint, regla de oro, `npm audit`, pruebas, escáneres y el simulacro de respaldo en cada subida (`.github/workflows/revision.yml`).

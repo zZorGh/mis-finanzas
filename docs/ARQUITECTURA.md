@@ -1,7 +1,15 @@
 # Arquitectura
 
+## Del código a lo publicado
+
+El código vive en `src/`. `node dev/armar.js` une las piezas por orden de nombre, sin transformar nada, y produce `index.html`, que es lo que GitHub Pages publica desde `main`. El gancho de commit y las pruebas automáticas rechazan un `index.html` que no coincida con `src/`.
+
+## Entornos de datos
+
 Una sola base de código corre en tres entornos; cada uno usa su propia capa de datos.
 La web pública usa Supabase (login + base de datos con seguridad por usuario).
+
+En la web hay además dos bases separadas: **solo la web oficial usa la de producción**; cualquier otra copia (en tu computadora o en una previsualización) usa una de pruebas sin datos reales y muestra un aviso.
 
 ```mermaid
 flowchart TD
@@ -46,3 +54,9 @@ del producto.
 - `sw.js`: service worker; páginas «red primero», recursos estáticos «caché primero».
 - **Supabase:** tablas `estado` y `estado_historial` (copia diaria, 30 días) con seguridad por fila, `lista_espera` (beta por invitación: solo correos aprobados pueden crear cuenta) y límites de tamaño. El SQL está en `supabase/`.
 - **Sincronización:** copia local en el navegador, subida con espera corta, reintentos con espera creciente y tiempo límite; los datos que llegan (nube, respaldo o almacenamiento local) se normalizan antes de usarse.
+
+## Fuera del navegador
+
+- **Recordatorios (opcionales):** una tarea programada llama cada hora a la función `supabase/functions/recordatorios`; la notificación viaja sin contenido.
+- **Respaldo:** copia diaria cifrada hacia un repositorio privado ([respaldo/LEEME.md](../respaldo/LEEME.md)).
+- **Revisiones:** en cada subida GitHub corre lint, control de datos personales, auditoría de dependencias, pruebas, escáneres y un simulacro de restauración; además, detección de secretos y CodeQL.

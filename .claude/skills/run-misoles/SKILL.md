@@ -71,7 +71,7 @@ cd dev && node paralelo.js t90
 cd dev && npm run lint
 ```
 
-`cd dev && npm run verificar` runs everything (about 4 minutes) and writes the seal that the pre-push hook requires. Do
+`cd dev && npm run verificar` runs everything (about 5 to 9 minutes) and writes the seal that the pre-push hook requires. Do
 not edit the app while it runs.
 
 ## Run (human path)

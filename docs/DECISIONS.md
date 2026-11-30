@@ -187,6 +187,8 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 
 **Corrección (17 nov. 2026):** la clasificación no debía quedarse solo en Ajustes: se pregunta al registrar el gasto, como los demás pasos (grupo → categoría dentro del grupo). Elegir una categoría sin clasificar la deja en ese grupo. Ajustes sigue sirviendo para revisar o mover categorías.
 
+> **Reemplazada (27 nov. 2026)** por ADR-021: ya no hay categorías.
+
 ## ADR-015 · Automático entiende palabras, «ayer» y varios gastos (nov. 2026)
 
 **Decisión:** la frase del modo Automático acepta números en palabras, «lucas/soles», «dos mil», dólares y euros, «ayer/anteayer» y varios gastos separados por coma, «+» o «y». Con varios, la tarjeta de confirmación los lista con su total y avisa si una cuenta no alcanza para todos; un solo Deshacer los revierte.
@@ -229,6 +231,8 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 
 **Fase 4 (18 nov. 2026):** Ajustes pasa de una tarjeta de ~2,600 px a tarjetas por tema en bento (con título propio y sin tocar el sistema de «Personalizar»), y el alta inicial usa el mismo panel partido que el acceso, con el recorrido de pasos a la vista. Se descartó reutilizar `.bcard` en Ajustes porque comparte el grupo de diseño `resumen` con el Resumen y mezclaría el orden que la persona guardó.
 
+> **Cambio posterior (26 nov. 2026):** Ajustes dejó el bento. Desde 1101 px va en una columna con índice lateral, cada tarjeta a su alto, para no dejar huecos.
+
 ## ADR-019 · Dictado con estructura: concepto, precio, moneda y cuenta (nov. 2026)
 
 **Pedido del dueño:** al dictar, la frase debe llevar concepto, precio, tipo de moneda (puede gastar en dólares o euros) y la cuenta de donde se descontará.
@@ -238,3 +242,57 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Por qué fichas y no solo reconocer:** el reconocimiento de voz se equivoca con nombres propios y con «dólares/soles»; una ficha corrige en un toque y la persona siempre ve qué se va a guardar.
 
 **Límites:** la moneda hablada no se infiere por la cuenta; con varios gastos las fichas solo fijan la cuenta de los que no la dicen; aho/inv siguen con su flujo.
+
+## ADR-020 · Registro en una pantalla (22 y 23 nov. 2026)
+
+**Decisión:** el «+» abre una sola pantalla con monto y concepto primero; tipo, grupo y cuenta se proponen por el historial y se corrigen con un toque. Sirve para todos los movimientos. Manual y Automático siguen disponibles.
+
+**Cuidados:** no se pisa lo que la persona cambió y nada se guarda sin una cuenta visible.
+
+## ADR-021 · Solo tres grupos de gasto, sin categorías (27 nov. 2026)
+
+**Pedido del dueño.** Reemplaza a ADR-014.
+
+**Decisión:** quedan Necesidades, Deseos y Ahorro e inversión. La persona escribe conceptos y cada gasto lleva su grupo.
+
+**Cuidados:** los movimientos antiguos no se reescriben: conservan su palabra y se traducen al grupo al leerlos, así los totales no cambian.
+
+## ADR-022 · Partir el código en `src/` sin cambiar lo publicado (25 nov. 2026)
+
+**Decisión:** el código vive en piezas de `src/` que `dev/armar.js` une por orden de nombre, sin transformar nada. `index.html` queda byte por byte igual.
+
+**Por qué:** se gana orden al editar sin que quienes prueban la app noten nada.
+
+**Pospuesto hasta después de la beta:** cargar varios archivos en producción, compilar o minificar.
+
+## ADR-023 · Dos entornos: producción y pruebas (25 nov. 2026)
+
+**Decisión:** solo la web oficial usa la base real; cualquier otra copia usa un proyecto de pruebas sin datos reales y lo avisa en pantalla. Los cambios de base de datos se aplican primero en pruebas.
+
+## ADR-024 · Respaldo externo cifrado (23 a 25 nov. 2026)
+
+**Por qué:** el plan gratuito de Supabase no trae copias.
+
+**Decisión:** copia diaria cifrada de lo que las personas guardan, en un repositorio privado, 30 días, leída con un usuario de solo lectura. Un simulacro de restauración con datos inventados corre en cada subida. Detalle en [respaldo/LEEME.md](../respaldo/LEEME.md).
+
+## ADR-025 · Saldos, deudas y moneda extranjera (28 nov. 2026)
+
+**Decisiones del dueño:** los saldos y la deuda de tarjetas pasan solos al mes nuevo y siguen al anterior si se corrige algo, sin pisar lo escrito a mano; «Traer del mes anterior» ya no copia los gastos fijos (quedaban marcados como pagados); el ahorro en otra moneda se valora al cambio del mes que se mira.
+
+**Por qué lo último:** convirtiendo cada movimiento con el cambio de su mes, retirar todo podía dejar un saldo negativo.
+
+## ADR-026 · Dos dispositivos: elegir, no juntar (28 nov. 2026)
+
+**Decisión:** la escritura en la nube es condicional (nadie pisa a nadie). Si hay conflicto, la persona ve las diferencias, elige un lado y lo descartado queda guardado en su equipo.
+
+**Descartado:** juntar movimientos automáticamente, porque obligaría a recalcular los saldos de las cuentas.
+
+## ADR-027 · El Resumen muestra solo lo que ya dice algo (29 nov. 2026)
+
+**Decisión:** sin datos, el Resumen muestra los primeros pasos; con uno o dos meses, se omiten los gráficos que aún no dicen nada y una tarjeta explica qué los hará aparecer. Con tres meses o más no cambia.
+
+## ADR-028 · Listas del mes de lo más reciente a lo más antiguo (30 nov. 2026)
+
+**Pedido del dueño:** al cambiar la fecha de un movimiento, debía quedar donde le corresponde.
+
+**Decisión:** las listas se ordenan por día solo en pantalla. El orden guardado no se toca, porque la posición identifica cada fila. El historial por cuenta sigue de antiguo a reciente, porque muestra el saldo corrido.
