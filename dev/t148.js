@@ -26,8 +26,8 @@ M.aho=[{c:'Fondo',m:20,f:'6-nov'},{c:'Fondo',m:30,f:'21-nov'}];
   await eq('tras cambiar la fecha se reubica','fij',['Telefono','Fibra','Libros','Luz','Compra','Sin fecha']);
   const g=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).S['2026'][10].fij.map(r=>r.c+' '+r.f),K);
   T(w+' no se pierde ni se duplica nada',g.length===6&&g.includes('Compra 1-nov'),g);
-  // Borrar desde la lista ordenada quita la fila correcta
+  // Desde la lista ordenada, tocar y borrar actúan sobre la fila correcta
   await p.click('[data-cid=fij] .mvr:has-text("Libros")');await p.waitForSelector('#sheet');
-  T(w+' editar abre la fila tocada',await p.inputValue('#sd')==='Libros');await p.keyboard.press('Escape');
+  T(w+' editar abre la fila tocada',await p.inputValue('#sd')==='Libros');await p.click('[data-s=del-mov]');await p.waitForTimeout(400);await eq('borrar quita la fila tocada','fij',['Telefono','Fibra','Luz','Compra','Sin fecha']);
   T(w+' sin errores',!errs.length,errs);await c.close();}
  await b.close();console.log(`t148: ${ok} bien, ${bad} mal`);process.exit(bad?1:0);})().catch(e=>{console.log(e);process.exit(1)});
