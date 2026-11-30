@@ -2,6 +2,8 @@
 
 App web de finanzas personales **en soles**, pensada para cómo se paga en el Perú: Yape, Plin, efectivo y tarjetas de crédito. Está en **beta cerrada por invitación**.
 
+Antes se llamaba **Cuadra**: es el mismo proyecto. Ver [de Cuadra a MiS²oles](docs/EVOLUCION.md).
+
 - **Conócela:** https://zzorgh.github.io/mis-finanzas/inicio/
 - **App:** https://zzorgh.github.io/mis-finanzas/ (necesitas una invitación; anótate en la lista de espera desde la landing)
 
@@ -66,6 +68,7 @@ La app envía estadísticas **anónimas** (qué pantallas se usan, dónde se int
 Este repositorio es público y **no contiene datos personales**: ni movimientos, ni saldos, ni correos de usuarios. Los ganchos de `.githooks/` lo comprueban en cada commit y en cada subida (`dev/regla-de-oro.js`). La clave `sb_publishable_…` que aparece en el código es pública por diseño; la seguridad está en las políticas de la base de datos. Para avisar de una vulnerabilidad, ver [`SECURITY.md`](SECURITY.md).
 
 ## Documentación
+- [`docs/EVOLUCION.md`](docs/EVOLUCION.md): cómo pasó de Cuadra a MiS²oles.
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): cómo está armada la app y dónde viven los datos.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): registro de decisiones.
 - `CLAUDE.md`: guía de trabajo y estado detallado del proyecto.

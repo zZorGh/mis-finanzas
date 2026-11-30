@@ -6,8 +6,7 @@ El código vive en `src/`. `node dev/armar.js` une las piezas por orden de nombr
 
 ## Entornos de datos
 
-Una sola base de código corre en tres entornos; cada uno usa su propia capa de datos.
-La web pública usa Supabase (login + base de datos con seguridad por usuario).
+Lo que hoy se publica es la web, que usa Supabase (login + base de datos con seguridad por usuario). El diagrama y los pasos siguientes incluyen dos entornos de la primera etapa que el código todavía reconoce: la versión de Apps Script se retiró del repositorio el 4 nov. 2026 y no se publica.
 
 En la web hay además dos bases separadas: **solo la web oficial usa la de producción**; cualquier otra copia (en tu computadora o en una previsualización) usa una de pruebas sin datos reales y muestra un aviso.
 
