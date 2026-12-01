@@ -296,3 +296,13 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Pedido del dueño:** al cambiar la fecha de un movimiento, debía quedar donde le corresponde.
 
 **Decisión:** las listas se ordenan por día solo en pantalla. El orden guardado no se toca, porque la posición identifica cada fila. El historial por cuenta sigue de antiguo a reciente, porque muestra el saldo corrido.
+
+## ADR-029 · «Te queda» cuenta lo que ya tienes en tus cuentas (1 dic. 2026)
+
+**Pedido del dueño:** «Te queda según tu presupuesto» solo miraba los ingresos y gastos del mes y salía en negativo aunque hubiera miles en cuentas.
+
+**Decisión:** el número pasa a ser lo que traías al empezar el mes, más ingresos, menos gastos, ahorro e inversión. Se calcula desde lo que tienes hoy en cuentas más lo que no pasó por ninguna cuenta, así que con todo ligado a cuentas coincide con «Tienes disponible».
+
+**Descartado:** «lo que tienes menos lo que falta pagar» (tarjetas y gastos fijos por pagar); queda como posible mejora.
+
+**Límites:** los reportes y el 50/30/20 siguen con el flujo del mes (ingresos − gastos − ahorro − inversión); lo que se registró con «No descontar» o sin cuenta sí resta o suma aquí.

@@ -15,7 +15,7 @@ function ahoPreview(){
   if(ax==='aj'){const d=sol-cur0;return lbl+': '+fmt(cur0)+' → '+fmt(sol)+(Math.abs(d)>=.005?' (ajuste '+(d>0?'+':'−')+fmt(Math.abs(d))+')':'')+' · No cambia lo que te queda';}
   if(!amt)return lbl+': saldo '+fmt(cur0);
   const sg=ax==='dep'?1:-1;
-  return lbl+': '+fmt(cur0)+' → '+fmt(cur0+sg*sol)+' · Te quedan '+fmt(dv(m).res-sg*sol)+' este mes';
+  return lbl+': '+fmt(cur0)+' → '+fmt(cur0+sg*sol)+' · Te quedan '+fmt(quedaMes(m)-sg*sol)+' este mes';
 }
 function doAho(o){
   const m=S[o.yr][o.mo],cur=o.cur||curOf('aho'),def=curOf('aho');

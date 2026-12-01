@@ -23,6 +23,13 @@ const EMPTYTXT={ing:'Todavía no registras ingresos este mes.',fij:'Sin gastos f
 /* Las listas del mes se ven de lo más reciente a lo más antiguo. Solo cambia el orden en pantalla: m[s] no se toca (la posición
    identifica la fila al editar y borrar). Mismo día: arriba lo último registrado. Sin fecha: al final. */
 const porFecha=(a,b)=>(parseInt(b.r.f,10)||0)-(parseInt(a.r.f,10)||0)||b.i-a.i;
+/* «Te queda» del mes = lo que tienes hoy en tus cuentas más lo que aún no salió de ellas: ingresos, gastos, ahorro e inversión que no nombran una cuenta
+   («No descontar», una inversión, un ingreso sin cuenta). Lo que sí nombra una cuenta ya está en su saldo. Equivale a: lo que traías al empezar el mes + ingresos − gastos, ahorro e inversión.
+   Con todo ligado a cuentas es igual a «Tienes disponible». No toca dv().res: reportes, presupuesto 50/30/20 y gráficos siguen con el flujo del mes. */
+function quedaMes(m){
+  const suelto=a=>(a||[]).filter(r=>r&&!r.src),u=Object.assign({},m,{ing:suelto(m.ing),fij:suelto(m.fij),hor:suelto(m.hor),aho:suelto(m.aho),inv:m.inv||[]});
+  return Math.round((sum(m.liq)+solesOf(u,'ing')-solesOf(u,'fij')-solesOf(u,'hor')-ahoFlow(u)-solesOf(u,'inv'))*100)/100;
+}
 function mvList(m,s){
   const rows=(m[s]||[]).map((r,i)=>({r,i})).filter(x=>((x.r.c||'').trim())||+x.r.m).sort(porFecha);
   if(!rows.length)return `<div class="mv-empty">${EMPTYTXT[s]||'Sin consumos este mes.'}</div>`;
@@ -335,7 +342,7 @@ function viewMes(i){
   return `${mtabsHtml()}<section class="hero with-liq"><div class="hero-main">
     <div class="hero-top"><div><div class="hero-k">${year}</div><h1>${MES[i]}</h1><div class="pills" style="margin-top:6px">${i===today?'<span class="pill">Mes actual</span>':''}<span class="pill" id="pillh" hidden>Cotidiano sobre ${fmt(cfg.alerta)}</span></div></div><div class="pills">${prev}${next}</div></div>
     <div><div class="hero-l">Tienes disponible</div><div class="hero-v${lq<0?' neg':''}" id="hL">${fmtC('liq',lq)}</div><div class="hero-s">${hsub}</div>${(year===String(now.getFullYear())&&i===now.getMonth())?saldosMini():''}</div>
-    <div class="hbud"><div class="hbud-t"><span class="hbud-l">Te queda según tu presupuesto</span><span class="hbud-h">Ingresos de ${MES[i].toLowerCase()} menos gastos, ahorro e inversión.</span></div><b id="hR">${fmt(D.res)}</b></div>
+    <div class="hbud"><div class="hbud-t"><span class="hbud-l">Te queda según tu presupuesto</span><span class="hbud-h">Lo que traías al empezar ${MES[i].toLowerCase()}, más ingresos, menos gastos, ahorro e inversión.</span></div><b id="hR">${fmt(quedaMes(m))}</b></div>
     <div class="hbar" id="hbar" aria-hidden="true"></div><div class="hleg" id="hleg"></div>
     <div class="acts"><button type="button" data-act="cierre" aria-haspopup="dialog">Cierre de mes</button><button type="button" data-act="rep">Descargar reporte</button></div></div>
     <aside class="liq" aria-label="Dónde está tu dinero">${liqEdit?liqEditH:liqRead}<div class="liq-t"><span>Total</span><b id="t-liq">${fmtC('liq',lq)}</b></div></aside>
@@ -451,11 +458,11 @@ function refreshMonth1(anim){
   });
   const sp=m[pm.k].reduce((a,x)=>a+(+x||0),0),ps=document.getElementById('psum');
   if(ps){ps.textContent='Suma de porcentajes: '+sp+'%'+(sp===100?'':' (debería sumar 100%)');ps.style.color=sp===100?'':'var(--bad)';}
-  const hv=document.getElementById('hR');if(hv)hv.textContent=fmt(D.res);
+  const hv=document.getElementById('hR');if(hv)hv.textContent=fmt(quedaMes(m));
   {const hl=document.getElementById('hL'),lq=sum(m.liq);if(hl){hl.textContent=fmtC('liq',lq);hl.classList.toggle('neg',lq<0);}}
-  const hb=document.getElementById('hbar'),tot=Math.max(D.ing,D.gas+D.aho+D.inv)||1;
+  const hb=document.getElementById('hbar'),qm=quedaMes(m),sal=D.gas+D.aho+D.inv,tot=Math.max(qm+sal,sal)||1;
   const sg=[['Fijos',D.fij,'var(--c-fij)'],['Cotidiano',D.hor,'var(--c-hor)'],['Ahorro',D.aho,'var(--c-aho)'],['Inversión',D.inv,'var(--c-inv)']];
-  if(hb)hb.innerHTML=sg.map(x=>`<span style="width:${x[1]/tot*100}%;background:${x[2]}"></span>`).join('')+`<span style="width:${Math.max(0,D.res)/tot*100}%;background:rgba(255,255,255,.5)"></span>`;
+  if(hb)hb.innerHTML=sg.map(x=>`<span style="width:${x[1]/tot*100}%;background:${x[2]}"></span>`).join('')+`<span style="width:${Math.max(0,qm)/tot*100}%;background:rgba(255,255,255,.5)"></span>`;
   const hl=document.getElementById('hleg');if(hl)hl.innerHTML=sg.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} ${num2(x[1])}</span>`).join('');
   const p=document.getElementById('pillh');if(p)p.hidden=!(D.hor>cfg.alerta);
   drawMonthCharts(!!anim);
