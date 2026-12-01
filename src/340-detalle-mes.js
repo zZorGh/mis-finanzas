@@ -463,7 +463,7 @@ function refreshMonth1(anim){
   const hb=document.getElementById('hbar'),qm=quedaMes(m),sal=D.gas+D.aho+D.inv,tot=Math.max(qm+sal,sal)||1;
   const sg=[['Fijos',D.fij,'var(--c-fij)'],['Cotidiano',D.hor,'var(--c-hor)'],['Ahorro',D.aho,'var(--c-aho)'],['Inversión',D.inv,'var(--c-inv)']];
   if(hb)hb.innerHTML=sg.map(x=>`<span style="width:${x[1]/tot*100}%;background:${x[2]}"></span>`).join('')+`<span style="width:${Math.max(0,qm)/tot*100}%;background:rgba(255,255,255,.5)"></span>`;
-  const hl=document.getElementById('hleg');if(hl)hl.innerHTML=sg.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} ${num2(x[1])}</span>`).join('');
+  const hl=document.getElementById('hleg');if(hl)hl.innerHTML=sg.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} ${num2(x[1])}</span>`).join('')+(qm>0?`<span><i style="background:rgba(255,255,255,.5)"></i>Te queda ${num2(qm)}</span>`:'');
   const p=document.getElementById('pillh');if(p)p.hidden=!(D.hor>cfg.alerta);
   drawMonthCharts(!!anim);
 }

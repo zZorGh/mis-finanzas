@@ -19,6 +19,8 @@ const suelto=()=>{const S=ligado(),n=S['2026'][10];n.hor.push(fila('Efectivo de 
   T(w+' con todo ligado a cuentas, Te queda = Tienes disponible',r.d===3045.21&&r.q===r.d,r);
   T(w+' ya no es el negativo del flujo del mes',r.q>0,r);
   {const o=await p.evaluate(()=>[...document.querySelectorAll('#hbar span')].map(s=>parseFloat(s.style.width)));T(w+' la barra no sale llena de gasto',o.length>0&&o[0]+o[1]<10&&o[4]>85,o);}
+  {const l=await p.evaluate(()=>{const s=[...document.querySelectorAll('#hleg span')].pop(),i=s&&s.querySelector('i'),b=[...document.querySelectorAll('#hbar span')].pop();return{t:s?s.textContent.trim():'',c:i?i.style.background:'',cb:b?b.style.background:'',n:document.querySelectorAll('#hleg span').length};});
+   T(w+' el tramo gris tiene su leyenda, con el mismo color y al final de las demás',l.n===5&&l.t==='Te queda 3,045.21'&&l.c===l.cb&&l.c!=='',l);}
   T(w+' el texto explica la fórmula',/Lo que traías al empezar noviembre/.test(await p.locator('.hbud-h').innerText()));
   T(w+' sin errores ni desborde',!p.errs.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.errs);await p.context().close();
   p=await abre(suelto(),'#noviembre',{w});r=await par(p);
@@ -35,6 +37,8 @@ const suelto=()=>{const S=ligado(),n=S['2026'][10];n.hor.push(fila('Efectivo de 
  // El reporte y el 50/30/20 siguen con el flujo del mes
  p=await abre(ligado(),'#noviembre');{const f=await p.evaluate(()=>{const S=JSON.parse(localStorage.getItem('mis-finanzas-prototipo-v1')).S['2026'][10];return S.ing.reduce((a,r)=>a+r.m,0)-S.hor.reduce((a,r)=>a+r.m,0);});
   T('el monto de «Ingreso total» del mes no cambia',/500\.00/.test(await p.locator('#kI').innerText().catch(()=>'500.00')),f);}await p.context().close();
+ // Sin dinero por delante no hay tramo gris ni leyenda
+ p=await abre((()=>{const S=base(),n=S['2026'][10];n.liq.forEach(r=>{r.m=0;});n.hor.push(fila('Taxi',50,{}));return S;})(),'#noviembre');{const n=await p.locator('#hleg span').count();T('con Te queda en cero o negativo no hay leyenda del gris',n===4,n);}await p.context().close();
  // Inglés
- p=await abre(ligado(),'#noviembre',{lang:'en'});T('inglés',/What you had at the start of/.test(await p.locator('.hbud-h').innerText()),await p.locator('.hbud-h').innerText());await p.context().close();
+ p=await abre(ligado(),'#noviembre',{lang:'en'});T('inglés',/What you had at the start of/.test(await p.locator('.hbud-h').innerText())&&/Left 3,045.21/.test(await p.locator('#hleg').innerText()),await p.locator('#hleg').innerText());await p.context().close();
  await b.close();console.log(`t149: ${ok} bien, ${bad} mal`);process.exit(bad?1:0);})().catch(e=>{console.log(e);process.exit(1)});
