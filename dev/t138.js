@@ -66,7 +66,7 @@ const datos=()=>JSON.stringify({v:1,S:demo.S,cfg:Object.assign({},demo.cfg,{onb:
 
  // 11. Dejar una cuenta sin nombre no corre las demás tras la nube
  p=await abre('2026-11-22','#noviembre',datos());await gasto(p,'30','T138 luz','liq:2');
- await p.evaluate(()=>{location.hash='#noviembre';});await editar(p);await p.fill('#app .liq-rows #liq-1-c','');await p.fill('#app .liq-rows #liq-1-m','0');await avanza(p,5000);await p.reload();await p.waitForSelector('#app .card');await avanza(p,2000);await avanza(p,4000);
+ await p.evaluate(()=>{location.hash='#noviembre';});await editar(p);await p.click('#app [data-act="cuad"]');await avanza(p,300);await p.fill('#sheet [data-cq="1"]','0');await p.click('#sheet [data-s="apply"]');await avanza(p,800);await p.fill('#app .liq-rows #liq-1-c','');await avanza(p,5000);await p.reload();await p.waitForSelector('#app .card');await avanza(p,2000);await avanza(p,4000);
  await borraGasto(p,'T138 luz');const c11=(await mes(p,10)).liq;T('11 sin nombre: la tercera sigue siendo la tercera',c11.length===4&&c11[2].c==='Efectivo billetes'&&c11[2].m===200&&c11[3].m===18);await p.context().close();
 
  p=await abre('2026-11-22','#noviembre',datos(),null,'en');await editar(p);await quita(p,1);

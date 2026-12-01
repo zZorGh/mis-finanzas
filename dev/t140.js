@@ -95,7 +95,7 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
  // 7b. La nube tarda en contestar y mientras tanto la persona anota (en el registro o escribiendo un saldo): lo suyo no se reemplaza
  for(const como of ['registro','saldo escrito']){
   A=await nuevo();B=await otro();await av(B,4000);await gasto(A,10,'X-pc');let llega;B.f.lenta=new Promise(r=>llega=r);await av(B,4000);await B.evaluate(()=>window.dispatchEvent(new Event('focus')));await av(B,500);
-  if(como==='registro')await gasto(B,20,'X-cel');else{await B.click('#app [data-act="liqedit"]');await av(B,500);await B.fill('#liq-1-m','999');await av(B,5000);}
+  if(como==='registro')await gasto(B,20,'X-cel');else{await B.click('#app [data-act="cuad"]');await av(B,500);await B.fill('#sheet [data-cq="1"]','999');await B.click('#sheet [data-s="apply"]');await av(B,5000);}
   llega();B.f.lenta=null;await av(B,2000,4000);
   const suyo=como==='registro'?await gastos(B)==='X-cel':(await datos(B)).S['2026'][10].liq[1].m===999;
   T('7b '+como+': lo anotado sigue, sale «Conflicto» y la nube no se toca',suyo&&await chip(B)==='Conflicto'&&enNube()==='X-pc');await limpia();}

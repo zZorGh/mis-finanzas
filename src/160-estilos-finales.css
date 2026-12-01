@@ -133,6 +133,10 @@ body.hayconf{padding-bottom:120px}
 .mas-m{margin-top:12px}.mas-m>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;cursor:pointer;list-style:none;font-weight:600}.mas-m>summary::-webkit-details-marker{display:none}.mas-m>summary::before{content:"▸"}.mas-m[open]>summary::before{content:"▾"}.mas-m>.mgrid{margin-top:12px}
 #app[data-v=r] [data-poco] [data-cid=rk]>.kpi::before{background:var(--kc,var(--accent))}
 #app[data-v=r] [data-poco] [data-cid=rk]>.kpi:last-child:nth-child(odd){grid-column:1/-1}
+/* «Dónde está tu dinero»: Cuadrar junto a Editar; en Editar el saldo es de solo lectura (1 dic. 2026) */
+.liq-bt{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.liq-mro{font:500 14px var(--font-num,inherit);font-variant-numeric:tabular-nums;text-align:right;align-self:center;padding:0 4px;white-space:nowrap}
+.liq-mro.neg{color:var(--bad)}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
 
 <header id="hdr"></header>

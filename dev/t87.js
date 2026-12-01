@@ -75,9 +75,9 @@ async function parteLocal(b){
    T(nom+': sin errores',q.errs.length===0,q.errs[0]);await ctx.close();}
   // almacenamiento lleno: avisa; al liberar espacio, el aviso se va
   {const q=await local(b,demoTxt,'#noviembre',`(()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(window.__full&&String(k).indexOf('mis-finanzas-prototipo-v1')===0)throw new DOMException('lleno','QuotaExceededError');return o.call(this,k,v);};})()`);
-   await q.evaluate(()=>window.__full=true);await q.click('[data-act="liqedit"]');const i=q.locator('.liq .rw input').nth(1);await i.fill('4321');await i.dispatchEvent('change');await q.waitForTimeout(800);
+   await q.evaluate(()=>window.__full=true);const put=async v=>{await q.click('#app [data-act="cuad"]');await q.fill('#sheet [data-cq="0"]',String(v));await q.click('#sheet [data-s="apply"]');};await put(4321);await q.waitForTimeout(800);
    T('almacenamiento lleno: aparece el aviso permanente',await q.locator('#savewarn').count()===1&&await q.locator('#savewarn').isVisible());
-   await q.evaluate(()=>window.__full=false);await i.fill('4322');await i.dispatchEvent('change');await q.waitForTimeout(800);
+   await q.evaluate(()=>window.__full=false);await put(4322);await q.waitForTimeout(800);
    T('al liberar espacio el aviso desaparece y se guarda',await q.locator('#savewarn').count()===0&&((await q.evaluate(k=>localStorage.getItem(k),K))||'').includes('4322'));
    T('almacenamiento lleno: sin errores',q.errs.length===0,q.errs[0]);await q.context().close();}
 }
@@ -108,7 +108,7 @@ async function cuenta(b,srv,uid,o){o=o||{};const ctx=o.ctx||await b.newContext({
     if(u.startsWith('http://sb.test/rest')){if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}});return handle(ctx.__srv,r,r.request());}return r.abort();});}
   await p.addInitScript(stub(uid)+(o.noseed?'':`if(!sessionStorage.getItem('__seeded')){sessionStorage.setItem('__seeded','1');localStorage.setItem('${K}',${JSON.stringify(demoTxt)});localStorage.setItem('${K}-owner','${uid}');localStorage.setItem('${K}-instalar','1');}`)+(o.out?`sessionStorage.setItem('__out','1');`:''));
   await p.goto('http://127.0.0.1:8765/wrap-repo.html'+(o.hash||'#noviembre'));await p.waitForTimeout(o.wait||1600);return p;}
-async function edit(p,n,val){if(!(await p.locator('.liq .rw input').count())){await p.click('[data-act="liqedit"]');await p.waitForTimeout(200);}const i=p.locator('.liq .rw input').nth(n);await i.fill(String(val));await i.dispatchEvent('change');await i.blur();}
+async function edit(p,n,val){await p.click('#app [data-act="cuad"]');await p.fill('#sheet [data-cq="'+(n-1)+'"]',String(val));await p.click('#sheet [data-s="apply"]');await p.waitForTimeout(100);}
 const tiene=(srv,uid,v)=>JSON.stringify((srv.rows[uid]||{}).registro||'').includes(String(v));
 const estado=p=>p.evaluate(()=>{const c=document.getElementById('syn');return c&&c.dataset.s;});
 const ls=(p,k)=>p.evaluate(k=>localStorage.getItem(k),k);

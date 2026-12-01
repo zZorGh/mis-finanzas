@@ -25,10 +25,10 @@ const suelto=()=>{const S=ligado(),n=S['2026'][10];n.hor.push(fila('Efectivo de 
   T(w+' sin errores ni desborde',!p.errs.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.errs);await p.context().close();
   p=await abre(suelto(),'#noviembre',{w});r=await par(p);
   T(w+' lo que no pasó por cuentas sí cuenta (−30 gasto, −100 inversión, +200 ingreso)',r.q===Math.round((r.d-30-100+200)*100)/100,r);await p.context().close();}
- // Editar cuentas: el número se mueve lo mismo, en vivo
- let p=await abre(ligado(),'#noviembre');{const a=await par(p);await p.click('[data-act="liqedit"]');await p.waitForSelector('#liq-0-m,[data-s="liq"][data-k="m"]');
-  const inp=p.locator('input[data-s="liq"][data-k="m"]').first();await inp.fill('3100');await inp.dispatchEvent('input');await p.waitForTimeout(400);const d=await par(p);
-  T('al editar un saldo, Te queda se mueve igual que lo disponible (+100)',Math.round((d.d-a.d)*100)/100===100&&Math.round((d.q-a.q)*100)/100===100,[a,d]);}await p.context().close();
+ // Cuadrar cuentas: el número se mueve lo mismo
+ let p=await abre(ligado(),'#noviembre');{const a=await par(p);await p.click('[data-act="cuad"]');await p.waitForSelector('#sheet [data-cq="0"]');
+  await p.fill('#sheet [data-cq="0"]','3100');await p.click('#sheet [data-s="apply"]');await p.waitForTimeout(400);const d=await par(p);
+  T('al cuadrar un saldo, Te queda se mueve igual que lo disponible (+100)',Math.round((d.d-a.d)*100)/100===100&&Math.round((d.q-a.q)*100)/100===100,[a,d]);}await p.context().close();
  // Registrar un gasto con cuenta: bajan los dos por igual
  p=await abre(ligado(),'#noviembre');{const a=await par(p);await p.locator('#fab:visible,.caplink:visible,[data-act="new"]:visible').first().click();await p.waitForSelector('#sheet');await p.fill('#sa','50');await p.fill('#sd','Cena');await p.locator('#sheet [data-src="liq:0"]:visible').first().click();await p.locator('#sheet [data-s=save]:visible').click();await p.waitForTimeout(500);const d=await par(p);
   T('registrar un gasto con cuenta baja los dos por igual',Math.round((a.d-d.d)*100)/100===50&&Math.round((a.q-d.q)*100)/100===50,[a,d]);}await p.context().close();

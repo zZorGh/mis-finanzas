@@ -13,8 +13,10 @@ const ctxNuevo=async(b,cfgExtra,lang,stub)=>{
   await ctx.addInitScript(([d,k,l])=>{if(!localStorage.getItem(k+'-qa')){localStorage.setItem(k+'-qa','1');localStorage.setItem(k,d);localStorage.setItem(k+'-instalar','1');if(l)localStorage.setItem('cuadra-lang',l);}},[d,K,lang||'']);
   if(stub)await ctx.addInitScript(stub);
   return ctx;};
-const abrir=async ctx=>{const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(URL0);await p.waitForSelector('[data-act="liqedit"]');await p.click('[data-act="liqedit"]');await p.waitForSelector('#liq-0-m');await W(p,500);return p;};
-const escribir=async(p,id,v)=>{await p.locator(id).scrollIntoViewIfNeeded();await p.fill(id,v);await W(p);};
+const abrir=async ctx=>{const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(URL0);await p.waitForSelector('[data-act="cuad"]');await W(p,500);return p;};
+const cuad=async(p,i,v)=>{if(!(await p.locator('#sheet [data-cq]').count()))await p.click('#app [data-act="cuad"]');await p.waitForSelector('#sheet [data-cq="'+i+'"]');await p.fill('#sheet [data-cq="'+i+'"]',String(v));await p.click('#sheet [data-s="apply"]');};
+const saldoVisto=(p,i)=>p.evaluate(i=>{const b=document.querySelectorAll('.liq-list li b')[i];return b?parseFloat(b.textContent.replace(/[^\d.-]/g,'')):NaN;},i);
+const escribir=async(p,id,v)=>{await cuad(p,+id.match(/liq-(\d)-m/)[1],v);await W(p);};
 const salir=async p=>{await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await W(p,250);};
 const toast=p=>p.evaluate(()=>{const t=document.getElementById('toast');return t&&!t.hidden?t.textContent:'';});
 const nuevoGasto=async(p,monto,nombre)=>{await p.setViewportSize({width:390,height:844});await W(p,250);await p.click('#fab');await p.waitForSelector('#sheet');await W(p,150);await p.click('[data-mode="auto"]');await W(p,150);await p.fill('#smsg',nombre+' '+monto+' con yape');await W(p,250);};
@@ -23,19 +25,19 @@ const nuevoGasto=async(p,monto,nombre)=>{await p.setViewportSize({width:390,heig
   const b=await chromium.launch();
   // 1. Pestaña desactualizada: pregunta y no pisa.
   let ctx=await ctxNuevo(b);let A=await abrir(ctx),B=await abrir(ctx);
-  await B.locator('#liq-2-m').focus();                     // B se queda con el cursor en un campo y no adopta
+  await B.click('#app [data-act="cuad"]');await W(B,200);   // B se queda con «Cuadrar» abierto y no adopta
   await escribir(A,'#liq-0-m','111');await salir(A);await W(A,500);
   T('1 lo de la pestaña A quedó guardado',(await mes(A)).liq[0].m===111);
   await escribir(B,'#liq-1-m','77');await W(B,500);
   T('1 la pestaña B avisa del choque',await B.locator('#tabwarn').isVisible());
   T('1 B no pisó lo de A',(await mes(B)).liq[0].m===111&&(await mes(B)).liq[1].m===130);
   await B.click('[data-tabc="suya"]');await W(B);
-  T('1 «usar la otra» trae lo de A',(await B.inputValue('#liq-0-m'))==='111'&&!(await B.locator('#tabwarn').count()));
+  T('1 «usar la otra» trae lo de A',(await saldoVisto(B,0))===111&&!(await B.locator('#tabwarn').count()));
   await escribir(B,'#liq-1-m','78');await salir(B);await W(B,500);
   T('1 después B guarda normal',(await mes(B)).liq[1].m===78&&(await mes(B)).liq[0].m===111);
-  await W(A,900);T('1 A adopta lo de B',(await A.inputValue('#liq-1-m'))==='78');
+  await W(A,900);T('1 A adopta lo de B',(await saldoVisto(A,1))===78);
   // Choque resuelto conservando lo propio
-  await B.locator('#liq-2-m').focus();
+  await B.click('#app [data-act="cuad"]');await W(B,200);
   await escribir(A,'#liq-0-m','222');await salir(A);await W(A,500);
   await escribir(B,'#liq-1-m','79');await W(B,500);
   await B.click('[data-tabc="mia"]');await W(B);

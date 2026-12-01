@@ -306,3 +306,13 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Descartado:** «lo que tienes menos lo que falta pagar» (tarjetas y gastos fijos por pagar); queda como posible mejora.
 
 **Límites:** los reportes y el 50/30/20 siguen con el flujo del mes (ingresos − gastos − ahorro − inversión); lo que se registró con «No descontar» o sin cuenta sí resta o suma aquí.
+
+## ADR-030 · Los saldos se cambian solo con «Cuadrar» (1 dic. 2026)
+
+**Pedido del dueño:** «Editar» en «Dónde está tu dinero» dejaba escribir cualquier saldo sin decir cuánto cambió, y se solapaba con «Cuadrar cuentas».
+
+**Decisión:** «Editar» queda para administrar cuentas (nombre, agregar, quitar, recuperar) y el saldo se ve de solo lectura. «Cuadrar» pasa a un botón del propio panel y es el único camino para cambiar un saldo: muestra la diferencia antes de aplicar y rechaza un monto que no entiende.
+
+**Descartado:** quitar «Editar» por completo (es el único lugar donde se quita y se recupera una cuenta) y dejar «Cuadrar cuentas» escondido en el cierre de mes.
+
+**Pendiente:** que la diferencia quede como un movimiento «Ajuste» (ver la guía del proyecto, punto 14).

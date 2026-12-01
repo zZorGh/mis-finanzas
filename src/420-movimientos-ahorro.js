@@ -199,7 +199,7 @@ function openHist(i){
 function openCuadre(hoy){
   closeSheet();closePanel();sheetFrom=document.activeElement;
   const yr=hoy?String(now.getFullYear()):year,mi=hoy?now.getMonth():view,m=S[yr][mi],items=[];
-  m.liq.forEach((r,i)=>{if(liqVis(r))items.push({k:'liq',i,label:r.c.trim(),cur:curOf('liq'),val:+r.m||0});});
+  m.liq.forEach((r,i)=>{if(liqVis(r))items.push({k:'liq',i,label:r.c.trim()||'Cuenta '+(i+1),cur:curOf('liq'),val:+r.m||0});});
   const bg=document.createElement('div');bg.id='sheetbg';bg.className='sheetbg';
   const sh=document.createElement('div');sh.id='sheet';sh.className='sheet';
   sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label',hoy?'¿Cuánto tienes hoy?':'Cuadrar cuentas');
@@ -209,17 +209,20 @@ function openCuadre(hoy){
   <div class="sdest" id="cmsg" role="status"></div>
   <div class="sact"><button class="b" type="button" data-s="close">Cerrar</button><button class="b p" type="button" data-s="apply">${hoy?'Guardar saldos':'Aplicar ajustes'}</button></div>`;
   document.body.append(bg,sh);
-  const val=j=>{const v=document.getElementById('sheet').querySelector('[data-cq="'+j+'"]').value.trim();return v===''?null:num(v);};
+  const val=j=>{const v=document.getElementById('sheet').querySelector('[data-cq="'+j+'"]').value.trim();if(v==='')return null;const ng=/^[-−]/.test(v),x=parseMonto(ng?v.replace(/^[-−]s*/,''):v);return ng?-x:x;};
   bg.addEventListener('click',closeSheet);
   sh.addEventListener('input',e=>{const j=e.target.dataset.cq;if(j===undefined)return;const v=val(j),it=items[+j],c=document.getElementById('cd'+j);
     if(v===null){c.textContent='';c.className='cd';return;}
+    if(Number.isNaN(v)){c.textContent=T('No entiendo ese monto');c.className='cd bad';return;}
     const d=Math.round((v-it.val)*100)/100;c.textContent=d===0?'Coincide':(d>0?'Sobran ':'Faltan ')+num2(Math.abs(d));c.className='cd '+(d===0?'ok':'bad');});
   sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.s==='close')closeSheet();
     else if(b.dataset.s==='apply'){
       let n=0;
-      items.forEach((it,j)=>{const v=val(j);if(v===null)return;const d=Math.round((v-it.val)*100)/100;if(d===0)return;
-        if(it.k==='liq'){m.liq[it.i].m=v;m.lb={x:1};}n++;});
+      if(items.some((it,j)=>Number.isNaN(val(j)))){document.getElementById('cmsg').textContent=T('Revisa los montos marcados.');return;}
+      const mm=(S[yr]||[])[mi]||m;
+      items.forEach((it,j)=>{const v=val(j);if(v===null)return;const q=mm.liq[it.i];if(!q)return;const d=Math.round((v-(+q.m||0))*100)/100;if(d===0)return;
+        if(it.k==='liq'){q.m=v;mm.lb={x:1};}n++;});
       if(!n){document.getElementById('cmsg').textContent='No hay diferencias para ajustar.';return;}
       save();closeSheet();render();toast('Ajusté '+n+(n===1?' cuenta':' cuentas')+' para que cuadren con tu saldo real');
     }});
