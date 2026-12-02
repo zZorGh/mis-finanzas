@@ -316,3 +316,13 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Descartado:** quitar «Editar» por completo (es el único lugar donde se quita y se recupera una cuenta) y dejar «Cuadrar cuentas» escondido en el cierre de mes.
 
 **Pendiente:** que la diferencia quede como un movimiento «Ajuste» (ver la guía del proyecto, punto 14).
+
+## ADR-031 · Personalizar: arreglar lo roto antes de rediseñar (1 dic. 2026)
+
+**Pedido del dueño:** Personalizar era «muy malo»: mover las tarjetas, la pantalla que subía en cada clic y una flecha para volver arriba.
+
+**Hallazgo:** el arrastre y el cambio de tamaño no funcionaban desde el 16 nov. (dos funciones con el mismo nombre en el mismo ámbito), y cada clic dentro del mes subía la pantalla por un escuchador demasiado amplio. Se corrigió la causa y se agregó una regla de lint contra nombres repetidos.
+
+**Decisión:** en Personalizar el contenido de las tarjetas no responde; mover con fantasma, hueco, animación y desplazamiento continuo; alternativas sin arrastre (teclado y botones en ⚙); el orden guardado se fusiona. La flecha para subir aparece al bajar.
+
+**Descartado:** más botones en la barra de cada tarjeta (no caben en las de 1/4 de ancho) y bloquear el desplazamiento al redibujar (el salto no venía de ahí).

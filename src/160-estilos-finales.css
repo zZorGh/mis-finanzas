@@ -143,6 +143,13 @@ body.arrastrando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .dghost,.rzlabel{position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font:600 13px var(--font-body,inherit);padding:6px 12px;border-radius:var(--r-md,8px);box-shadow:var(--sh-3);white-space:nowrap}
 .cpm{display:flex;gap:6px}.cpm .b{flex:1;padding:0 6px;font-size:12.5px}
 .ctb .gh:focus-visible,.ctb button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Flecha para volver arriba (1 dic. 2026) */
+.totop{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 8px));bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 12px));z-index:18;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:var(--sh-2);display:grid;place-items:center;cursor:pointer}
+.totop[hidden]{display:none}
+.totop:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:root:has(#sheet) .totop{opacity:0;pointer-events:none}
+/* En el celular el aviso («Deshacer») ocupa el ancho de abajo: la flecha se aparta mientras está */
+@media (max-width:899px){.totop{bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}:root:has(#toast:not([hidden])) .totop{opacity:0;pointer-events:none}}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
 
 <header id="hdr"></header>

@@ -98,4 +98,27 @@ let ok=0,bad=0;const T=(n,c,x)=>{c?ok++:(bad++,console.log('FALLA',n,x===undefin
   T('inglés: se anuncia «Position N of M»',/Position \d+ of \d+/.test(await p.locator('#vivo').innerText()),await p.locator('#vivo').innerText());
   await p.locator('#board .bcard[data-cid="hor"] [data-cfgcard]').click();await p.waitForSelector('#cpanel');
   T('inglés: botones de mover',/Move earlier/.test(await p.locator('#cpanel').innerText())&&/Move later/.test(await p.locator('#cpanel').innerText()),await p.locator('#cpanel').innerText());await p.context().close();}
+ // 11. Flecha para volver arriba
+ for(const [h,w] of [['#noviembre',1366],['#resumen',1366],['#noviembre',390],['#ajustes',390]]){
+  const p=await abre(h,{w});await p.evaluate(()=>{const x=document.getElementById('toast');if(x)x.hidden=true;});const v=()=>p.evaluate(()=>{const b=document.getElementById('totop');return !!b&&!b.hidden&&getComputedStyle(b).display!=='none'&&getComputedStyle(b).opacity!=='0';});
+  T(h+' '+w+': arriba del todo no se ve',!(await v()));
+  await p.evaluate(()=>scrollTo(0,900));await p.waitForTimeout(250);T(h+' '+w+': al bajar aparece',await v());
+  const bb=await p.locator('#totop').boundingBox();T(h+' '+w+': mide al menos 44 px y está dentro de la pantalla',bb.width>=44&&bb.height>=44&&bb.x+bb.width<=w&&bb.y+bb.height<=(await p.evaluate(()=>innerHeight)),bb);
+  if(w<700){const bn=await p.locator('#bnav').boundingBox();T(h+' '+w+': queda por encima de la barra de abajo',!bn||bb.y+bb.height<=bn.y,[bb,bn]);}
+  T(h+' '+w+': es un botón con nombre',await p.locator('#totop').getAttribute('aria-label')==='Volver arriba'&&await p.evaluate(()=>document.getElementById('totop').parentElement===document.body));
+  await p.locator('#totop').click();await p.waitForTimeout(1100);
+  T(h+' '+w+': al tocarla sube al inicio y se esconde',(await sy(p))===0&&!(await v()),[await sy(p),await v()]);
+  T(h+' '+w+': deja el foco en el contenido',await p.evaluate(()=>document.activeElement&&document.activeElement.id==='app'));
+  T('sin errores',!p.errs.length,p.errs);await p.context().close();}
+ for(const [w,esperado] of [[390,false],[1366,true]]){const p=await abre('#noviembre',{w});await p.evaluate(()=>{const x=document.getElementById('toast');x.hidden=false;});await p.evaluate(()=>scrollTo(0,900));await p.waitForTimeout(250);
+  T(w+': con un aviso a la vista, la flecha '+(esperado?'sigue (no estorba)':'se aparta'),(await p.evaluate(()=>getComputedStyle(document.getElementById('totop')).opacity!=='0'))===esperado);await p.context().close();}
+ {const p=await abre('#noviembre');await p.emulateMedia({reducedMotion:'reduce'});await p.evaluate(()=>scrollTo(0,900));await p.waitForTimeout(250);await p.locator('#totop').click();await p.waitForTimeout(120);T('con movimiento reducido sube de golpe',(await sy(p))===0,await sy(p));await p.context().close();}
+ {const p=await abre('#noviembre');await p.evaluate(()=>scrollTo(0,900));await p.waitForTimeout(250);
+  await p.click('#th');await p.waitForTimeout(500);await p.evaluate(()=>scrollTo(0,900));await p.waitForTimeout(250);
+  T('sobrevive a redibujar la pantalla (cambiar de tema)',await p.evaluate(()=>{const b=document.getElementById('totop');return !!b&&!b.hidden;}));
+  await p.locator('#fab:visible,.caplink:visible,[data-act="new"]:visible').first().click();await p.waitForSelector('#sheet');await p.waitForTimeout(250);
+  T('con un diálogo abierto no estorba',await p.evaluate(()=>{const b=document.getElementById('totop');return b.hidden||getComputedStyle(b).opacity==='0';}));
+  await p.keyboard.press('Escape');await p.context().close();}
+ {const p=await abre('#noviembre',{lang:'en'});await p.evaluate(()=>scrollTo(0,900));await p.waitForTimeout(300);
+  T('inglés: «Back to top»',await p.locator('#totop').getAttribute('aria-label')==='Back to top',await p.locator('#totop').getAttribute('aria-label'));await p.context().close();}
  await b.close();console.log(`t151: ${ok} bien, ${bad} mal`);process.exit(bad?1:0);})().catch(e=>{console.log(e);process.exit(1)});

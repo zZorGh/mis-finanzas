@@ -287,4 +287,16 @@ chCarga();
 initSync();initDl();if(!IS_SB)shareAbrir();
 if(!IS_SB&&!IS_GAS)fxAuto();
 if('serviceWorker' in navigator && !(window.claude&&window.claude.use) && !IS_GAS){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+/* Flecha para volver arriba: aparece al bajar. Vive fuera de #app (render() lo reemplaza), se esconde con un diálogo abierto y, al subir, deja el foco en el contenido. */
+(function(){
+  const b=document.createElement('button');b.id='totop';b.type='button';b.className='totop';b.hidden=true;
+  b.setAttribute('aria-label','Volver arriba');b.title='Volver arriba';
+  b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>';
+  document.body.appendChild(b);
+  const upd=()=>{const ver=scrollY>500&&!document.getElementById('sheet')&&!document.getElementById('authbg');if(b.hidden===ver)b.hidden=!ver;};
+  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd,{passive:true});
+  new MutationObserver(upd).observe(document.body,{childList:true});
+  b.addEventListener('click',()=>{const a=document.getElementById('app');scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(a){a.setAttribute('tabindex','-1');a.focus({preventScroll:true});}});
+  upd();
+})();
 })();
