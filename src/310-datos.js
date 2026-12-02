@@ -42,6 +42,7 @@ function saneMonth(m){
   if(isObj(m.copen)){const t={};CARD_ALL.forEach(k=>{const v=+m.copen[k];if(Number.isFinite(v))t[k]=v;});o.copen=t;}
   if(isObj(m.ch)){const t={};CARD_ALL.forEach(k=>{if(m.ch[k])t[k]=1;});if(Object.keys(t).length)o.ch=t;}
   if(m.az)o.az=1;
+  if(m.ap)o.ap=1;
   if(Array.isArray(m.lb))o.lb=m.lb.slice(0,40).map(b=>Array.isArray(b)?[String(b[0]).slice(0,60),fin(b[1])]:null);else if(isObj(m.lb))o.lb={x:1};
   return o;
 }

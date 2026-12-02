@@ -294,6 +294,23 @@ function liqCarry(){
     if(!(p.liq||[]).some(r=>+r.m))continue;liqHereda(p,m);de=ms[s];}
   return de;
 }
+/* Los apuntes pasan solos al mes nuevo (2 dic. 2026, pedido del dueño): un mes que todavía no tiene apuntes propios arranca con los
+   del último mes que sí los tenía, hasta el mes en curso (también los saltados). Desde ahí son de ese mes: cambiarlos no toca los demás.
+   m.ap=1 = el mes ya tiene sus apuntes (escritos o heredados), así borrarlos todos no los vuelve a traer. No rellena meses anteriores
+   a diciembre de 2026 (AP_DESDE), para no llenar de golpe el historial de quien ya los usaba. */
+const AP_DESDE=2026*12+11;
+const apHay=m=>!!(m&&((m.eur||[]).some(r=>+r.a||+r.b||+r.d||+r.s||+r.p)||String(m.nota||'').trim()));
+function apCarry(){
+  try{if((IS_SB||backend)&&!sync.ready)return false;}catch(e){return false;}
+  const ms=liqMeses(),t=ms.findIndex(x=>x.y===String(now.getFullYear())&&x.i===now.getMonth());if(t<0)return false;
+  let ult=null,cambio=false;
+  for(let k=0;k<=t;k++){const m=ms[k].m;
+    if(m.ap||apHay(m)){if(!m.ap){m.ap=1;cambio=true;}ult=m;continue;}
+    if(!ult||(+ms[k].y)*12+ms[k].i<AP_DESDE)continue;
+    m.eur=JSON.parse(JSON.stringify(ult.eur||[]));m.nota=ult.nota||'';m.ap=1;ult=m;cambio=true;}
+  return cambio;
+}
+function apAlDia(){if(apCarry())saveAuto();}
 let liqTraido=0;
 function liqAlDia(){
   const de=liqCarry();if(!de)return;

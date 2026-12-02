@@ -59,7 +59,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 function render(){const fk=focusKey(document.activeElement);try{render0();}catch(err){try{console.error(err);}catch(x){}crashScreen(err);}if(fk)restoreFocus(fk);}
 function render0(){passBegin();try{render1();}finally{passEnd();}}
 function render1(){
-  liqAlDia();deudaAlDia();
+  liqAlDia();deudaAlDia();apAlDia();
   if(cfg.ahoV!==3)migrateAho();
   killCharts();
   document.body.classList.toggle('edit',edit);

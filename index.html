@@ -1310,6 +1310,7 @@ function saneMonth(m){
   if(isObj(m.copen)){const t={};CARD_ALL.forEach(k=>{const v=+m.copen[k];if(Number.isFinite(v))t[k]=v;});o.copen=t;}
   if(isObj(m.ch)){const t={};CARD_ALL.forEach(k=>{if(m.ch[k])t[k]=1;});if(Object.keys(t).length)o.ch=t;}
   if(m.az)o.az=1;
+  if(m.ap)o.ap=1;
   if(Array.isArray(m.lb))o.lb=m.lb.slice(0,40).map(b=>Array.isArray(b)?[String(b[0]).slice(0,60),fin(b[1])]:null);else if(isObj(m.lb))o.lb={x:1};
   return o;
 }
@@ -2192,6 +2193,23 @@ function liqCarry(){
     if(!(p.liq||[]).some(r=>+r.m))continue;liqHereda(p,m);de=ms[s];}
   return de;
 }
+/* Los apuntes pasan solos al mes nuevo (2 dic. 2026, pedido del dueño): un mes que todavía no tiene apuntes propios arranca con los
+   del último mes que sí los tenía, hasta el mes en curso (también los saltados). Desde ahí son de ese mes: cambiarlos no toca los demás.
+   m.ap=1 = el mes ya tiene sus apuntes (escritos o heredados), así borrarlos todos no los vuelve a traer. No rellena meses anteriores
+   a diciembre de 2026 (AP_DESDE), para no llenar de golpe el historial de quien ya los usaba. */
+const AP_DESDE=2026*12+11;
+const apHay=m=>!!(m&&((m.eur||[]).some(r=>+r.a||+r.b||+r.d||+r.s||+r.p)||String(m.nota||'').trim()));
+function apCarry(){
+  try{if((IS_SB||backend)&&!sync.ready)return false;}catch(e){return false;}
+  const ms=liqMeses(),t=ms.findIndex(x=>x.y===String(now.getFullYear())&&x.i===now.getMonth());if(t<0)return false;
+  let ult=null,cambio=false;
+  for(let k=0;k<=t;k++){const m=ms[k].m;
+    if(m.ap||apHay(m)){if(!m.ap){m.ap=1;cambio=true;}ult=m;continue;}
+    if(!ult||(+ms[k].y)*12+ms[k].i<AP_DESDE)continue;
+    m.eur=JSON.parse(JSON.stringify(ult.eur||[]));m.nota=ult.nota||'';m.ap=1;ult=m;cambio=true;}
+  return cambio;
+}
+function apAlDia(){if(apCarry())saveAuto();}
 let liqTraido=0;
 function liqAlDia(){
   const de=liqCarry();if(!de)return;
@@ -3573,7 +3591,7 @@ const SB_URL=ES_PROD?'https://lmjhlghwthydpeismulb.supabase.co':'https://qfnqqhw
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.12.1.5';
+const TRACK_DEFAULT=true,APPV='2026.12.2.1';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
@@ -3649,8 +3667,8 @@ function toRows(wantX){
     });
     (m.eur||[]).forEach(r=>{if(!(r.a||r.b||r.d||r.s||r.p))return;out.push(base.concat(['Apuntes','',0,'','',+r.a||0,+r.b||0,+r.d||0,+r.s||0,+r.p||0,'','']));});
     const dflt=JSON.stringify([50,30,20]);
-    if(out.length>n0||m.tot||m.nota||m.az||JSON.stringify(m.p)!==dflt||JSON.stringify(m.q||[50,30,20])!==dflt)
-      out.push(base.concat(['_Mes',JSON.stringify(Object.assign({p:m.p,q:m.q||[50,30,20],nota:m.nota||'',tot:!!m.tot},m.az?{az:1}:{})),0,'','','','','','','','','']));
+    if(out.length>n0||m.tot||m.nota||m.az||m.ap||JSON.stringify(m.p)!==dflt||JSON.stringify(m.q||[50,30,20])!==dflt)
+      out.push(base.concat(['_Mes',JSON.stringify(Object.assign({p:m.p,q:m.q||[50,30,20],nota:m.nota||'',tot:!!m.tot},m.az?{az:1}:{},m.ap?{ap:1}:{})),0,'','','','','','','','','']));
     if(m.lb)out.push(base.concat(['_Liq',JSON.stringify(m.lb),0,'','','','','','','','','']));
     if(m.mov&&m.mov.length)out.push(base.concat(['_Mov',JSON.stringify(m.mov),0,'','','','','','','','','']));
     /* Se sube aunque valga cero: «Saldo anterior 0» es un dato. _h: tarjetas cuyo saldo anterior es heredado */
@@ -3666,7 +3684,7 @@ function fromRows(rows){
     if(!/^\d{4}$/.test(y)||!(mi>=0&&mi<12))return;
     if(!years[y])years[y]=Array.from({length:12},mk);
     const m=years[y][mi],ap=String(r[3]||'').trim();
-    if(ap==='_Mes'){try{const j=JSON.parse(r[4]);if(j.p)m.p=j.p;if(j.q)m.q=j.q;m.nota=j.nota||'';m.tot=!!j.tot;if(j.az)m.az=1;}catch(e){}return;}
+    if(ap==='_Mes'){try{const j=JSON.parse(r[4]);if(j.p)m.p=j.p;if(j.q)m.q=j.q;m.nota=j.nota||'';m.tot=!!j.tot;if(j.az)m.az=1;if(j.ap)m.ap=1;}catch(e){}return;}
     if(ap==='_Liq'){try{m.lb=JSON.parse(r[4]);}catch(e){}return;}
     if(ap==='_Card'){try{const j=JSON.parse(r[4]);if(Array.isArray(j._h)){m.ch={};j._h.forEach(k=>{m.ch[String(k)]=1;});}delete j._h;m.copen=j;}catch(e){}return;}
     if(ap==='_TC'){try{m.tc=JSON.parse(r[4]);}catch(e){}return;}
@@ -5261,7 +5279,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 function render(){const fk=focusKey(document.activeElement);try{render0();}catch(err){try{console.error(err);}catch(x){}crashScreen(err);}if(fk)restoreFocus(fk);}
 function render0(){passBegin();try{render1();}finally{passEnd();}}
 function render1(){
-  liqAlDia();deudaAlDia();
+  liqAlDia();deudaAlDia();apAlDia();
   if(cfg.ahoV!==3)migrateAho();
   killCharts();
   document.body.classList.toggle('edit',edit);
