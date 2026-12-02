@@ -170,6 +170,7 @@ function histCuenta(m,i){
       const tipo=s==='fij'&&r.card?'Pago de tarjeta':s==='aho'?(+r.m<0?'Retiro de ahorro':'Depósito a ahorro'):lb;
       out.push({s,k,r,ef:-r._d,day:parseInt(r.f)||0,tipo,nom:s==='aho'?(r.c||'Ahorro'):(r.c||'Sin descripción')});}
   }));
+  (m.aj||[]).forEach((a,k)=>{if(a&&+a.i===i&&+a.d)out.push({s:'aj',k,r:{f:a.f||''},ef:+a.d,day:parseInt(a.f)||0,tipo:'Ajuste al cuadrar',nom:a.n||'Ajuste al cuadrar',aj:1});});
   out.sort((a,b)=>a.day-b.day);
   const ahora=+((m.liq[i]||{}).m)||0,suma=out.reduce((a,x)=>a+x.ef,0),partida=Math.round((ahora-suma)*100)/100;
   let run=partida;out.forEach(x=>{run=Math.round((run+x.ef)*100)/100;x.saldo=run;});
@@ -185,10 +186,10 @@ function openHist(i){
   sh.innerHTML='<div class="sh-h"><b>'+esc(nm)+' · '+MES[view]+'</b><button type="button" data-s="close" aria-label="Cerrar">×</button></div>'
     +'<div class="hsum"><div class="hbig"><span>Saldo ahora</span><b class="'+(h.ahora<0?'neg':'')+'">'+fmtC('liq',h.ahora)+'</b></div>'
     +'<div><span class="ms">Saldo de partida</span><b>'+fmtC('liq',h.partida)+'</b></div>'
-    +'<div><span class="ms">Movimientos del mes</span><b class="'+(h.suma>0?'pos':h.suma<0?'neg':'')+'">'+(h.out.length?sg(h.suma):fmtC('liq',0))+'</b></div></div>'
-    +(h.out.length?'<ul>'+h.out.map(x=>'<li><button type="button" class="hr" data-hedit="'+x.s+':'+x.k+'" aria-label="Editar '+esc(x.nom)+'"><span class="hd">'+esc((x.r.f||'').replace('-',' '))+'</span><span class="hc"><span>'+esc(x.nom)+'</span><span>'+x.tipo+'</span></span><span class="hm"><b class="'+(x.ef>0?'pos':'neg')+'">'+sg(x.ef)+'</b><span>'+fmtC('liq',x.saldo)+'</span></span></button></li>').join('')+'</ul>'
+    +'<div><span class="ms">'+(h.out.some(x=>x.aj)?'Movimientos y ajustes':'Movimientos del mes')+'</span><b class="'+(h.suma>0?'pos':h.suma<0?'neg':'')+'">'+(h.out.length?sg(h.suma):fmtC('liq',0))+'</b></div></div>'
+    +(h.out.length?'<ul>'+h.out.map(x=>{const dentro='<span class="hd">'+esc((x.r.f||'').replace('-',' '))+'</span><span class="hc"><span>'+esc(x.nom)+'</span><span>'+x.tipo+'</span></span><span class="hm"><b class="'+(x.ef>0?'pos':'neg')+'">'+sg(x.ef)+'</b><span>'+fmtC('liq',x.saldo)+'</span></span>';return x.aj?'<li><div class="hr hraj">'+dentro+'</div></li>':'<li><button type="button" class="hr" data-hedit="'+x.s+':'+x.k+'" aria-label="Editar '+esc(x.nom)+'">'+dentro+'</button></li>';}).join('')+'</ul>'
       :'<div class="ms">Este mes todavía no hay movimientos registrados con esta cuenta.</div>')
-    +'<div class="ms hnote">El saldo de partida incluye lo que traías del mes anterior, los ajustes de «Cuadrar cuentas» y lo que moviste entre tus cuentas de liquidez, que no se detalla aquí.</div>';
+    +'<div class="ms hnote">El saldo de partida incluye lo que traías del mes anterior, lo que moviste entre tus cuentas de liquidez y los ajustes hechos antes de diciembre de 2026, que no se detallan aquí.</div>';
   document.body.append(bg,sh);
   bg.addEventListener('click',closeSheet);
   sh.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
@@ -198,33 +199,38 @@ function openHist(i){
 }
 function openCuadre(hoy){
   closeSheet();closePanel();sheetFrom=document.activeElement;
-  const yr=hoy?String(now.getFullYear()):year,mi=hoy?now.getMonth():view,m=S[yr][mi],items=[];
+  const yr=hoy?String(now.getFullYear()):year,mi=hoy?now.getMonth():view,m=S[yr][mi],items=[],anota=!sinSaldos();
   m.liq.forEach((r,i)=>{if(liqVis(r))items.push({k:'liq',i,label:r.c.trim()||'Cuenta '+(i+1),cur:curOf('liq'),val:+r.m||0});});
   const bg=document.createElement('div');bg.id='sheetbg';bg.className='sheetbg';
   const sh=document.createElement('div');sh.id='sheet';sh.className='sheet';
   sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label',hoy?'¿Cuánto tienes hoy?':'Cuadrar cuentas');
   sh.innerHTML=`<div class="sh-h"><b>${hoy?'¿Cuánto tienes hoy?':`Cuadrar cuentas · ${MES[mi]}`}</b><button type="button" data-s="close" aria-label="Cerrar">×</button></div>
   <div class="ms">Escribe el saldo real que ves en tu app o tu billetera. Lo que no escribas se deja igual.</div>
-  <div class="cuad">${items.map((it,j)=>`<div class="cr"><div><b>${esc(it.label)}</b><div class="ms">En la página: ${it.cur} ${num2(it.val)}</div></div><input type="text" inputmode="decimal" data-cq="${j}" placeholder="Real" aria-label="Saldo real de ${esc(it.label)}"><span class="cd" id="cd${j}"></span></div>`).join('')}</div>
+  <div class="cuad">${items.map((it,j)=>`<div class="cr"><div><b>${esc(it.label)}</b><div class="ms">En la página: ${it.cur} ${num2(it.val)}</div></div><input type="text" inputmode="decimal" data-cq="${j}" placeholder="Real" aria-label="Saldo real de ${esc(it.label)}"><span class="cd" id="cd${j}"></span>${anota?`<input type="text" class="cnota" data-cn="${j}" maxlength="80" placeholder="Nota (opcional)" aria-label="Nota del ajuste de ${esc(it.label)}" hidden>`:''}</div>`).join('')}</div>
   <div class="sdest" id="cmsg" role="status"></div>
   <div class="sact"><button class="b" type="button" data-s="close">Cerrar</button><button class="b p" type="button" data-s="apply">${hoy?'Guardar saldos':'Aplicar ajustes'}</button></div>`;
   document.body.append(bg,sh);
-  const val=j=>{const v=document.getElementById('sheet').querySelector('[data-cq="'+j+'"]').value.trim();if(v==='')return null;const ng=/^[-−]/.test(v),x=parseMonto(ng?v.replace(/^[-−]s*/,''):v);return ng?-x:x;};
+  const val=j=>{const v=document.getElementById('sheet').querySelector('[data-cq="'+j+'"]').value.trim();if(v==='')return null;const ng=/^[-−]/.test(v),x=parseMonto(ng?v.replace(/^[-−]\s*/,''):v);return ng?-x:x;};
   bg.addEventListener('click',closeSheet);
   sh.addEventListener('input',e=>{const j=e.target.dataset.cq;if(j===undefined)return;const v=val(j),it=items[+j],c=document.getElementById('cd'+j);
-    if(v===null){c.textContent='';c.className='cd';return;}
-    if(Number.isNaN(v)){c.textContent=T('No entiendo ese monto');c.className='cd bad';return;}
-    const d=Math.round((v-it.val)*100)/100;c.textContent=d===0?'Coincide':(d>0?'Sobran ':'Faltan ')+num2(Math.abs(d));c.className='cd '+(d===0?'ok':'bad');});
+    const nt=sh.querySelector('[data-cn="'+j+'"]');
+    if(v===null){c.textContent='';c.className='cd';if(nt)nt.hidden=true;return;}
+    if(Number.isNaN(v)){c.textContent=T('No entiendo ese monto');c.className='cd bad';if(nt)nt.hidden=true;return;}
+    const d=Math.round((v-it.val)*100)/100;c.textContent=d===0?'Coincide':(d>0?'Sobran ':'Faltan ')+num2(Math.abs(d));c.className='cd '+(d===0?'ok':'bad');if(nt)nt.hidden=d===0;});
   sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.s==='close')closeSheet();
     else if(b.dataset.s==='apply'){
       let n=0;
       if(items.some((it,j)=>Number.isNaN(val(j)))){document.getElementById('cmsg').textContent=T('Revisa los montos marcados.');return;}
-      const mm=(S[yr]||[])[mi]||m;
+      const mm=(S[yr]||[])[mi]||m,antes=JSON.stringify({liq:mm.liq,lb:mm.lb||null,aj:mm.aj||[]});
+      /* El día del ajuste: hoy si es el mes en curso; si se cuadra un mes pasado, su último día */
+      const enCurso=+yr===now.getFullYear()&&mi===now.getMonth(),dia=(enCurso?now.getDate():new Date(+yr,mi+1,0).getDate())+'-'+ABR[mi].toLowerCase();
       items.forEach((it,j)=>{const v=val(j);if(v===null)return;const q=mm.liq[it.i];if(!q)return;const d=Math.round((v-(+q.m||0))*100)/100;if(d===0)return;
-        if(it.k==='liq'){q.m=v;mm.lb={x:1};}n++;});
+        if(it.k==='liq'){q.m=v;mm.lb={x:1};
+          if(anota){const nt=sh.querySelector('[data-cn="'+j+'"]');(mm.aj=mm.aj||[]).push({i:it.i,c:it.label,d,f:dia,n:nt?nt.value.trim().slice(0,80):''});}}
+        n++;});
       if(!n){document.getElementById('cmsg').textContent='No hay diferencias para ajustar.';return;}
-      save();closeSheet();render();toast('Ajusté '+n+(n===1?' cuenta':' cuentas')+' para que cuadren con tu saldo real');
+      save();closeSheet();render();toast('Ajusté '+n+(n===1?' cuenta':' cuentas')+' para que cuadren con tu saldo real',{fn:()=>{const o=JSON.parse(antes);mm.liq=o.liq;if(o.lb)mm.lb=o.lb;else delete mm.lb;if(o.aj.length)mm.aj=o.aj;else delete mm.aj;}});
     }});
   sh.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
   const f=sh.querySelector('input');if(f)f.focus();

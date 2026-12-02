@@ -328,3 +328,11 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Descartado:** más botones en la barra de cada tarjeta (no caben en las de 1/4 de ancho) y bloquear el desplazamiento al redibujar (el salto no venía de ahí).
 
 **Corrección (1 dic. 2026, tarde):** el dueño probó en computadora y dijo que la tarjeta no quedaba donde la soltaba, que no se veía adónde caería y que faltaba ver todo junto. Se cambió el arrastre: ya no reordena en vivo; muestra un cuadro punteado con el lugar exacto de destino y mueve una sola vez al soltar (Escape cancela). Se agregó una **vista compacta** (cada tarjeta se reduce a su título con su ancho) que en escritorio viene encendida. «Mover varias a la vez» no se hizo; queda por decidir si hace falta.
+
+## ADR-032 · Las diferencias al cuadrar quedan anotadas (2 dic. 2026)
+
+**Pedido del dueño:** al cuadrar, la diferencia con el banco desaparecía sin rastro.
+
+**Decisión:** cada cuenta que cambia al cuadrar deja un ajuste con la diferencia, el día y una nota opcional. No es un movimiento: no cuenta como ingreso ni gasto, para no alterar el presupuesto ni los reportes. Se ve en el historial de la cuenta (no en las listas del mes) y se puede deshacer.
+
+**Descartado:** registrarlo como ingreso o gasto («Otros»), porque mezclaría errores de anotación con gastos reales.
