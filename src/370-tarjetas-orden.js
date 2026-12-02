@@ -36,6 +36,13 @@ function anchosPoco(cards){
   cards.forEach(c=>{const id=c.dataset.cid,l=L().c[id]||{};if(l.hide||l.del)return;const w=cwid(id);if(s+w>12)cierra();W[id]=w;fila.push(c);s+=w;});cierra();
   return W;
 }
+/* El orden se guarda desde las tarjetas que hay en pantalla; las que ese mes no existen (cierre, semana, antojos, tarjetas extra)
+   conservan su lugar junto a la que les precedía, así no saltan al final cuando aparecen en otro mes. */
+function ordenGuarda(board){
+  const hoy=[].slice.call(board.querySelectorAll('.bcard')).map(x=>x.dataset.cid),prev=L().order||[],res=hoy.slice();
+  prev.forEach((id,i)=>{if(res.indexOf(id)>=0)return;let k=i-1;while(k>=0&&res.indexOf(prev[k])<0)k--;res.splice(k>=0?res.indexOf(prev[k])+1:0,0,id);});
+  L().order=res;
+}
 function applyLayout(){
   const board=document.getElementById('board');if(!board)return;
   const l=L(),cards=[].slice.call(board.querySelectorAll('.bcard')),order=l.order||[];
@@ -49,6 +56,7 @@ function applyLayout(){
     if(s.h){c.dataset.h='1';c.style.setProperty('--bh',s.h+'px');}else{delete c.dataset.h;c.style.removeProperty('--bh');}
     if(s.t){const t=c.querySelector('.fold-t')||c.querySelector('.ttl');if(t)t.textContent=s.t;}
     if(edit){
+      [].slice.call(c.children).forEach(ch=>{ch.inert=true;});
       const tb=document.createElement('div');tb.className='ctb';
       tb.innerHTML=`<button type="button" class="gh" data-drag="1" aria-label="Mover ${esc(CNAME[id]||id)}" title="Arrastra para mover">⠿</button><button type="button" data-cfgcard="${id}" aria-label="Configurar ${esc(CNAME[id]||id)}" title="Configurar">⚙</button>`;
       c.appendChild(tb);
@@ -97,7 +105,7 @@ function startDrag(e,c,board){
     else if(over.nextElementSibling!==c)board.insertBefore(c,over.nextSibling);
   },()=>{
     c.classList.remove('dragging');
-    L().order=[].slice.call(board.querySelectorAll('.bcard')).map(x=>x.dataset.cid);saveLay();
+    ordenGuarda(board);saveLay();
   });
 }
 function startResize(e,c,board){

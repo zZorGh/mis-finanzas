@@ -32,7 +32,7 @@ function setMesTab(id){
   const s0=document.getElementById('mtabs0');if(s0){const hh=(document.getElementById('hdr')||{}).offsetHeight||0,y=s0.getBoundingClientRect().top+scrollY-hh;if(scrollY>y)scrollTo(0,Math.max(0,y));}
   try{window.dispatchEvent(new Event('resize'));}catch(e){}
 }
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mtab]');if(b)setMesTab(b.dataset.mtab);});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mtab]:not(#app)');if(b)setMesTab(b.dataset.mtab);});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-bnrep]'))openReport();});
 /* Foco: al redibujar la pantalla (tema, idioma, estilo, opciones de un diálogo) el elemento enfocado se destruía
    y el foco caía al inicio de la página. Se recuerda por id o por su atributo data-* y se devuelve al nuevo elemento. */
