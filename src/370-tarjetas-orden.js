@@ -58,7 +58,7 @@ function applyLayout(){
     if(edit){
       [].slice.call(c.children).forEach(ch=>{ch.inert=true;});
       const tb=document.createElement('div');tb.className='ctb';
-      tb.innerHTML=`<button type="button" class="gh" data-drag="1" aria-label="Mover ${esc(CNAME[id]||id)}" title="Arrastra para mover">⠿</button><button type="button" data-cfgcard="${id}" aria-label="Configurar ${esc(CNAME[id]||id)}" title="Configurar">⚙</button>`;
+      tb.innerHTML=`<button type="button" class="gh" data-drag="1" aria-label="Mover ${esc(CNAME[id]||id)}" title="Arrastra para mover, o usa las flechas del teclado">⠿</button><button type="button" data-cfgcard="${id}" aria-label="Configurar ${esc(CNAME[id]||id)}" title="Configurar">⚙</button>`;
       c.appendChild(tb);
       const rz=document.createElement('div');rz.className='rz';rz.dataset.rz='1';rz.title='Arrastra para cambiar el tamaño';c.appendChild(rz);
     }
@@ -67,7 +67,7 @@ function applyLayout(){
 }
 function editBar(){
   const hid=Object.keys(L().c).filter(k=>L().c[k].hide&&!L().c[k].del),gone=Object.keys(L().c).filter(k=>L().c[k].del);
-  return `<div class="ebar"><div style="min-width:0"><b>Modo personalizar</b><div class="ms">Arrastra con ⠿, tira de la esquina para cambiar el tamaño o abre ⚙ para configurar cada tarjeta. Aplica a ${view==='resumen'?'el resumen':'todos los meses'}.</div>${hid.length?`<div class="chips"><span class="ms">Ocultas:</span>${hid.map(k=>`<span class="chip">${esc(CNAME[k]||k)}<button type="button" data-show="${k}" aria-label="Mostrar ${esc(CNAME[k]||k)}">+</button></span>`).join('')}</div>`:''}${gone.length?`<div class="chips"><span class="ms">Eliminadas:</span>${gone.map(k=>`<span class="chip">${esc(CNAME[k]||k)}<button type="button" data-undel="${k}" aria-label="Recuperar ${esc(CNAME[k]||k)}">↺</button></span>`).join('')}</div>`:''}</div><div class="pills"><button class="b" id="lreset" type="button">Restablecer diseño</button><button class="b p" id="ldone" type="button">Listo</button></div></div>`;
+  return `<div class="ebar"><div style="min-width:0"><b>Modo personalizar</b><div class="ms">Arrastra con ⠿, tira de la esquina para cambiar el tamaño o abre ⚙ para configurar cada tarjeta. Aplica a ${view==='resumen'?'el resumen':'todos los meses'}.</div><div class="ms">Con el teclado: enfoca ⠿ y usa las flechas. También puedes moverla desde ⚙.</div>${hid.length?`<div class="chips"><span class="ms">Ocultas:</span>${hid.map(k=>`<span class="chip">${esc(CNAME[k]||k)}<button type="button" data-show="${k}" aria-label="Mostrar ${esc(CNAME[k]||k)}">+</button></span>`).join('')}</div>`:''}${gone.length?`<div class="chips"><span class="ms">Eliminadas:</span>${gone.map(k=>`<span class="chip">${esc(CNAME[k]||k)}<button type="button" data-undel="${k}" aria-label="Recuperar ${esc(CNAME[k]||k)}">↺</button></span>`).join('')}</div>`:''}</div><div class="pills"><button class="b" id="lreset" type="button">Restablecer diseño</button><button class="b p" id="ldone" type="button">Listo</button></div></div>`;
 }
 function closePanel(){const p=document.getElementById('cpanel');if(p)p.remove();}
 function openPanel(id,btn){
@@ -82,38 +82,75 @@ function openPanel(id,btn){
   ${ttl?`<label>Título<input type="text" data-pf="t" value="${esc(s.t||origText(ttl))}"></label>`:''}
   ${SECS.indexOf(id)>=0?`<label>Moneda<select data-pf="cur">${['S/','€','$'].map(c=>`<option value="${c}"${curOf(id)===c?' selected':''}>${c}</option>`).join('')}</select></label><div class="ms">Los indicadores se convierten a soles con el tipo de cambio de Ajustes.</div>`:''}
   ${tys?`<label>Tipo de gráfico<select data-pf="ty">${tys.map(t=>`<option value="${t}"${ctype(id,tys[0])===t?' selected':''}>${TNAME[t]}</option>`).join('')}</select></label>`:''}
+  <div class="cpm"><button class="b" type="button" data-pc="prev">↑ Mover antes</button><button class="b" type="button" data-pc="next">Mover después ↓</button></div>
   <div class="cpb"><button class="b" type="button" data-pc="hide">Ocultar</button><button class="b" type="button" data-pc="reset">Restablecer</button><button class="b" type="button" data-pc="del">Eliminar</button></div><div class="ms">Eliminar quita la tarjeta del tablero. Tus datos no se borran y puedes recuperarla arriba, en Eliminadas.</div>`;
   document.body.appendChild(p);
   const r=btn.getBoundingClientRect(),pw=Math.min(268,innerWidth-16);
   p.style.width=pw+'px';p.style.left=Math.max(8,Math.min(r.right-pw,innerWidth-pw-8))+'px';
   p.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-p.offsetHeight-8))+'px';
 }
-function track(e,onMove,onEnd){
+function seguir(e,onMove,onEnd){
   const mv=ev=>{if(ev.pointerId===e.pointerId)onMove(ev);};
   const up=ev=>{if(ev.pointerId!==e.pointerId)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);onEnd();};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 }
+/* Mover tarjetas: avisos, animación y destino */
+function decir(x){let a=document.getElementById('vivo');if(!a){a=document.createElement('div');a.id='vivo';a.className='sr';a.setAttribute('role','status');document.body.appendChild(a);}a.textContent='';setTimeout(()=>{a.textContent=x;},30);}
+const visibles=board=>[].slice.call(board.querySelectorAll('.bcard')).filter(x=>!x.hidden);
+/* Mueve en el DOM y anima lo que se corre, para que se vea adónde va cada tarjeta */
+function flip(board,fn){
+  const v=visibles(board),a=new Map(v.map(x=>[x,x.getBoundingClientRect()]));
+  fn();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!v[0]||!v[0].animate)return;
+  v.forEach(x=>{const p=a.get(x),n=x.getBoundingClientRect(),dx=p.left-n.left,dy=p.top-n.top;if(Math.abs(dx)>1||Math.abs(dy)>1)x.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:170,easing:'ease-out'});});
+}
+function posTxt(c,board){const v=visibles(board);return T(CNAME[c.dataset.cid]||c.dataset.cid)+'. '+T('Posición '+(v.indexOf(c)+1)+' de '+v.length);}
+/* Un paso antes o después (teclado y botones de ⚙): lo mismo que arrastrar, sin arrastrar */
+function moveCard(c,dir){
+  const board=document.getElementById('board');if(!board||!c)return false;
+  const v=visibles(board),i=v.indexOf(c),j=i+dir;
+  if(i<0)return false;
+  if(j<0||j>=v.length){decir(T(dir<0?'Ya es la primera':'Ya es la última'));return false;}
+  flip(board,()=>{if(dir<0)board.insertBefore(c,v[j]);else board.insertBefore(c,v[j].nextSibling);});
+  ordenGuarda(board);saveLay();decir(posTxt(c,board));
+  return true;
+}
 function startDrag(e,c,board){
-  c.classList.add('dragging');
-  track(e,ev=>{
-    if(ev.clientY<90)scrollBy(0,-14);else if(ev.clientY>innerHeight-90)scrollBy(0,14);
-    const over=document.elementsFromPoint(ev.clientX,ev.clientY).find(x=>x.classList&&x.classList.contains('bcard')&&x!==c&&!x.hidden);
-    if(!over)return;
-    const rc=over.getBoundingClientRect(),bw=board.getBoundingClientRect().width;
-    const before=rc.width<bw*.9?(ev.clientX<rc.left+rc.width/2):(ev.clientY<rc.top+rc.height/2);
-    if(before){if(over.previousElementSibling!==c)board.insertBefore(c,over);}
-    else if(over.nextElementSibling!==c)board.insertBefore(c,over.nextSibling);
-  },()=>{
-    c.classList.remove('dragging');
-    ordenGuarda(board);saveLay();
+  const id=c.dataset.cid,gh=document.createElement('div');gh.className='dghost';gh.textContent=T(CNAME[id]||id);gh.setAttribute('aria-hidden','true');document.body.appendChild(gh);
+  c.classList.add('dragging');document.body.classList.add('arrastrando');
+  let px=e.clientX,py=e.clientY,raf=0,ult={x:-99,y:-99,t:0},prev='';
+  const poner=()=>{gh.style.transform='translate('+(px+14)+'px,'+(py+14)+'px)';};
+  /* El destino es la tarjeta más cercana al puntero (con una tarjeta alta, el puntero ya no se queda «dentro» de la suya), con margen para que no oscile */
+  const reubica=()=>{
+    let best=null,bd=Infinity;
+    board.querySelectorAll('.bcard').forEach(o=>{if(o===c||o.hidden)return;const r=o.getBoundingClientRect(),dx=Math.max(r.left-px,0,px-r.right),dy=Math.max(r.top-py,0,py-r.bottom),d=dx*dx+dy*dy;if(d<bd){bd=d;best=o;}});
+    if(!best)return;
+    const rc=best.getBoundingClientRect(),ancha=rc.width>=board.getBoundingClientRect().width*.9,m=ancha?rc.top+rc.height/2:rc.left+rc.width/2,p=ancha?py:px;
+    /* Tras un cambio, la cuadrícula se reacomoda bajo el puntero: no se vuelve al orden anterior hasta que el puntero se mueva de verdad, para que no oscile */
+    const antes=p<m-6,desp=p>m+6;if(!antes&&!desp)return;
+    const clave=a=>a.map(x=>x.dataset.cid).join(),vis=visibles(board),otros=vis.filter(x=>x!==c),ib=otros.indexOf(best),ni=antes?ib:ib+1,nueva=clave(otros.slice(0,ni).concat(c,otros.slice(ni)));
+    if(nueva===clave(vis))return;
+    if(nueva===prev&&Math.hypot(px-ult.x,py-ult.y)<40)return;
+    prev=clave(vis);
+    flip(board,()=>{if(antes)board.insertBefore(c,best);else board.insertBefore(c,best.nextSibling);});ult={x:px,y:py,t:performance.now()};
+  };
+  /* Cerca del borde, la pantalla sigue desplazándose aunque el puntero esté quieto; más rápido cuanto más cerca */
+  const bucle=()=>{const z=Math.max(90,((document.getElementById('hdr')||{}).offsetHeight||0)+40);let v=0;if(py<z)v=-Math.ceil((z-py)/z*20);else if(py>innerHeight-90)v=Math.ceil((py-(innerHeight-90))/90*20);if(v){scrollBy(0,v);reubica();}raf=requestAnimationFrame(bucle);};
+  poner();raf=requestAnimationFrame(bucle);
+  seguir(e,ev=>{px=ev.clientX;py=ev.clientY;poner();reubica();},()=>{
+    cancelAnimationFrame(raf);gh.remove();c.classList.remove('dragging');document.body.classList.remove('arrastrando');
+    ordenGuarda(board);saveLay();decir(posTxt(c,board));
   });
 }
 function startResize(e,c,board){
-  const id=c.dataset.cid,w0=cwid(id),h0=c.getBoundingClientRect().height,colW=(board.getBoundingClientRect().width+16)/12;
-  track(e,ev=>{
+  const id=c.dataset.cid,w0=cwid(id),h0=c.getBoundingClientRect().height,colW=(board.getBoundingClientRect().width+16)/12,lb=document.createElement('div');
+  lb.className='rzlabel';lb.setAttribute('aria-hidden','true');document.body.appendChild(lb);
+  const poner=(x,y)=>{const w=cwid(id),o=WOPT.find(z=>z[0]===w),h=cs(id).h;lb.textContent=T(o?o[1]:w+'/12 de ancho')+(h?' · '+h+' px':'');lb.style.transform='translate('+(x+14)+'px,'+(y+14)+'px)';};
+  poner(e.clientX,e.clientY);
+  seguir(e,ev=>{
     if(innerWidth>680){const w=Math.max(2,Math.min(12,Math.round(w0+(ev.clientX-e.clientX)/colW)));cs(id).w=w;c.style.setProperty('--w',w);c.classList.toggle('w-s',w<6);}
     const dy=ev.clientY-e.clientY;
     if(Math.abs(dy)>12||cs(id).h){const h=Math.max(120,Math.min(900,Math.round(h0+dy)));cs(id).h=h;c.dataset.h='1';c.style.setProperty('--bh',h+'px');}
-  },()=>{saveLay();});
+    poner(ev.clientX,ev.clientY);
+  },()=>{lb.remove();saveLay();});
 }
-

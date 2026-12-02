@@ -202,6 +202,12 @@ app.addEventListener('keydown',e=>{
   if(i>=arr.length-1){arr.push(row());pf=[sc,arr.length-1,'c'];save();render();}
   else{const nx=document.getElementById(sc+'-'+(i+1)+'-c');if(nx)nx.focus();}
 });
+app.addEventListener('keydown',e=>{
+  const g=edit&&e.target.closest&&e.target.closest('[data-drag]');if(!g||e.altKey||e.ctrlKey||e.metaKey)return;
+  const dir=(e.key==='ArrowUp'||e.key==='ArrowLeft')?-1:(e.key==='ArrowDown'||e.key==='ArrowRight')?1:0;if(!dir)return;
+  e.preventDefault();const c=g.closest('.bcard');
+  if(moveCard(c,dir)){const g2=c.querySelector('[data-drag]');if(g2)g2.focus({preventScroll:true});c.scrollIntoView({block:'nearest',behavior:'auto'});}
+});
 app.addEventListener('pointerdown',e=>{
   if(!edit||(e.pointerType==='mouse'&&e.button!==0))return;
   const g=e.target.closest('[data-drag]'),r=e.target.closest('[data-rz]');if(!g&&!r)return;
@@ -220,6 +226,7 @@ document.addEventListener('click',e=>{
       if(pc.dataset.arm){cs(id).del=true;saveLay();closePanel();render();}
       else{pc.dataset.arm='1';pc.textContent='Confirmar eliminar';pc.classList.add('danger');}
     }
+    else if(k==='prev'||k==='next'){const cc=document.querySelector('.bcard[data-cid="'+id+'"]');if(cc&&moveCard(cc,k==='prev'?-1:1))cc.scrollIntoView({block:'nearest',behavior:'auto'});}
     else closePanel();
     return;
   }
