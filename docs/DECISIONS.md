@@ -326,3 +326,5 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Decisión:** en Personalizar el contenido de las tarjetas no responde; mover con fantasma, hueco, animación y desplazamiento continuo; alternativas sin arrastre (teclado y botones en ⚙); el orden guardado se fusiona. La flecha para subir aparece al bajar.
 
 **Descartado:** más botones en la barra de cada tarjeta (no caben en las de 1/4 de ancho) y bloquear el desplazamiento al redibujar (el salto no venía de ahí).
+
+**Corrección (1 dic. 2026, tarde):** el dueño probó en computadora y dijo que la tarjeta no quedaba donde la soltaba, que no se veía adónde caería y que faltaba ver todo junto. Se cambió el arrastre: ya no reordena en vivo; muestra un cuadro punteado con el lugar exacto de destino y mueve una sola vez al soltar (Escape cancela). Se agregó una **vista compacta** (cada tarjeta se reduce a su título con su ancho) que en escritorio viene encendida. «Mover varias a la vez» no se hizo; queda por decidir si hace falta.

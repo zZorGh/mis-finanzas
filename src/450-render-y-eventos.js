@@ -176,6 +176,7 @@ app.addEventListener('click',e=>{
   if(d.cfgcard){openPanel(d.cfgcard,b);return;}
   if(d.show){cs(d.show).hide=false;saveLay();render();return;}
   if(d.undel){delete cs(d.undel).del;saveLay();render();return;}
+  if(b.id==='lvista'){vistaC=!compacta();closePanel();render();return;}
   if(b.id==='ldone'){edit=false;closePanel();render();return;}
   if(b.id==='lreset'){delete LAY[grp()];saveLay();closePanel();render();return;}
   if(d.add&&typeof view==='number'){const arr=S[year][view][d.add];arr.push(d.add==='eur'?{a:0,b:0,d:0,s:0,p:0}:row());pf=[d.add,arr.length-1,d.add==='eur'?'a':'c'];save();render();}

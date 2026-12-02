@@ -150,6 +150,17 @@ body.arrastrando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 :root:has(#sheet) .totop{opacity:0;pointer-events:none}
 /* En el celular el aviso («Deshacer») ocupa el ancho de abajo: la flecha se aparta mientras está */
 @media (max-width:899px){.totop{bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}:root:has(#toast:not([hidden])) .totop{opacity:0;pointer-events:none}}
+/* Personalizar: cuadro de destino, aterrizaje y vista compacta (1 dic. 2026) */
+.dropslot{position:fixed;z-index:55;pointer-events:none;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:var(--r-lg,12px)}
+.dropslot[hidden]{display:none}
+.bcard.aterrizo{animation:aterriza .9s ease-out}
+@keyframes aterriza{0%{box-shadow:0 0 0 0 var(--accent)}35%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 45%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.bcard.aterrizo{animation:none;outline:3px solid var(--accent)}}
+.board.compacto .bcard.tile{height:84px!important;min-height:0;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;align-self:stretch;padding:0 88px 0 16px;overflow:hidden}
+.board.compacto .bcard.tile>:not(.ctb):not(.rz):not(.tl){display:none!important}
+.tile .tl{display:grid;gap:2px;min-width:0}
+.tile .tl-n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tl-w{font-size:12px;color:var(--muted)}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
 
 <header id="hdr"></header>

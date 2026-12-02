@@ -29,28 +29,48 @@ let ok=0,bad=0;const T=(n,c,x)=>{c?ok++:(bad++,console.log('FALLA',n,x===undefin
   await p.click('#ldone');await p.waitForTimeout(300);
   T('al terminar, las tarjetas vuelven a responder',await p.evaluate(()=>![...document.querySelectorAll('#board .bcard')].some(c=>[...c.children].some(ch=>ch.inert))));
   T('sin errores',!p.errs.length,p.errs);await p.context().close();}
- // 3. Arrastrar de verdad (con el ratón): el fantasma sigue al puntero, la tarjeta cambia de lugar, se guarda y sobrevive a recargar
+ // 3. Arrastrar de verdad (con el ratón): se ve dónde caerá, el orden NO cambia hasta soltar, y al soltar cambia una sola vez, se guarda y sobrevive a recargar
  {const p=await abre('#noviembre');await p.click('#ed');await p.waitForTimeout(400);
   const ord=()=>p.evaluate(()=>[...document.querySelectorAll('#board .bcard')].filter(c=>!c.hidden).map(c=>c.dataset.cid));
   const o0=await ord();const grip=p.locator('#board .bcard[data-cid="hor"] [data-drag]');await grip.scrollIntoViewIfNeeded();const g=await grip.boundingBox();
   await p.mouse.move(g.x+16,g.y+16);await p.mouse.down();
   const d=await p.locator('#board .bcard[data-cid="ing"]').boundingBox();
-  await p.mouse.move(d.x+d.width/2,d.y+d.height/2,{steps:12});await p.mouse.move(d.x+d.width*.1,d.y+d.height/2,{steps:6});await p.waitForTimeout(300);
+  await p.mouse.move(d.x+d.width/2,d.y+d.height/2,{steps:10});await p.mouse.move(d.x+d.width*.15,d.y+d.height/2,{steps:6});await p.waitForTimeout(300);
   T('al arrastrar aparece el fantasma con el nombre y la tarjeta queda como hueco',await p.evaluate(()=>{const f=document.querySelector('.dghost');return !!f&&/Gastos cotidianos|hor/i.test(f.textContent)&&!!document.querySelector('.bcard.dragging[data-cid="hor"]');}));
-  const o1=await ord();T('arrastrar sobre otra tarjeta la cambia de lugar',o1.indexOf('hor')<o1.indexOf('ing')&&o1.join()!==o0.join(),[o0.slice(3,8),o1.slice(3,8)]);
-  await p.mouse.up();await p.waitForTimeout(300);
-  T('al soltar se quita el fantasma y el hueco',await p.evaluate(()=>!document.querySelector('.dghost')&&!document.querySelector('.bcard.dragging')&&!document.body.classList.contains('arrastrando')));
-  const lay=await p.evaluate(k=>JSON.parse(localStorage.getItem(k+'-layout')).mes.order,K);T('el orden queda guardado completo',lay.join()===(await ord()).join(),lay);
+  T('se ve un cuadro punteado con el destino',await p.locator('.dropslot:not([hidden])').count()===1);
+  T('mientras se arrastra el orden NO cambia (la cuadrícula no se mueve bajo el puntero)',(await ord()).join()===o0.join());
+  let cambios=0;const obs=p.evaluate(()=>{window.__c=0;new MutationObserver(r=>{window.__c+=r.length;}).observe(document.getElementById('board'),{childList:true});});await obs;
+  await p.mouse.up();await p.waitForTimeout(500);
+  const o1=await ord();T('al soltar cambia de lugar',o1.indexOf('hor')<o1.indexOf('ing')&&o1.join()!==o0.join(),[o0.slice(3,8),o1.slice(3,8)]);
+  T('y se movió una sola vez',await p.evaluate(()=>window.__c)<=2,await p.evaluate(()=>window.__c));
+  T('al soltar se quita el fantasma, el cuadro y el hueco',await p.evaluate(()=>!document.querySelector('.dghost')&&!document.querySelector('.dropslot')&&!document.querySelector('.bcard.dragging')&&!document.body.classList.contains('arrastrando')));
+  const lay=await p.evaluate(k=>JSON.parse(localStorage.getItem(k+'-layout')).mes.order,K);T('el orden queda guardado completo',lay.join()===o1.join(),lay);
   T('lo dice a quien usa lector de pantalla',/Posición \d+ de \d+/.test(await p.locator('#vivo').innerText()),await p.locator('#vivo').innerText());
   await p.click('#ldone');await p.reload();await p.waitForSelector('#board');await p.waitForTimeout(600);
   const o2=await ord();T('y se conserva al recargar',o2.indexOf('hor')<o2.indexOf('ing'),o2.slice(3,8));await p.context().close();}
- // 4. Cerca del borde la pantalla sigue bajando aunque el puntero esté quieto, y más rápido cuanto más cerca
- {const p=await abre('#noviembre',{h:700});await p.click('#ed');await p.waitForTimeout(400);
-  const grip=p.locator('#board .bcard[data-cid="mk"] [data-drag]');await grip.scrollIntoViewIfNeeded();const g=await grip.boundingBox();
-  await p.mouse.move(g.x+16,g.y+16);await p.mouse.down();await p.mouse.move(g.x+16,690,{steps:6});const a=await sy(p);await p.waitForTimeout(500);const b2=await sy(p);await p.waitForTimeout(500);const c2=await sy(p);
-  T('con el puntero quieto en el borde, la pantalla sigue bajando',b2-a>60&&c2-b2>60,[a,b2,c2]);
-  await p.mouse.move(g.x+16,420,{steps:4});await p.waitForTimeout(300);const q0=await sy(p);await p.waitForTimeout(300);T('y se detiene al alejarse del borde',(await sy(p))===q0);
-  await p.mouse.up();await p.context().close();}
+ // 3b. Escape cancela y no mueve nada; pointercancel tampoco
+ for(const como of ['Escape','pointercancel']){const p=await abre('#noviembre');await p.click('#ed');await p.waitForTimeout(400);
+  const ord=()=>p.evaluate(()=>[...document.querySelectorAll('#board .bcard')].filter(c=>!c.hidden).map(c=>c.dataset.cid).join());
+  const o0=await ord();const grip=p.locator('#board .bcard[data-cid="hor"] [data-drag]');await grip.scrollIntoViewIfNeeded();const g=await grip.boundingBox();
+  await p.mouse.move(g.x+16,g.y+16);await p.mouse.down();const d=await p.locator('#board .bcard[data-cid="ing"]').boundingBox();await p.mouse.move(d.x+d.width*.15,d.y+d.height/2,{steps:10});await p.waitForTimeout(250);
+  T(como+': había un destino a la vista',await p.locator('.dropslot:not([hidden])').count()===1);
+  if(como==='Escape')await p.keyboard.press('Escape');else await p.evaluate(()=>window.dispatchEvent(new PointerEvent('pointercancel',{pointerId:1,bubbles:true})));
+  await p.waitForTimeout(300);T(como+': no se movió nada',(await ord())===o0);
+  T(como+': se limpió el fantasma y el cuadro',await p.evaluate(()=>!document.querySelector('.dghost')&&!document.querySelector('.dropslot')&&!document.querySelector('.bcard.dragging')));
+  await p.mouse.up();await p.waitForTimeout(200);T(como+': soltar después tampoco mueve',(await ord())===o0);
+  T(como+': no se guardó un orden nuevo',await p.evaluate(k=>{const L=JSON.parse(localStorage.getItem(k+'-layout')||'{}');return !(L.mes&&L.mes.order&&L.mes.order.length);},K));await p.context().close();}
+ // 3c. Cae donde el cuadro decía, con anchos mezclados (tercios, 7+5, ancho completo), en mes y Resumen, a 1366 y 1920
+ for(const [h,w,alto,casos] of [['#noviembre',1366,1100,[['sem','fij',.2],['hor','pre',.8],['ing','pre',.2],['mk','bbva',.8],['eur','mc2',.2]]],['#noviembre',1920,1080,[['sem','fij',.2],['hor','pre',.8],['aho','mc2',.8]]],['#resumen',1366,1100,[['dga','r2',.2],['r5','r1',.8],['r7','rk',.2],['r4','rf',.8]]],['#resumen',1920,1080,[['dga','r2',.2],['r7','r1',.8]]]]){
+  const p=await abre(h,{w,h:alto});await p.click('#ed');await p.waitForTimeout(500);await p.evaluate(()=>{const b=document.getElementById('board');scrollTo(0,b.getBoundingClientRect().top+scrollY-80);});await p.waitForTimeout(200);
+  for(const [a,t2,lado] of casos){
+   const rect=id=>p.locator('#board .bcard[data-cid="'+id+'"]').boundingBox();const ra=await rect(a),rt=await rect(t2);if(!ra||!rt){T(h+' '+w+': '+a+' → '+t2+' (no está a la vista)',false,[ra,rt]);continue;}
+   const grip=p.locator('#board .bcard[data-cid="'+a+'"] [data-drag]');const g=await grip.boundingBox();const ancha=rt.width>=w*.8;
+   const tx=ancha?rt.x+rt.width/2:rt.x+rt.width*lado,ty=ancha?rt.y+rt.height*lado:rt.y+rt.height/2;
+   await p.mouse.move(g.x+16,g.y+16);await p.mouse.down();await p.mouse.move(tx,ty,{steps:8});await p.waitForTimeout(200);
+   const sl=await p.locator('.dropslot:not([hidden])').boundingBox().catch(()=>null);
+   await p.mouse.up();await p.waitForTimeout(450);const rf=await rect(a);
+   T(h+' '+w+': '+a+' → '+t2+' cae donde decía el cuadro',!!sl&&Math.abs(sl.x-rf.x)<=3&&Math.abs(sl.y-rf.y)<=3&&Math.abs(sl.width-rf.width)<=3&&Math.abs(sl.height-rf.height)<=3,{sl,rf});}
+  await p.context().close();}
  // 5. Teclado: el asa se mueve con las flechas, el foco no se pierde y se avisa; en el límite lo dice
  {const p=await abre('#noviembre');await p.click('#ed');await p.waitForTimeout(400);
   const ord=()=>p.evaluate(()=>[...document.querySelectorAll('#board .bcard')].filter(c=>!c.hidden).map(c=>c.dataset.cid));
@@ -121,4 +141,44 @@ let ok=0,bad=0;const T=(n,c,x)=>{c?ok++:(bad++,console.log('FALLA',n,x===undefin
   await p.keyboard.press('Escape');await p.context().close();}
  {const p=await abre('#noviembre',{lang:'en'});await p.evaluate(()=>scrollTo(0,900));await p.waitForTimeout(300);
   T('inglés: «Back to top»',await p.locator('#totop').getAttribute('aria-label')==='Back to top',await p.locator('#totop').getAttribute('aria-label'));await p.context().close();}
+ // 12. Vista compacta: ver todo el tablero junto
+ {const p=await abre('#noviembre');await p.click('#ed');await p.waitForTimeout(500);
+  T('en escritorio la vista compacta viene encendida',await p.evaluate(()=>document.querySelector('#board').classList.contains('compacto')&&document.querySelectorAll('#board .bcard.tile').length>=10));
+  T('cada tarjeta muestra su título y su ancho',await p.evaluate(()=>[...document.querySelectorAll('#board .bcard.tile:not([hidden])')].every(c=>{const n=c.querySelector('.tl-n'),w=c.querySelector('.tl-w');return n&&n.textContent.trim().length>1&&w&&/ancho/i.test(w.textContent);})));
+  T('el botón dice cómo salir y está marcado',/Ver con contenido/.test(await p.locator('#lvista').innerText())&&await p.locator('#lvista').getAttribute('aria-pressed')==='true');
+  const filas=()=>p.evaluate(()=>{const cs=[...document.querySelectorAll('#board .bcard')].filter(c=>!c.hidden),tops=[...new Set(cs.map(c=>Math.round(c.getBoundingClientRect().top+scrollY)))].sort((a,b)=>a-b);return tops.map(y=>cs.filter(c=>Math.abs(c.getBoundingClientRect().top+scrollY-y)<4).map(c=>c.dataset.cid).join('+')).join(' | ');});
+  const fc=await filas();
+  const alto=await p.evaluate(()=>document.querySelector('#board').getBoundingClientRect().height);
+  await p.click('#lvista');await p.waitForTimeout(700);
+  T('«Ver con contenido» muestra las tarjetas completas',await p.evaluate(()=>!document.querySelector('#board').classList.contains('compacto')&&document.querySelectorAll('#board .bcard.tile').length===0&&document.querySelector('#board .bcard .cb').offsetHeight>40));
+  const ff=await filas();
+  T('las mismas tarjetas comparten fila en las dos vistas (tablero por defecto)',fc===ff,[fc,ff]);
+  T('la vista compacta ocupa mucho menos alto',alto<(await p.evaluate(()=>document.querySelector('#board').getBoundingClientRect().height))*.5,alto);
+  T('al salir de la compacta los gráficos se dibujan',await p.evaluate(()=>[...document.querySelectorAll('#board canvas')].filter(c=>c.offsetParent).every(c=>c.width>0&&c.height>0)));
+  await p.click('#lvista');await p.waitForTimeout(500);T('y se puede volver a la compacta',await p.evaluate(()=>document.querySelector('#board').classList.contains('compacto')));
+  T('sin errores en la vista compacta',!p.errs.length,p.errs);await p.context().close();}
+ {const lay=JSON.stringify({mes:{order:[],c:{fij:{w:8},hor:{w:4},ing:{w:6},bbva:{w:3,h:300}}}});
+  const p=await abre('#noviembre',{lay});await p.click('#ed');await p.waitForTimeout(500);
+  const filas=()=>p.evaluate(()=>{const cs=[...document.querySelectorAll('#board .bcard')].filter(c=>!c.hidden),tops=[...new Set(cs.map(c=>Math.round(c.getBoundingClientRect().top+scrollY)))].sort((a,b)=>a-b);return tops.map(y=>cs.filter(c=>Math.abs(c.getBoundingClientRect().top+scrollY-y)<4).map(c=>c.dataset.cid).join('+')).join(' | ');});
+  const fc=await filas();await p.click('#lvista');await p.waitForTimeout(700);const ff=await filas();
+  T('con anchos personalizados también comparten fila igual en las dos vistas',fc===ff,[fc,ff]);
+  await p.click('#lvista');await p.waitForTimeout(500);
+  // cambiar el tamaño en la vista compacta: solo el ancho; el alto guardado no se toca
+  await p.evaluate(()=>{const b=document.getElementById('board');scrollTo(0,b.getBoundingClientRect().top+scrollY-80);});await p.waitForTimeout(200);
+  const rz=p.locator('#board .bcard[data-cid="bbva"] .rz');const g=await rz.boundingBox();
+  await p.mouse.move(g.x+14,g.y+14);await p.mouse.down();await p.mouse.move(g.x+170,g.y+60,{steps:8});await p.waitForTimeout(150);
+  const et=await p.evaluate(()=>{const l=document.querySelector('.rzlabel');return l?l.textContent:'';});T('en la compacta la etiqueta de tamaño habla solo del ancho',/ancho/.test(et)&&!/px/.test(et),et);
+  await p.mouse.up();await p.waitForTimeout(200);
+  const gd=await p.evaluate(k=>{const c=JSON.parse(localStorage.getItem(k+'-layout')).mes.c.bbva;return c;},K);
+  T('cambia el ancho y el alto guardado (300) queda igual',gd.w>3&&gd.h===300,gd);
+  T('el título de la tarjeta muestra el ancho nuevo',await p.evaluate(()=>/ancho/.test(document.querySelector('#board .bcard[data-cid="bbva"] .tl-w').textContent)));
+  await p.click('#lvista');await p.waitForTimeout(600);
+  T('al salir de la compacta la tarjeta recupera su alto guardado',await p.evaluate(()=>Math.round(document.querySelector('#board .bcard[data-cid="bbva"]').getBoundingClientRect().height)===300),await p.evaluate(()=>document.querySelector('#board .bcard[data-cid="bbva"]').getBoundingClientRect().height));
+  await p.context().close();}
+ {const p=await abre('#noviembre',{w:390});await p.click('#ed');await p.waitForTimeout(500);
+  T('en el celular la vista compacta viene apagada (como ya se probó), pero se puede encender',await p.evaluate(()=>!document.querySelector('#board').classList.contains('compacto'))&&/Vista compacta/.test(await p.locator('#lvista').innerText()));
+  await p.click('#lvista');await p.waitForTimeout(500);T('encendida en el celular',await p.evaluate(()=>document.querySelector('#board').classList.contains('compacto')&&document.documentElement.scrollWidth<=innerWidth));await p.context().close();}
+ {const p=await abre('#noviembre',{lang:'en'});await p.click('#ed');await p.waitForTimeout(500);
+  T('inglés: botón y anchos',/Show content/.test(await p.locator('#lvista').innerText())&&/wid/i.test(await p.locator('#board .bcard.tile .tl-w').first().innerText()),[await p.locator('#lvista').innerText(),await p.locator('#board .bcard.tile .tl-w').first().innerText()]);
+  await p.click('#lvista');await p.waitForTimeout(500);T('inglés: «Compact view»',/Compact view/.test(await p.locator('#lvista').innerText()),await p.locator('#lvista').innerText());await p.context().close();}
  await b.close();console.log(`t151: ${ok} bien, ${bad} mal`);process.exit(bad?1:0);})().catch(e=>{console.log(e);process.exit(1)});
