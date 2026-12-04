@@ -367,3 +367,9 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 
 **Lo que queda:** `style-src` conserva `unsafe-inline`: la app arma cientos de `style="…"` y quitarlo exige reescribir cómo se pintan colores y anchos; el riesgo de inyectar estilos es mucho menor que el de scripts. Se revisa al compilar, después de la beta.
 
+
+## ADR-037 · El Resumen muestra lo que valen tus inversiones, no la suma de los meses (4 dic. 2026)
+
+**Contexto:** la casilla «Invertido · Suma de los meses» del Resumen sumaba lo aportado menos lo retirado en el año. Desde ADR-035 las inversiones son cuentas con valor, y el dueño vio una cifra distinta a lo que tiene invertido: no contaba años anteriores ni lo ganado o perdido.
+
+**Decisión:** la casilla se llama «Tus inversiones» y muestra su valor de hoy (en un año pasado, «al cierre», con diciembre), igual que el «Valor total» de la tarjeta Inversiones. Debajo va lo aportado en el año («Aportaste S/ X en 2026», o «Retiraste…» si sacaste más). Prueba: `dev/t158.js`.

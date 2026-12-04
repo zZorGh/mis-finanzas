@@ -71,4 +71,12 @@ const datos=()=>{const S={};for(const y of ['2025','2026'])S[y]=Array.from({leng
   await p.click(inv('idel','Cripto'));await p.waitForTimeout(250);const t2=await p.locator('[data-cid="inv"]').innerText();
   T('inglés: la pregunta',/Cripto is still worth/.test(t2)&&/I withdrew it/.test(t2)&&/worth nothing now/.test(t2),t2);
   T('inglés sin errores',!p.errs.length,p.errs);await p.context().close();}
+ // Resumen: «Tus inversiones» muestra lo que valen hoy (con la ganancia) y debajo lo aportado en el año
+ for(const lang of ['','en']){const p=await abre('#noviembre',{lang});
+  await p.click(inv('ival','Bolsa'));await p.locator('[data-cid="inv"] .aa-tv').fill('1500');await p.click('[data-cid="inv"] [data-act="ivalsave"]');await p.waitForTimeout(350);
+  await p.goto(U+'#resumen');await p.waitForSelector('.kpi');await p.waitForTimeout(300);
+  const k=await p.$$eval('.kpi',l=>l.map(e=>e.innerText.replace(/\s+/g,' ')));const x=k.find(t=>/inversiones|investments/i.test(t))||'';
+  T((lang||'es')+' Resumen: valor de hoy y aporte del año',lang?/YOUR INVESTMENTS|Your investments/.test(x)&&/1,800\.00/.test(x)&&/You put in S\/ 1,300\.00 in 2026/.test(x):/Tus inversiones/i.test(x)&&/1,800\.00/.test(x)&&/Aportaste S\/ 1,300\.00 en 2026/.test(x),k);
+  T((lang||'es')+' Resumen: ya no dice «Suma de los meses»',!k.some(t=>/Suma de los meses|Sum of the months/.test(t)),k);
+  T((lang||'es')+' Resumen sin errores',!p.errs.length,p.errs);await p.context().close();}
  await b.close();console.log(`t158: ${ok} bien, ${bad} mal`);process.exit(bad?1:0);})().catch(e=>{console.log(e);process.exit(1)});
