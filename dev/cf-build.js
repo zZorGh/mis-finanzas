@@ -21,7 +21,10 @@ const HEADERS=`/*
 const copia=(a,b)=>{
   if(fs.statSync(a).isDirectory()){fs.mkdirSync(b,{recursive:true});fs.readdirSync(a).forEach(n=>copia(path.join(a,n),path.join(b,n)));return;}
   if(!TEXTO.test(a)){fs.copyFileSync(a,b);return;}
-  fs.writeFileSync(b,fs.readFileSync(a,'utf8').split(ORIGEN+'legal.html').join(DESTINO+'legal').split(ORIGEN).join(DESTINO).split('zzorgh.github.io/mis-finanzas/').join('misoles.pe/'));
+  let t=fs.readFileSync(a,'utf8').split(ORIGEN+'legal.html').join(DESTINO+'legal').split(ORIGEN).join(DESTINO).split('zzorgh.github.io/mis-finanzas/').join('misoles.pe/');
+  /* Cambiar direcciones dentro de un script cambia su huella: se recalculan las de la CSP (dev/csp.js) */
+  if(/\.html$/.test(a))t=require('./csp.js').fijar(t);
+  fs.writeFileSync(b,t);
 };
 if(path.dirname(OUT)!==ROOT&&!process.env.CF_OUT)throw new Error('Salida inesperada: '+OUT);
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});

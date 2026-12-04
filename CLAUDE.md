@@ -40,7 +40,7 @@ El detalle de cada función (cómo funciona, decisiones del dueño, prueba) est�
 - **Saldos**: una escritura a mano pone `m.lb={x:1}`. `saveAuto()` solo para lo que la app guarda sola, nunca para lo que escribió la persona.
 - **Texto visible nuevo** → `I18N_EN` o `I18N_PAT` (las claves repetidas fallan el lint).
 - **Tarjeta nueva en el mes** → `data-cid`, `TABMAP` y su ancho/lugar en `DEFW` (el orden del DOM importa). Tarjeta nueva en Ajustes → empieza con su `h3`. Ventana nueva que no use `#sheet` → añádela al freno de atajos.
-- **CDN, API o librería nueva** → a la CSP de las tres páginas. **Asset estático cambiado** → sube `CACHE` en `sw.js` (y `REP_JS` si es `reportes.js`). **Cada publicación** → sube `APPV`.
+- **CDN, API o librería nueva** → a la CSP de las tres páginas. **Scripts en línea**: la CSP no permite `unsafe-inline` en scripts; cada `<script>` sin `src` va con su huella `sha256`, que `node dev/armar.js` pone sola en las tres páginas (y el gancho de commit no deja subir una vieja). Nunca `onclick="…"` ni otro manejador escrito en el HTML: se asigna desde JavaScript. **Asset estático cambiado** → sube `CACHE` en `sw.js` (y `REP_JS` si es `reportes.js`). **Cada publicación** → sube `APPV`.
 - **Gráficos**: lo que use `Chart` pasa por `mkChart` o comprueba `window.Chart`. **Estilos**: `sk-cuadre`/`sk-escalon` van después del CSS principal; no uses `background:…!important` en un control; lo que borra va en rojo (lista `BORRA`).
 - **Privacidad**: las métricas nunca llevan montos, conceptos, cuentas ni correo. Si cambia lo que se hace con audio, push, respaldo o métricas, **actualiza antes la política** (`legal.html`, ES y EN).
 - **Probar estados secundarios**: «Editar», diálogos y cada estilo en claro y oscuro; una captura bonita no basta.
@@ -98,7 +98,7 @@ Ver `dev/README.md`. Resumen: `cd dev && npm install && npx playwright install c
 3. Modelo de cobro y límites freemium; textos legales con abogado cuando haya ingresos.
 4. Probar «Importar» con archivos reales de cada banco; protección nativa de contraseñas filtradas (plan Pro).
 5. Piel Cuadre en acceso y alta; sello «Cuadra» cuando las cuentas coinciden.
-6. Después de la beta: compilar/minificar y quitar `unsafe-inline`; tabla de movimientos con unión por id (fase 2, con SQL y aprobación); leer correos del banco (escalones en `docs/PENDIENTES.md`, punto 13); unir con CoreFlow (punto 12).
+6. Después de la beta: compilar/minificar (y quitar `unsafe-inline` de los estilos); tabla de movimientos con unión por id (fase 2, con SQL y aprobación); leer correos del banco (escalones en `docs/PENDIENTES.md`, punto 13); unir con CoreFlow (punto 12).
 
 ## Decisiones ya tomadas (no reabrir sin motivo)
 - «Gasto por día» cuenta solo gastos fijos y cotidianos (dinero líquido); los consumos de tarjeta no entran, a propósito. Si no hay gastos, el mensaje lo explica.

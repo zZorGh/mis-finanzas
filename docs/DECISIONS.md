@@ -359,3 +359,11 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 
 **Lo que no cambia:** los aportes no descuentan de ninguna cuenta; «Te queda», el 50/30/20 y los reportes cuentan aportes menos retiros, nunca los cambios de valor. Sin tasas ni «quitar cuenta» por ahora.
 
+## ADR-036 · Scripts sin 'unsafe-inline': huellas en la CSP (4 dic. 2026)
+
+**Contexto:** la CSP de las tres páginas permitía `unsafe-inline` en `script-src` porque la app no se compila: si alguien lograba meter HTML (un respaldo manipulado, un dato sin escapar), un `<script>` o un `onerror` inyectado se habría ejecutado. Estaba pospuesto para después de la beta; el dueño pidió tratarlo ahora.
+
+**Decisión:** quitar `unsafe-inline` de `script-src` sin compilar ni cambiar archivos que reciben los testers: cada script en línea va con su huella `sha256` en la CSP. `dev/csp.js` las calcula; `armar.js` las mantiene al día (en la pieza de la cabecera, en la landing y en la página legal) y el gancho de commit no deja subir una huella vieja, porque una huella vieja deja la página en blanco. Las pruebas corren todas con la CSP real.
+
+**Lo que queda:** `style-src` conserva `unsafe-inline`: la app arma cientos de `style="…"` y quitarlo exige reescribir cómo se pintan colores y anchos; el riesgo de inyectar estilos es mucho menor que el de scripts. Se revisa al compilar, después de la beta.
+
