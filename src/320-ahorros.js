@@ -62,6 +62,7 @@ function invAccts(y,i){
   return [...acc.values()].map(a=>({c:a.c,n:a.n,v:Math.round(Object.keys(a.n).reduce((s,c)=>s+a.n[c]*tasa(c),0)*100)/100}));
 }
 const invOf=(y,i,nm)=>{const k=String(nm||'').trim().toLowerCase();return invAccts(y,i).find(a=>a.c.toLowerCase()===k)||null;};
+const invHid=a=>Math.abs(a.v)<.005&&(cfg.invOcultas||[]).includes(a.c.toLowerCase());
 const ahoHid=a=>Math.abs(a.v)<.005&&(cfg.ahoOcultas||[]).includes(a.c.toLowerCase());
 const ahoOf=(y,i,name)=>ahoAccts(y,i).find(a=>a.c.toLowerCase()===String(name).toLowerCase());
 const ahoBal=(y,i)=>(S[y]&&S[y][i])?Math.round(ahoAccts(y,i).reduce((a,x)=>a+x.v,0)*100)/100:null;

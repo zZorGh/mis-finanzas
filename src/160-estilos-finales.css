@@ -65,7 +65,7 @@
 @media (hover:hover) and (pointer:fine){
   body :is(button,select,summary,label.chk,.mcard,a.tab,a.nav,a.cap-link):not(:disabled,[aria-pressed="true"],[aria-current],[aria-checked="true"],.p,.caplink,.cap-btn,.fab):hover{
     background-image:linear-gradient(color-mix(in srgb,var(--cc,var(--accent)) 9%,transparent),color-mix(in srgb,var(--cc,var(--accent)) 9%,transparent))}
-  body :is([data-del],[data-capdel],[data-act="adel"],[data-act="atasadel"],[data-metadel],[data-recdel],[data-cardrm],[data-pc="del"],[data-s="del-mov"],#fg-del,#del-go,#imp-undo,.dng,.danger>summary):hover{--cc:var(--bad)}
+  body :is([data-del],[data-capdel],[data-act="adel"],[data-act="idel"],[data-act="icero"],[data-act="atasadel"],[data-metadel],[data-recdel],[data-cardrm],[data-pc="del"],[data-s="del-mov"],#fg-del,#del-go,#imp-undo,.dng,.danger>summary):hover{--cc:var(--bad)}
   /* Los lápices se ponían rojos como el botón de borrar de al lado */
   body :is(.ed-row,[data-act="aren"],[data-capedit]):hover{color:var(--ink)}
 }

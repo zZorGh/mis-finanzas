@@ -5,7 +5,7 @@ const chart=fs.readFileSync(__dirname+'/node_modules/chart.js/dist/chart.umd.js'
 const demo=JSON.parse(fs.readFileSync(__dirname+'/demo.json','utf8'));const K='mis-finanzas-prototipo-v1';
 let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FALLA',n));};
 const EXC=':disabled,[aria-pressed="true"],[aria-current],[aria-checked="true"],.p,.caplink,.cap-btn,.fab';
-const BORRA='[data-del],[data-capdel],[data-act="adel"],[data-act="atasadel"],[data-metadel],[data-recdel],[data-cardrm],[data-pc="del"],[data-s="del-mov"],#fg-del,#del-go,#imp-undo,.dng,.danger>summary';
+const BORRA='[data-del],[data-capdel],[data-act="adel"],[data-act="idel"],[data-act="icero"],[data-act="atasadel"],[data-metadel],[data-recdel],[data-cardrm],[data-pc="del"],[data-s="del-mov"],#fg-del,#del-go,#imp-undo,.dng,.danger>summary';
 (async()=>{
  const b=await chromium.launch();
  const mk=async(skin,theme,x)=>{x=x||{};const c=await b.newContext({viewport:{width:x.w||1366,height:800},colorScheme:theme,reducedMotion:'reduce',hasTouch:!!x.touch,isMobile:!!x.touch});

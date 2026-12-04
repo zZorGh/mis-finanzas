@@ -100,6 +100,12 @@ function invRetira(nm,val,dst){
   addRow(y,i,'inv',r);let dd='';if(r.src){applyDed(m,r,'inv');dd=' · sumado a '+liqRef(m,r.src).c.trim();}save();render();
   toast('Retiraste '+cu+' '+num2(v)+' de '+a.c+dd,u);
 }
+/* Esconde una inversión en cero (cfg.invOcultas, en minúsculas). Vuelve a verse si recibe dinero. u: deshacer previo (p. ej. el ajuste a 0). */
+function invQuita(nm,u){
+  const prev=(cfg.invOcultas||[]).slice(),k=String(nm).trim().toLowerCase();
+  if(!prev.includes(k))cfg.invOcultas=prev.concat(k);save();render();
+  toast('Inversión quitada: '+nm,{fn:()=>{cfg.invOcultas=prev;if(u)u.fn();}});
+}
 function renameInv(old,nu){
   nu=String(nu||'').trim();
   if(!nu){toast('Escribe un nombre para la inversión.');return;}

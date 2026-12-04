@@ -138,13 +138,19 @@ app.addEventListener('click',e=>{
     toast('Cuenta quitada: '+nm,{fn:()=>{cfg.ahoOcultas=prev;}});return;}
   if(d.act==='aren'){const h=b.closest('.aa-h');if(h){h.innerHTML='<input class="aa-ren" type="text" value="'+esc(d.acct)+'" data-old="'+esc(d.acct)+'" aria-label="Nuevo nombre de la cuenta"><button type="button" class="b p" data-act="arensave" data-acct="'+esc(d.acct)+'">Guardar</button>';const i=h.querySelector('input');i.focus();i.select();}return;}
   if(d.act==='arensave'){const i=b.closest('.aa-h').querySelector('input');renameAho(d.acct,i?i.value:'');return;}
+  if(d.act==='iapo'){const nm=String(d.acct);openSheet(true);ent.t='inv';ent.lock='inv';presetSrc();syncSheet();const sd=document.getElementById('sd');if(sd){sd.value=nm;sd.dispatchEvent(new Event('input',{bubbles:true}));}const sa=document.getElementById('sa');if(sa)sa.focus();return;}
+  /* Quitar una inversión: solo se esconde si vale 0 (el historial queda). Si aún vale algo, se pregunta qué pasó con ese dinero. */
+  if(d.act==='idel'){const nm=String(d.acct),y=String(year),i=typeof view==='number'?view:0,a=invOf(y,i,nm);
+    if(a&&Math.abs(a.v)>=.005){const w=b.closest('.invacct')&&b.closest('.invacct').querySelector('.aa-t'),k=esc(nm);if(w){w.innerHTML='<div class="ms">'+k+' aún vale '+fmt(a.v)+'. Para quitarla, cuéntanos qué pasó con ese dinero:</div><div class="aa-te"><button type="button" class="b" data-act="iret" data-all="1" data-acct="'+k+'">Lo retiré</button><button type="button" class="b" data-act="icero" data-acct="'+k+'">Ya no vale nada</button><button type="button" class="b" data-act="icancel">Cancelar</button></div>';const f=w.querySelector('button');if(f)f.focus();}return;}
+    invQuita(nm,null);return;}
+  if(d.act==='icero'){const nm=String(d.acct),m=typeof view==='number'?S[String(year)][view]:null;if(!m)return;const u=invSnap(m);invValor(nm,'0');const a=invOf(String(year),view,nm);if(a&&Math.abs(a.v)<.005)invQuita(nm,u);return;}
   if(d.act==='ival'||d.act==='iret'){const w=b.closest('.aa-t'),y=String(year),i=typeof view==='number'?view:0,a=invOf(y,i,d.acct);if(w&&a){const cu=invCur(a),k=esc(d.acct),ret=d.act==='iret';
     const ls=(S[y][i].liq||[]).map((r,j)=>[r,j]).filter(x=>liqVis(x[0]));
     w.innerHTML='<div class="aa-te"><input class="aa-tv" type="text" inputmode="decimal" placeholder="'+(ret?'Cuánto retiras en ':'Cuánto vale hoy en ')+cu+'" data-acct="'+k+'" aria-label="'+(ret?'Monto a retirar':'Valor de hoy')+'">'
       +(ret?'<select class="aa-ts" aria-label="A dónde va el dinero"><option value="none">No sumar a ninguna cuenta</option>'+ls.map(x=>'<option value="liq:'+x[1]+'">'+esc(x[0].c.trim())+'</option>').join('')+'</select>':'')
       +'<button type="button" class="b p" data-act="'+d.act+'save" data-acct="'+k+'">Guardar</button><button type="button" class="b" data-act="icancel">Cancelar</button></div>'
       +'<div class="ms">'+(ret?'El dinero vuelve a la cuenta que elijas.':'Lo que subió o bajó es ganancia o pérdida: no cambia lo que te queda.')+'</div>';
-    const inp=w.querySelector('input');inp.focus();}return;}
+    const inp=w.querySelector('input');if(ret&&d.all)inp.value=String(Math.round(a.v/ahoTc(cu,S[y][i])*100)/100);inp.focus();}return;}
   if(d.act==='ivalsave'||d.act==='iretsave'){const w=b.closest('.aa-t'),inp=w&&w.querySelector('.aa-tv'),sel=w&&w.querySelector('.aa-ts');if(d.act==='ivalsave')invValor(d.acct,inp?inp.value:'');else invRetira(d.acct,inp?inp.value:'',sel?sel.value:'');return;}
   if(d.act==='icancel'){render();return;}
   if(d.act==='iren'){const h=b.closest('.aa-h');if(h){h.innerHTML='<input class="aa-ren" type="text" value="'+esc(d.acct)+'" data-old="'+esc(d.acct)+'" aria-label="Nuevo nombre de la inversión"><button type="button" class="b p" data-act="irensave" data-acct="'+esc(d.acct)+'">Guardar</button>';const i=h.querySelector('input');i.focus();i.select();}return;}

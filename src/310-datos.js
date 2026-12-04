@@ -71,6 +71,7 @@ function saneCfg(c0){
   if('bancos' in o){if(isObj(o.bancos)){const b={};['bbva','bcp','oh'].forEach(k=>{if(typeof o.bancos[k]==='string'){const n=o.bancos[k].replace(/[<>"'`]/g,'').trim().replace(/\s+/g,' ').slice(0,28);if(n)b[k]=n;}});o.bancos=b;}else delete o.bancos;}
   const cr0=o.credito;o.credito={bbva:fin(cr0.bbva),bcp:fin(cr0.bcp),oh:fin(cr0.oh)};CARD_X.forEach(k=>{if(cr0[k]!=null)o.credito[k]=fin(cr0[k]);});
   if('tarjetasX' in o){const vis={},dia=v=>+v>=1&&+v<=31?Math.round(+v):0;o.tarjetasX=(Array.isArray(o.tarjetasX)?o.tarjetasX:[]).filter(x=>isObj(x)&&CARD_X.includes(x.k)&&!vis[x.k]&&(vis[x.k]=1)).map(x=>({k:x.k,n:String(x.n||'').replace(/[<>"'`]/g,'').trim().replace(/\s+/g,' ').slice(0,28)||('Tarjeta '+(CARD_ALL.indexOf(x.k)+1)),l:Math.max(0,fin(x.l)),cd:dia(x.cd),pd:dia(x.pd)}));}
+  ['ahoOcultas','invOcultas'].forEach(k=>{if(k in o)o[k]=Array.isArray(o[k])?o[k].filter(x=>typeof x==='string').map(x=>x.trim().toLowerCase().slice(0,80)).filter(Boolean).slice(0,200):[];});
   /* La tasa de ahorro llega a la pantalla: solo un tipo conocido y un número (un respaldo manipulado podía colar código aquí). */
   if('ahoTasa' in o){const t={};if(isObj(o.ahoTasa))Object.keys(o.ahoTasa).forEach(k=>{const x=o.ahoTasa[k],v=isObj(x)?+x.v:NaN;if(k!=='__proto__'&&Number.isFinite(v)&&v>0&&v<=1000)t[String(k).trim().toLowerCase()]={t:x.t==='TEA'?'TEA':'TREA',v};});o.ahoTasa=t;}
   if('tarjetasD' in o&&!isObj(o.tarjetasD))delete o.tarjetasD;

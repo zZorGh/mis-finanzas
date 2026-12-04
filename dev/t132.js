@@ -9,7 +9,7 @@ function sembrado(){
   const d=JSON.parse(JSON.stringify({v:1,S:demo.S,cfg:Object.assign({},demo.cfg,{onb:1,ahoV:3})}));const m=d.S['2026'][10];
   const cuentas=[...new Set((m.aho||[]).concat(d.S['2026'][9].aho||[]).map(r=>r.c).filter(Boolean))].concat(['PiBank','Efectivo ahorro']);
   const tasa={};cuentas.forEach(c=>{tasa[c.toLowerCase()]={t:P('tasaTipo'),v:P('tasaValor')};});
-  Object.assign(d.cfg,{ahoTasa:tasa,ahoOcultas:[P('ocultas')],ahoIni:{x:P('ahoIni')},ahoModo:P('ahoModo'),fondoMes:P('fondoMes'),tcDate:P('tcDate'),tcAt:P('tcAt'),tcAuto:P('tcAuto'),titular:P('titular'),bkAt:P('bkAt'),pmode:P('pmode'),pv:P('pv'),alerta:P('alerta'),meta:P('meta'),meses:P('meses'),idV:P('idV'),
+  Object.assign(d.cfg,{ahoTasa:tasa,ahoOcultas:[P('ocultas')],invOcultas:[P('invOcultas')],ahoIni:{x:P('ahoIni')},ahoModo:P('ahoModo'),fondoMes:P('fondoMes'),tcDate:P('tcDate'),tcAt:P('tcAt'),tcAuto:P('tcAuto'),titular:P('titular'),bkAt:P('bkAt'),pmode:P('pmode'),pv:P('pv'),alerta:P('alerta'),meta:P('meta'),meses:P('meses'),idV:P('idV'),
     credito:{bbva:P('credito'),bcp:1000,oh:P('credito2')},eurCols:[P('eur0'),P('eur1'),P('eur2'),P('eur3')],metas:[{n:P('metaNombre'),m:P('metaMonto'),o:P('metaObj'),f:P('metaFecha')}],
     rec:[{c:P('recConcepto'),m:5,k:P('recCat'),src:P('recSrc'),s:'hor',sec:'hor',f:P('recDia')}],cats:demo.cfg.cats.concat([P('categoria')]),pagoDia:{bbva:P('pagoDia')},corteDia:{bbva:P('corteDia')},
     tarjetasX:[{k:'c4',n:P('tarjetaX'),l:P('tarjetaL'),cd:P('tarjetaCd'),pd:P('tarjetaPd')}],bancos:{bbva:P('banco')},catGrupo:{[P('grupoClave')]:'need'}});
