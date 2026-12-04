@@ -18,10 +18,11 @@ const datos=()=>{const S={};for(const y of ['2025','2026'])S[y]=Array.from({leng
  const ambas=[{n:'Fondo de emergencia',o:6000},{n:'Viaje',o:2000}];
  for(const w of [390,1366]){const p=await abre(ambas,{w});
   const f=await txt(p,'[data-cid="rf"]');
-  T(w+' el fondo usa tu meta y lo asignado, con tope en lo ahorrado (3,500 de 6,000)',/58%/.test(f)&&/S\/ 3,500\.00 de tu meta de S\/ 6,000\.00 \(≈ 6 meses de gastos fijos\)/.test(f),f);
-  T(w+' la barra del inicio dice lo mismo',/58% de S\/ 6,000\.00/.test(await txt(p,'.hleg.hfondo')),await txt(p,'.hleg.hfondo'));
+  T(w+' el fondo usa tu meta; lo ahorrado (3,500) se reparte entre metas que suman 5,500: 3,181.82 de 6,000',/53%/.test(f)&&/S\/ 3,181\.82 de tu meta de S\/ 6,000\.00 \(≈ 6 meses de gastos fijos\)/.test(f),f);
+  T(w+' la barra del inicio dice lo mismo',/53% de S\/ 6,000\.00/.test(await txt(p,'.hleg.hfondo')),await txt(p,'.hleg.hfondo'));
   const m=await txt(p,'[data-cid="mg"]');
-  T(w+' «Metas de ahorro» ya no repite el fondo y muestra las demás',!/Fondo de emergencia/.test(m)&&/Viaje/.test(m)&&/S\/ 500\.00 de S\/ 2,000\.00/.test(m),m);
+  T(w+' «Metas de ahorro» ya no repite el fondo y muestra las demás',!/Fondo de emergencia/.test(m)&&/Viaje/.test(m)&&/S\/ 318\.18 de S\/ 2,000\.00/.test(m),m);
+  T(w+' y explica el reparto',/pasa de lo que tienes ahorrado \(S\/ 3,500\.00\)/.test(m)&&/S\/ 5,500\.00/.test(m),m);
   T(w+' sin errores ni desborde',!p.errs.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.errs);await p.context().close();}
  // Solo la meta del fondo: no queda una tarjeta de metas vacía
  {const p=await abre([{n:'fondo de emergencia ',o:6000}]);T('con solo la meta del fondo no sale «Metas de ahorro»',!(await p.locator('[data-cid="mg"]').count()));
@@ -29,11 +30,14 @@ const datos=()=>{const S={};for(const y of ['2025','2026'])S[y]=Array.from({leng
  // Sin esa meta (o sin objetivo): como antes, con los meses de gastos fijos; el avance de otra meta tiene tope
  {const p=await abre([{n:'Fondo de emergencia',o:0},{n:'Casa',o:10000}]);const f=await txt(p,'[data-cid="rf"]');
   T('sin objetivo en la meta, el fondo usa 8 meses de gastos fijos',/S\/ 3,500\.00 ahorrados de una meta de S\/ 8,000\.00 \(8 meses de gastos fijos\)/.test(f),f);
-  const m=await txt(p,'[data-cid="mg"]');T('la meta sin objetivo sigue en «Metas de ahorro» con su avance con tope',/Fondo de emergencia/.test(m)&&/S\/ 3,500\.00/.test(m)&&!/5,000\.00/.test(m),m);
+  const m=await txt(p,'[data-cid="mg"]');T('la meta sin objetivo sigue en «Metas de ahorro» con su avance con tope',/Fondo de emergencia S\/ 3,500\.00 Sin objetivo/.test(m),m);
   await p.goto(U+'#ajustes');await p.waitForTimeout(400);T('sin meta del fondo, Ajustes no muestra el aviso',!/Tu fondo usa tu meta/.test(await p.locator('body').innerText()));await p.context().close();}
  {const p=await abre(ambas);await p.goto(U+'#ajustes');await p.waitForTimeout(400);
   T('con la meta, Ajustes avisa que los meses no cuentan',/Tu fondo usa tu meta «Fondo de emergencia» de S\/ 6,000\.00/.test(await p.locator('body').innerText()));await p.context().close();}
  // Inglés
  {const p=await abre(ambas,{lang:'en'});const f=await txt(p,'[data-cid="rf"]');
-  T('inglés',/S\/ 3,500\.00 of your goal of S\/ 6,000\.00 \(≈ 6 months of fixed expenses\)/.test(f),f);T('inglés sin errores',!p.errs.length,p.errs);await p.context().close();}
+  T('inglés',/S\/ 3,181\.82 of your goal of S\/ 6,000\.00 \(≈ 6 months of fixed expenses\)/.test(f),f);T('inglés sin errores',!p.errs.length,p.errs);await p.context().close();}
+ // Sin pasarse: si lo asignado cabe en lo ahorrado, no se reparte ni se avisa
+ {const p=await abre([{n:'Viaje',o:2000}]);const m=await txt(p,'[data-cid="mg"]');T('si cabe, cada meta muestra lo suyo y no hay aviso',/S\/ 500\.00 de S\/ 2,000\.00/.test(m)&&!/pasa de lo que tienes/.test(m),m);await p.context().close();}
+ {const p=await abre(ambas,{lang:'en'});const m=await txt(p,'[data-cid="mg"]');T('inglés: el aviso del reparto',/split proportionally/.test(m),m);await p.context().close();}
  await b.close();console.log(`t159: ${ok} bien, ${bad} mal`);process.exit(bad?1:0);})().catch(e=>{console.log(e);process.exit(1)});
