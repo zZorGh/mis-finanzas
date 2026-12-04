@@ -34,7 +34,7 @@ const DEP={9:[fila(100,'5-oct','$')]};
  for(const [de,a,vale] of [[3.4,3.8,380],[3.8,3.4,340]]){
   const p=await abre(datos(DEP,{9:de,10:a},{bloquearNeg:true}));const n=de+'→'+a;
   T(n+' saldo al cambio de noviembre',await total(p)==='S/ '+vale+'.00');
-  T(n+' muestra los dólares y el cambio usado',(await cartera(p)).includes('$ 100.00 · 1 $ = S/ '+a));
+  T(n+' muestra los dólares grandes y debajo su valor en soles con el cambio usado',(await cartera(p)).includes('$ 100.00 ≈ S/ '+vale+'.00 · 1 $ = S/ '+a),await cartera(p));
   const liq0=+(await guardado(p)).S['2026'][10].liq[0].m;
   const v=await ahorro(p,'ret','100','$','liq:0');
   T(n+' retirar todo no avisa ni se bloquea',!v.aviso&&!v.boton);

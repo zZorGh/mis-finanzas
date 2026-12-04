@@ -15,7 +15,8 @@ const datos=()=>{const S={};for(const y of ['2025','2026'])S[y]=Array.from({leng
   const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(U+'?tabs=on'+h);await verInv(p);await p.waitForTimeout(400);return p;};
  const verInv=async p=>{await p.waitForSelector('[data-cid="inv"]',{state:'attached'});const t=p.locator('#mtabs [data-mtab="aho"]');if(await t.isVisible().catch(()=>false))await t.click();await p.waitForSelector('[data-cid="inv"]');};
  const num=t=>{const v=parseFloat(String(t).replace(/[^\d.]/g,''));return /[-−]/.test(t)?-v:v;};
- const accs=p=>p.$$eval('[data-cid="inv"] .invacct',l=>l.map(a=>[a.querySelector('.aa-n').textContent.trim(),a.querySelector('.aa-v').textContent.trim()]));
+ // [nombre, valor en soles, monto grande]: una cuenta en dólares muestra los dólares grandes y debajo «≈ S/ …»
+ const accs=p=>p.$$eval('[data-cid="inv"] .invacct',l=>l.map(a=>{const v=a.querySelector('.aa-v').textContent.trim(),fx=a.querySelector('.aa-fx'),m=fx&&fx.textContent.match(/≈\s*(S\/\s?[-−]?[\d,.]+)/);return [a.querySelector('.aa-n').textContent.trim(),m?m[1]:v,v];}));
  const val=async(p,n)=>{const a=(await accs(p)).find(x=>x[0]===n);return a?num(a[1]):null;};
  const tot=async p=>num(await p.locator('#t-inv').innerText());
  const hero=async p=>({q:num(await p.locator('#hR').innerText()),d:num(await p.locator('#hL').innerText())});
@@ -24,7 +25,7 @@ const datos=()=>{const S={};for(const y of ['2025','2026'])S[y]=Array.from({leng
   let p=await abre('#noviembre',{w});
   {const a=await accs(p);T(w+' noviembre (sin aportes en el mes) muestra las inversiones acumuladas, con el nombre unido sin importar mayúsculas',a.length===2&&a[0][0]==='Bolsa',a);}
   T(w+' Bolsa suma diciembre 2025 + marzo 2026',await val(p,'Bolsa')===1500,await accs(p));
-  T(w+' Fondo USA en dólares se valora con el cambio del mes (100 × 3.8)',await val(p,'Fondo USA')===380,await accs(p));
+  T(w+' Fondo USA en dólares se valora con el cambio del mes (100 × 3.8)',await val(p,'Fondo USA')===380&&(await accs(p)).find(x=>x[0]==='Fondo USA')[2]==='$ 100.00',await accs(p));
   T(w+' el pie es el valor total',await tot(p)===1880,await p.locator('#t-inv').innerText());
   // Actualizar valor: ganancia, no toca «Te queda»
   let h0=await hero(p);await accion(p,'ival','Bolsa',1600);let h1=await hero(p);
