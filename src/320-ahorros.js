@@ -37,6 +37,31 @@ function ahoAccts(y,i){
   }
   return [...acc.values()].map(a=>({c:a.c,n:a.n,v:Math.round(Object.keys(a.n).reduce((s,c)=>s+a.n[c]*tasa(c),0)*100)/100}));
 }
+/* ---------- Inversiones como cuentas (dic. 2026): cada nombre de inversión es una cuenta con valor acumulado, como Ahorros.
+   Aporte = fila normal (monto positivo); t:'aj' = cambio de valor (ganancia o pérdida: no es flujo del mes ni toca «Te queda»);
+   t:'ret' = retiro (monto negativo; con src vuelve a esa cuenta). Todo vive en m.inv: la nube y las versiones anteriores lo conservan. */
+const invKind=r=>{const x=(r&&r.t)||'';return x==='aj'?'aj':(x==='ret'||(+(r&&r.m)||0)<0)?'ret':'dep';};
+const invName=r=>((r&&r.c)||'').trim()||'Sin nombre';
+const invFlowRows=a=>(a||[]).filter(r=>r&&r.t!=='aj');
+/* Lo invertido menos lo retirado en el mes (los cambios de valor no cuentan) */
+const invFlow=m=>solesOf(Object.assign({},m,{inv:invFlowRows(m&&m.inv)}),'inv');
+function invAccts(y,i){
+  const acc=new Map(),tc={},tasa=c=>c==='S/'?1:tc[c]||rateC(c,null);
+  for(const yy of Object.keys(S).sort()){
+    if(yy>y)break;
+    for(let ii=0;ii<12;ii++){
+      if(yy===y&&ii>i)break;
+      const m=S[yy][ii];if(!m)continue;
+      ['$','€'].forEach(c=>{if(m.tc&&+m.tc[c])tc[c]=+m.tc[c];});
+      const del=new Set();
+      (m.inv||[]).forEach(r=>{if(!(r.c||'').trim()&&!+r.m)return;const n=invName(r),k=n.toLowerCase(),a=acc.get(k)||{c:n,n:{}},cu=rowCur('inv',r);
+        a.n[cu]=(a.n[cu]||0)+(+r.m||0);acc.set(k,a);del.add(a);});
+      del.forEach(a=>ahoCruza(a.n,tasa));
+    }
+  }
+  return [...acc.values()].map(a=>({c:a.c,n:a.n,v:Math.round(Object.keys(a.n).reduce((s,c)=>s+a.n[c]*tasa(c),0)*100)/100}));
+}
+const invOf=(y,i,nm)=>{const k=String(nm||'').trim().toLowerCase();return invAccts(y,i).find(a=>a.c.toLowerCase()===k)||null;};
 const ahoHid=a=>Math.abs(a.v)<.005&&(cfg.ahoOcultas||[]).includes(a.c.toLowerCase());
 const ahoOf=(y,i,name)=>ahoAccts(y,i).find(a=>a.c.toLowerCase()===String(name).toLowerCase());
 const ahoBal=(y,i)=>(S[y]&&S[y][i])?Math.round(ahoAccts(y,i).reduce((a,x)=>a+x.v,0)*100)/100:null;
@@ -112,8 +137,8 @@ function passBegin(){passOn=true;passDv=new Map();passRC=new Map();passAvg=undef
 function passEnd(){passOn=false;}
 function dv(m){if(!passOn)return dv0(m);let v=passDv.get(m);if(!v){v=dv0(m);passDv.set(m,v);}return v;}
 function dv0(m){const f=(k)=>solesOf(m,k);
-  const ing=f('ing'),fij=f('fij'),hor=f('hor'),aho=ahoFlow(m),inv=f('inv'),gas=fij+hor,p=ahoPos(m),sAho=p?(ahoBal(p[0],p[1])||0):0,hasA=(m.aho||[]).some(r=>+r.m);
-  return{...needWant(m),ing,fij,hor,gas,aho,sAho,inv,res:ing-gas-aho-inv,bb:cardDebt(m,'bbva'),bc:cardDebt(m,'bcp'),oh:cardDebt(m,'oh'),on:(ing>0||gas>0||hasA||inv>0)};}
+  const ing=f('ing'),fij=f('fij'),hor=f('hor'),aho=ahoFlow(m),inv=invFlow(m),gas=fij+hor,p=ahoPos(m),sAho=p?(ahoBal(p[0],p[1])||0):0,hasA=(m.aho||[]).some(r=>+r.m),hasI=(m.inv||[]).some(r=>+r.m);
+  return{...needWant(m),ing,fij,hor,gas,aho,sAho,inv,res:ing-gas-aho-inv,bb:cardDebt(m,'bbva'),bc:cardDebt(m,'bcp'),oh:cardDebt(m,'oh'),on:(ing>0||gas>0||hasA||hasI)};}
 
 const themeKey=()=>{const d=document.documentElement.dataset;return (d.skin||'')+'|'+(d.theme||'')+'|'+(matchMedia('(prefers-color-scheme: dark)').matches?1:0);};
 const themeDark=()=>{const d=document.documentElement.dataset.theme;return d==='dark'||(!d&&matchMedia('(prefers-color-scheme: dark)').matches);};

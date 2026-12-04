@@ -138,6 +138,17 @@ app.addEventListener('click',e=>{
     toast('Cuenta quitada: '+nm,{fn:()=>{cfg.ahoOcultas=prev;}});return;}
   if(d.act==='aren'){const h=b.closest('.aa-h');if(h){h.innerHTML='<input class="aa-ren" type="text" value="'+esc(d.acct)+'" data-old="'+esc(d.acct)+'" aria-label="Nuevo nombre de la cuenta"><button type="button" class="b p" data-act="arensave" data-acct="'+esc(d.acct)+'">Guardar</button>';const i=h.querySelector('input');i.focus();i.select();}return;}
   if(d.act==='arensave'){const i=b.closest('.aa-h').querySelector('input');renameAho(d.acct,i?i.value:'');return;}
+  if(d.act==='ival'||d.act==='iret'){const w=b.closest('.aa-t'),y=String(year),i=typeof view==='number'?view:0,a=invOf(y,i,d.acct);if(w&&a){const cu=invCur(a),k=esc(d.acct),ret=d.act==='iret';
+    const ls=(S[y][i].liq||[]).map((r,j)=>[r,j]).filter(x=>liqVis(x[0]));
+    w.innerHTML='<div class="aa-te"><input class="aa-tv" type="text" inputmode="decimal" placeholder="'+(ret?'Cuánto retiras en ':'Cuánto vale hoy en ')+cu+'" data-acct="'+k+'" aria-label="'+(ret?'Monto a retirar':'Valor de hoy')+'">'
+      +(ret?'<select class="aa-ts" aria-label="A dónde va el dinero"><option value="none">No sumar a ninguna cuenta</option>'+ls.map(x=>'<option value="liq:'+x[1]+'">'+esc(x[0].c.trim())+'</option>').join('')+'</select>':'')
+      +'<button type="button" class="b p" data-act="'+d.act+'save" data-acct="'+k+'">Guardar</button><button type="button" class="b" data-act="icancel">Cancelar</button></div>'
+      +'<div class="ms">'+(ret?'El dinero vuelve a la cuenta que elijas.':'Lo que subió o bajó es ganancia o pérdida: no cambia lo que te queda.')+'</div>';
+    const inp=w.querySelector('input');inp.focus();}return;}
+  if(d.act==='ivalsave'||d.act==='iretsave'){const w=b.closest('.aa-t'),inp=w&&w.querySelector('.aa-tv'),sel=w&&w.querySelector('.aa-ts');if(d.act==='ivalsave')invValor(d.acct,inp?inp.value:'');else invRetira(d.acct,inp?inp.value:'',sel?sel.value:'');return;}
+  if(d.act==='icancel'){render();return;}
+  if(d.act==='iren'){const h=b.closest('.aa-h');if(h){h.innerHTML='<input class="aa-ren" type="text" value="'+esc(d.acct)+'" data-old="'+esc(d.acct)+'" aria-label="Nuevo nombre de la inversión"><button type="button" class="b p" data-act="irensave" data-acct="'+esc(d.acct)+'">Guardar</button>';const i=h.querySelector('input');i.focus();i.select();}return;}
+  if(d.act==='irensave'){const i=b.closest('.aa-h').querySelector('input');renameInv(d.acct,i?i.value:'');return;}
   if(d.act==='mover'){openSheet();ent.t='aho';ent.ax='mov';syncSheet();return;}
   if(d.act==='adep'||d.act==='aret'||d.act==='aadj'||d.act==='anew'){openSheet();ent.t='aho';ent.ax=d.act==='aret'?'ret':d.act==='adep'?'dep':'aj';ent.from=d.acct?'aho:'+d.acct:(d.act==='anew'?'aho:+':'');syncSheet();const sa=document.getElementById('sa');if(sa)sa.focus();return;}
   if(d.pay!==undefined){payRec(+d.pay);return;}
@@ -187,7 +198,7 @@ app.addEventListener('click',e=>{
   else if(b.id==='addmeta'){const n=document.getElementById('mn').value.trim(),o=parseFloat(document.getElementById('mobj').value)||0;if(!n){toast('Escribe el nombre de la meta.');return;}cfg.metas=cfg.metas||[];const ex=cfg.metas.find(x=>x.n.toLowerCase()===n.toLowerCase());if(ex){if(o>0){ex.o=o;save();render();toast('Objetivo actualizado.');}else toast('Ya existe esa meta. Escribe un objetivo para actualizarla.');return;}cfg.metas.push({n,o});save();render();}
   else if(d.metadel!==undefined){cfg.metas.splice(+d.metadel,1);save();render();return;}
 });
-app.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('aa-tv')){if(e.key==='Enter'){e.preventDefault();saveTasa(t.dataset.acct,t.closest('.aa-t').querySelector('.aa-ts').value,t.value);}else if(e.key==='Escape'){e.preventDefault();render();}return;}
+app.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('.invacct')&&(e.key==='Enter'||e.key==='Escape')&&/^(INPUT|SELECT)$/.test(t.tagName)){e.preventDefault();if(e.key==='Escape')render();else{const p=t.closest('.aa-te,.aa-h'),bt=p&&p.querySelector('.b.p');if(bt)bt.click();}return;}if(t.classList&&t.classList.contains('aa-tv')){if(e.key==='Enter'){e.preventDefault();saveTasa(t.dataset.acct,t.closest('.aa-t').querySelector('.aa-ts').value,t.value);}else if(e.key==='Escape'){e.preventDefault();render();}return;}
   if(!t.classList||!t.classList.contains('aa-ren'))return;if(e.key==='Enter'){e.preventDefault();renameAho(t.dataset.old,t.value);}else if(e.key==='Escape'){e.preventDefault();render();}});
 app.addEventListener('submit',e=>{
   if(e.target.id!=='qa')return;e.preventDefault();

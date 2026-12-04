@@ -31,7 +31,7 @@ function repData(a,b){
     (m.ing||[]).forEach(r=>{if(usedRow(r))push('ing',r,'Ingreso','Entrada',r.c,liqN(r),r.k,1);});
     (m.fij||[]).forEach(r=>{if(usedRow(r))push('fij',r,r.card?'Pago de tarjeta '+SECN[r.card]:'Gasto fijo','Salida',r.c,liqN(r),r.card?'Pago de tarjetas':kNom('fij',r),-1);});
     (m.hor||[]).forEach(r=>{if(usedRow(r)){const an=r.t==='ant',o=push('hor',r,an?'Antojo':'Gasto variable','Salida',r.c,liqN(r),kNom('hor',r),-1);if(an){o.ant=1;o.vp=r.v===1?'Sí':r.v===0?'No':'';}}});
-    (m.inv||[]).forEach(r=>{if(usedRow(r))push('inv',r,'Inversión','Salida',r.c,liqN(r),r.k,-1);});
+    (m.inv||[]).forEach(r=>{if(!usedRow(r))return;const k=invKind(r);if(k==='aj')push('inv',r,'Cambio de valor de inversión','Ajuste',invName(r),'',r.k,0);else if(k==='ret')push('inv',r,'Retiro de inversión','Entrada',invName(r),liqN(r),r.k,-1);else push('inv',r,'Inversión','Salida',r.c,liqN(r),r.k,-1);});
     (m.aho||[]).forEach(r=>{if(!usedRow(r))return;const k=ahoKind(r);
       const tipo={dep:'Depósito a ahorro',ret:'Retiro de ahorro',aj:'Ajuste de saldo de ahorro',tr:'Traspaso entre cuentas de ahorro'}[k];
       const sent={dep:'Hacia ahorro',ret:'Desde ahorro',aj:'Ajuste',tr:'Interno'}[k];
@@ -75,7 +75,7 @@ function repData(a,b){
 function repWho(){return {nombre:(cfg.titular||'').trim(),correo:(typeof sbUser!=='undefined'&&sbUser&&sbUser.email)||''};}
 /* Reportes en segundo plano: el armado de PDF y Excel (lo pesado) corre en un Web Worker (reportes.js)
    y la pantalla sigue respondiendo. Si el navegador no permite workers, se carga el mismo archivo y corre aquí. */
-const REP_JS='reportes.js?v=6';
+const REP_JS='reportes.js?v=7';
 function mkReport(fmt,R,o){
   const ctx={MES,who:repWho(),lang:LANG},job={fmt,R,o:{det:o.det},ctx};
   const viaMain=()=>new Promise((res,rej)=>{

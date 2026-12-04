@@ -350,3 +350,12 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Qué pasó:** «Te queda libre» (ADR-033) restaba la deuda de las tarjetas y en el mes del dueño toda la barra salió morada («Te faltan S/ 2,825»). El dueño no quiso que la deuda de tarjetas se refleje en todo el encabezado.
 
 **Decisión del dueño:** volver a la fórmula del 1 dic. (lo que tienes + ingresos − gastos, ahorro e inversión que no nombran una cuenta), con su barra por fijos, cotidiano, ahorro e inversión. La deuda de tarjetas queda como **un recordatorio** en «Para tener en cuenta», y el detalle se mira en la sección de tarjetas. Lo registrado sin cuenta lo corrige cada persona (decisión del 2 dic.).
+
+## ADR-035 · Las inversiones son cuentas con valor acumulado (4 dic. 2026)
+
+**Contexto:** en diciembre el dueño veía sus cuentas de ahorro con su saldo, pero la tarjeta Inversiones salía vacía: cada inversión era solo un movimiento del mes, sin saldo que pasara de un mes a otro, ni forma de anotar ganancias, pérdidas o retiros.
+
+**Decisión:** cada nombre de inversión es una cuenta con valor acumulado, visible en cualquier mes, con «Actualizar valor» (ganancia o pérdida, que no cambia lo que te queda) y «Retirar» (a una cuenta o sin cuenta, como en Ahorros). Se guarda **dentro de `m.inv`** con la marca `t:'aj'`/`t:'ret'` en vez de una sección nueva: `saneMonth` y la nube ya conservan esas filas, así un celular con la versión anterior no las borra al guardar (solo las vería como aportes hasta actualizarse). La identidad es el nombre, como en Ahorros; para no partir una inversión en dos, al aportar se ofrecen los nombres existentes y se puede renombrar (junta los meses).
+
+**Lo que no cambia:** los aportes no descuentan de ninguna cuenta; «Te queda», el 50/30/20 y los reportes cuentan aportes menos retiros, nunca los cambios de valor. Sin tasas ni «quitar cuenta» por ahora.
+

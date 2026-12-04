@@ -27,7 +27,7 @@ const porFecha=(a,b)=>(parseInt(b.r.f,10)||0)-(parseInt(a.r.f,10)||0)||b.i-a.i;
    («No descontar», una inversión, un ingreso sin cuenta). Lo que sí nombra una cuenta ya está en su saldo. Equivale a: lo que traías al empezar el mes + ingresos − gastos, ahorro e inversión.
    Con todo ligado a cuentas es igual a «Tienes disponible». No toca dv().res: reportes, presupuesto 50/30/20 y gráficos siguen con el flujo del mes. */
 function quedaMes(m){
-  const suelto=a=>(a||[]).filter(r=>r&&!r.src),u=Object.assign({},m,{ing:suelto(m.ing),fij:suelto(m.fij),hor:suelto(m.hor),aho:suelto(m.aho),inv:m.inv||[]});
+  const suelto=a=>(a||[]).filter(r=>r&&!r.src),u=Object.assign({},m,{ing:suelto(m.ing),fij:suelto(m.fij),hor:suelto(m.hor),aho:suelto(m.aho),inv:suelto(invFlowRows(m.inv))});
   return Math.round((sum(m.liq)+solesOf(u,'ing')-solesOf(u,'fij')-solesOf(u,'hor')-ahoFlow(u)-solesOf(u,'inv'))*100)/100;
 }
 function mvList(m,s){
@@ -38,6 +38,8 @@ function mvList(m,s){
     const v=+r.m||0,cu=r.cur||curOf(s),l=liqRef(m,r.src);
     const meta=[r.f?esc(r.f):'',r.card?'Pago de '+BANKN[r.card]:((s==='fij'||s==='hor')?kNom(s,r):(r.k?esc(r.k):'')),l?esc((l.c||'').trim()):'',s==='hor'&&r.t==='ant'?'Antojo'+(r.v===1?' · Valió la pena':r.v===0?' · No valió la pena':''):''].filter(Boolean).join(' · ');
     const sg=out?(v>=0?'−':'+'):(v<0?'−':'');
+    if(s==='inv'&&invKind(r)!=='dep'){const aj=invKind(r)==='aj',mx=[r.f?esc(r.f):'',aj?'Cambio de valor':'Retiro',l?esc((l.c||'').trim()):''].filter(Boolean).join(' · ');
+      return `<li class="mvx"><span class="mvr"><span class="mvc"><span class="mvn">${esc(invName(r))}</span><span class="mvd">${mx}</span></span><span class="mvm">${v>0?'+':v<0?'−':''}${cu} ${num2(Math.abs(v))}</span></span><button type="button" class="x" data-del="inv" data-i="${i}" aria-label="Quitar movimiento" title="Quitar">×</button></li>`;}
     return `<li><button type="button" class="mvr" data-edit="${s}" data-i="${i}"><span class="sr">Editar: </span><span class="mvc"><span class="mvn">${esc((r.c||'').trim()||'Sin descripción')}</span>${meta?`<span class="mvd">${meta}</span>`:''}</span><span class="mvm">${sg}${cu} ${num2(Math.abs(v))}</span></button></li>`;}).join('')+'</ul>';
 }
 /* Resumen del ingreso del mes (solo escritorio, en el hueco de la tarjeta Ingresos): a dónde se fue cada sol que entró. */
@@ -51,7 +53,8 @@ function ingSumInner(m){
 }
 function sec(m,s,title,hue,t,cls,solid){
   if(s==='aho')return ahoCard(m);
-  if(['ing','fij','hor','inv'].indexOf(s)>=0)return `<section class="card bcard ${cls||''}" data-cid="${s}" style="--h:var(--${hue})">${secHead(s,title)}<div class="sbody"${isFold(s)?' hidden':''}>${mvList(m,s)}<button type="button" class="b add" data-new="${s}">${ADDL[s]}</button>${s==='ing'?'<div class="ingsum" id="ingsum">'+ingSumInner(m)+'</div>':''}</div><div class="tot"><span>Total</span><span id="t-${s}">S/ 0.00</span></div></section>`;
+  if(s==='inv')return invCard(m,title,hue,cls);
+  if(['ing','fij','hor'].indexOf(s)>=0)return `<section class="card bcard ${cls||''}" data-cid="${s}" style="--h:var(--${hue})">${secHead(s,title)}<div class="sbody"${isFold(s)?' hidden':''}>${mvList(m,s)}<button type="button" class="b add" data-new="${s}">${ADDL[s]}</button>${s==='ing'?'<div class="ingsum" id="ingsum">'+ingSumInner(m)+'</div>':''}</div><div class="tot"><span>Total</span><span id="t-${s}">S/ 0.00</span></div></section>`;
   return `<section class="card bcard ${cls||''}" data-cid="${s}" style="--h:var(--${hue})"><div class="sh${solid?' solid':''}"><i></i><span class="ttl">${title}</span></div><div class="tb"><div class="rw lb${t==='bnk'?'':' r'+t}" style="grid-template-columns:${TPL[t]}">${HEAD[t].map(h=>`<span>${h}</span>`).join('')}</div>${rowsHtml(m,s,t)}</div><button type="button" class="b add" data-add="${s}">+ Agregar fila</button><div class="tot"><span>Total</span><span id="t-${s}">S/ 0.00</span></div></section>`;
 }
 function tasaHtml(a){
@@ -79,6 +82,19 @@ function ahoCard(m){
   const led=ml.map((r,i)=>({r,i})).filter(x=>(x.r.c||'').trim()||+x.r.m).sort(porFecha),nm={dep:'Depósito',ret:'Retiro',aj:'Ajuste',tr:'Traspaso'};
   const ledH=led.length?`<div class="movl"><div class="ms">Movimientos de ${MES[i].toLowerCase()}</div>${led.map(({r,i:j})=>{const k=ahoKind(r),v=+r.m||0,cu=rowCur('aho',r);return `<div class="aml"><span class="amt-t ${k}">${nm[k]}</span><span class="aml-c">${esc(ahoName(r))}${r.f?' · '+esc(r.f):''}</span><b class="aml-v${v<0?' neg':''}">${v>0?'+':v<0?'−':''}${cu} ${num2(Math.abs(v))}</b><span class="rwx">${(k==='dep'||k==='ret')?`<button type="button" class="x ed-row" data-edit="aho" data-i="${j}" aria-label="Editar movimiento" title="Editar"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`:''}<button type="button" class="x" data-del="aho" data-i="${j}" aria-label="Quitar movimiento">×</button></span></div>`;}).join('')}</div>`:'';
   return `<section class="card bcard ahocard" data-cid="aho" style="--h:var(--h-aho)">${secHead('aho','Ahorros')}<div class="sbody"${isFold('aho')?' hidden':''}><div class="ahobody">${sum}${accH}${gana}</div>${ledH}<button type="button" class="b add" data-act="anew">+ Nueva cuenta</button><button type="button" class="b add" data-act="mover">Mover dinero</button></div><div class="tot"><span>Saldo total</span><span id="t-aho">${fmt(bal)}</span></div></section>`;
+}
+/* Inversiones como Ahorros: cada inversión con su valor acumulado (visible en cualquier mes), para actualizar su valor o retirar.
+   Debajo, los movimientos del mes; el pie es el valor total de todas. */
+function invCard(m,title,hue,cls){
+  const p=ahoPos(m),y=p?p[0]:year,i=p?p[1]:0,accs=invAccts(y,i),ml=m.inv||[];
+  const touched={};ml.forEach(r=>{if((r.c||'').trim()||+r.m)touched[invName(r).toLowerCase()]=1;});
+  const list=accs.filter(a=>Math.abs(a.v)>=.005||touched[a.c.toLowerCase()]),tot=Math.round(accs.reduce((s2,a)=>s2+a.v,0)*100)/100;
+  let dp=0,rt=0,aj=0;ml.forEach(r=>{const v=(+r.m||0)*ahoTc(rowCur('inv',r),m),k=invKind(r);if(k==='dep')dp+=v;else if(k==='ret')rt-=v;else aj+=v;});
+  const parts=[];if(dp>=.005)parts.push('<span>invertiste '+fmt(dp)+'</span>');if(rt>=.005)parts.push('<span>retiraste '+fmt(rt)+'</span>');if(Math.abs(aj)>=.005)parts.push('<span>'+(aj>0?'ganaron ':'perdieron ')+fmt(Math.abs(aj))+'</span>');
+  const sum=parts.length?`<div class="ms ahoflow"><span>Este mes</span>: ${parts.join(', ')}</div>`:'';
+  const pen='<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  const accH=list.length?`<div class="ms">Tus inversiones</div>`+list.map(a=>{const k=esc(a.c);return `<div class="aacct invacct"><div class="aa-h"><span class="aa-l"><b class="aa-n" title="${k}">${k}</b><button type="button" class="x aa-ed" data-act="iren" data-acct="${k}" aria-label="Cambiar el nombre de ${k}" title="Cambiar nombre">${pen}</button></span><b class="aa-v${a.v<0?' neg':''}">${fmt(a.v)}</b></div>${ahoFx(a,m)}<div class="aa-t inv-act"><button type="button" class="aa-tb" data-act="ival" data-acct="${k}">Actualizar valor</button>${a.v>=.005?`<button type="button" class="aa-tb" data-act="iret" data-acct="${k}">Retirar</button>`:''}</div></div>`;}).join(''):'';
+  return `<section class="card bcard ${cls||''}" data-cid="inv" style="--h:var(--${hue})">${secHead('inv',title)}<div class="sbody"${isFold('inv')?' hidden':''}><div class="ahobody">${sum}${accH}</div>${list.length?'<div class="ms invmv">Movimientos de '+MES[i].toLowerCase()+'</div>':''}${mvList(m,'inv')}<button type="button" class="b add" data-new="inv">${ADDL.inv}</button></div><div class="tot"><span>Valor total</span><span id="t-inv">${fmt(tot)}</span></div></section>`;
 }
 /* Estado de cuenta de una tarjeta (solo mes actual, con día de corte): lo que se paga es lo consumido hasta el último corte
    (la deuda de hoy menos lo consumido después del corte; los pagos ya hechos lo reducen solos). Lo posterior va al siguiente periodo.
@@ -455,7 +471,8 @@ function refreshMonth1(anim){
   set('tcm-st',tcmInfo(m));
   set('kI',fmt(D.ing));set('kG',fmt(D.gas));set('kV',fmt(D.inv));set('kA',fmt(D.aho));set('kR',fmt(D.res));
   const r=document.getElementById('kR');if(r)r.classList.toggle('neg',D.res<0);
-  ['ing','liq','fij','hor','inv'].forEach(s=>{const v=sumIn(m,s);const fx={};(m[s]||[]).forEach(r=>{if(r.cur&&r.cur!==curOf(s)&&+r.m)fx[r.cur]=(fx[r.cur]||0)+(+r.m);});const inc=Object.keys(fx).map(c=>c+' '+num2(fx[c])).join(' y ');set('t-'+s,fmtC(s,v)+(curOf(s)!=='S/'?' ≈ '+fmt(solesOf(m,s)):'')+(inc?' · incluye '+inc:''));});
+  {const p=ahoPos(m);if(p)set('t-inv',fmt(Math.round(invAccts(p[0],p[1]).reduce((a,x)=>a+x.v,0)*100)/100));}
+  ['ing','liq','fij','hor'].forEach(s=>{const v=sumIn(m,s);const fx={};(m[s]||[]).forEach(r=>{if(r.cur&&r.cur!==curOf(s)&&+r.m)fx[r.cur]=(fx[r.cur]||0)+(+r.m);});const inc=Object.keys(fx).map(c=>c+' '+num2(fx[c])).join(' y ');set('t-'+s,fmtC(s,v)+(curOf(s)!=='S/'?' ≈ '+fmt(solesOf(m,s)):'')+(inc?' · incluye '+inc:''));});
   CARDS.forEach(k=>{const debt=cardEnding(year,view,k),lim=+(cfg.credito||{})[k]||0,cd=document.getElementById('cd-'+k);set('cd-'+k,fmtC(k,debt));set('ca-'+k,fmtC(k,lim-debt));const cm=document.getElementById('cm-'+k);if(cm)cm.style.width=(lim>0?Math.min(100,Math.max(0,debt/lim*100)):0)+'%';if(cd)cd.classList.toggle('neg',debt>0);const cp=document.getElementById('cp-'+k);if(cp)cp.innerHTML=payInfo(k,view).h;});
   {const dg=document.getElementById('dgbox');if(dg)dg.innerHTML=dgInner(m);}
   {const c=document.getElementById('ciebox');if(c)c.innerHTML=cierreInner(view);}

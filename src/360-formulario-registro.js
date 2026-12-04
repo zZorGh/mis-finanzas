@@ -117,7 +117,7 @@ function srcList(none){
   return out;
 }
 function liqRef(m,src){return (src&&src.slice(0,4)==='liq:')?m.liq[+src.slice(4)]:null;}
-function dedAmt(m,r,sec){return Math.round((+r.m||0)*(sec==='aho'?ahoTc:rateC)(rowCur(sec,r),m)/rate('liq',m)*100)/100;}
+function dedAmt(m,r,sec){return Math.round((+r.m||0)*((sec==='aho'||sec==='inv')?ahoTc:rateC)(rowCur(sec,r),m)/rate('liq',m)*100)/100;}
 function applyDed(m,r,sec){const l=liqRef(m,r.src);if(!l)return'';const a=(sec==='ing'?-1:1)*dedAmt(m,r,sec);l.m=Math.round(((+l.m||0)-a)*100)/100;r._d=a;return sec==='ing'?' · sumado a '+l.c:' · descontado de '+l.c+(l.m<0&&!sinSaldos()?' (quedó en negativo)':'');}
 function revDed(m,r){const l=liqRef(m,r.src);if(l&&r._d!=null)l.m=Math.round(((+l.m||0)+r._d)*100)/100;delete r._d;}
 function reconcile(m,r,sec){if(!r.src)return;revDed(m,r);applyDed(m,r,sec);}
@@ -254,6 +254,7 @@ function syncSheet(){
   const sdl=g('sdlbl');if(sdl){const pg=t==='pago';sdl.hidden=pg;sdl.style.display=pg?'none':'';/* el pago siempre se llama «Pago» y la tarjeta */sdl.firstChild.textContent=t==='aho'?((ent.ax==='mov'?ent.to:ent.from)==='aho:+'?'Nombre de la cuenta nueva':'Nota (opcional)'):'Concepto';}
   g('sbank').hidden=!card;g('sbank').innerHTML=chipH(BANCOS,ent.card,'b');
   g('ssug').innerHTML=(gasto&&!ent.edit)?atajosRec().map(([i,r])=>`<button type="button" class="cp sm fast" data-rec1="${i}" title="Un toque: se registra al instante">${esc(r.c)} · ${esc(fmt(r.m))}</button>`).join(''):'';
+  {const iv=g('sinvs');if(iv){const l=(t==='inv'&&!ent.edit)?invAccts(ent.yr,+ent.mo).filter(a=>a.v>=.005):[];iv.hidden=!l.length;iv.innerHTML=l.map(a=>`<button type="button" class="cp sm" data-invn="${esc(a.c)}" title="Aportar a esta inversión">${esc(a.c)}</button>`).join('');}}
   {const gw=g('sgrpw');if(gw){gw.hidden=!gasto;g('sgrp').innerHTML=gasto?chipH(GRUPOS3.slice(0,3).map(x=>[x[0],x[1],({need:'--c-fij',want:'--c-hor',ai:'--c-aho'})[x[0]]]),ent.grp||'','sgrp'):'';}
   }
   {const rw=g('srecw');if(rw)rw.hidden=!(gasto&&!ent.edit);}{const qk=!!g('sheet').dataset.quick;g('scatw').hidden=!gasto||qk||!!ent.ant;g('scat').innerHTML=gasto&&!qk&&!ent.ant?grpChips():'';}
@@ -314,7 +315,7 @@ function setMode(m,wiz){
 }
 /* Asistente por pasos: tras elegir «Manual», una ventana por decisión (movimiento → tipo → cuenta/tarjeta → monto).
    Los pasos salen del estado: wizFlow() los calcula y wizGo() muestra solo el grupo del paso actual. */
-const WZ={type:['stype','ssug'],sub:['ssub'],grp:['sgrpw'],ax:['sax'],acct:['smovw'],bank:['sbank'],src:['ssrcw'],form:['swsum','samt','sshort','sprev','sdlbl','smore','sdest','sact','smodesw']};
+const WZ={type:['stype','ssug'],sub:['ssub'],grp:['sgrpw'],ax:['sax'],acct:['smovw'],bank:['sbank'],src:['ssrcw'],form:['swsum','samt','sshort','sprev','sdlbl','sinvs','smore','sdest','sact','smodesw']};
 function wizFlow(){
   const t=ent.t,gr=GRUPOS.find(x=>x[0]===grpOf(t))||GRUPOS[0],f=[];
   if(!ent.lock){f.push('type');if(gr[3].length>=2)f.push('sub');}
@@ -506,6 +507,7 @@ function sheetClick(e){
   else if(d.from!==undefined){ent.from=d.from;syncSheet();}
   else if(d.to!==undefined){ent.to=d.to;syncSheet();}
   else if(d.b){ent.card=d.b;ent.cardTocada=1;syncSheet();}
+  else if(d.invn!==undefined){const sd=document.getElementById('sd');if(sd){sd.value=d.invn;sd.dispatchEvent(new Event('input',{bubbles:true}));}const sa=document.getElementById('sa');if(sa)sa.focus();}
   else if(d.rec1!==undefined){const r=(cfg.rec||[])[+d.rec1];if(!r)return;track('atajo','usar');
     const sdE=document.getElementById('sd'),saE=document.getElementById('sa');
     ent.t=r.s==='fij'?'fij':'hor';ent.clsManual=1;sdE.value=r.c;saE.value=String(r.m);if(r.k){ent.cat=r.k;ent.catTocada=1;}
@@ -577,6 +579,7 @@ function openSheet(ask){
   <div class="sshort" id="sshort" role="alert"></div>
   <div class="sprev" id="sprev" role="status" hidden></div>
   <label class="fld" id="sdlbl">Concepto<input id="sd" type="text" placeholder="¿En qué fue?" autocomplete="off"></label>
+  <div class="grp" id="sinvs" aria-label="Tus inversiones" hidden></div>
   <div class="grp" role="radiogroup" aria-label="Tipo de movimiento" id="stype"></div>
   <div class="grp" role="radiogroup" aria-label="Clase" id="ssub" hidden></div>
   <div class="grp" role="radiogroup" aria-label="Qué haces con tu ahorro" id="sax" hidden></div>

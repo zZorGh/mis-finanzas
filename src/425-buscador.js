@@ -9,9 +9,9 @@ function busqIndice(){
   return movsDe(S).filter(x=>x.sec==='ing'||x.sec==='fij'||x.sec==='hor'||x.sec==='aho'||x.sec==='inv'||CARDS.includes(x.sec)).map(x=>{
     const r=x.r,m=S[x.y][x.mi],cur=rowCur(x.sec,r),k=x.sec==='aho'?ahoKind(r):'',cta=String(r.src||'').slice(0,4)==='liq:'?((m.liq[+r.src.slice(4)]||{}).c||'').trim():'';
     x.g=CARDS.includes(x.sec)?'com':x.sec==='fij'&&r.card?'pag':(x.sec==='fij'||x.sec==='hor')?'gas':x.sec;
-    x.tipo=x.g==='com'?'Compra con tarjeta':x.g==='pag'?'Pago de tarjeta':x.sec==='aho'?({dep:'Depósito a ahorro',ret:'Retiro de ahorro',tr:'Movimiento entre cuentas',aj:'Ajuste de ahorro'})[k]:x.sec==='hor'&&r.t==='ant'?'Antojo':SECN_C[x.sec];
+    x.tipo=x.g==='com'?'Compra con tarjeta':x.g==='pag'?'Pago de tarjeta':x.sec==='aho'?({dep:'Depósito a ahorro',ret:'Retiro de ahorro',tr:'Movimiento entre cuentas',aj:'Ajuste de ahorro'})[k]:x.sec==='hor'&&r.t==='ant'?'Antojo':x.sec==='inv'&&r.t==='aj'?'Cambio de valor':x.sec==='inv'&&invKind(r)==='ret'?'Retiro de inversión':SECN_C[x.sec];
     x.nom=(x.sec==='aho'?ahoName(r):String(r.c||'').trim())||'Sin descripción';
-    x.cta=x.g==='com'?BANKN[x.sec]:cta;x.cur=cur;x.v=+r.m||0;x.edita=!(k==='tr'||k==='aj');
+    x.cta=x.g==='com'?BANKN[x.sec]:cta;x.cur=cur;x.v=+r.m||0;x.edita=!(k==='tr'||k==='aj'||(x.sec==='inv'&&invKind(r)!=='dep'));
     x.sol=k==='tr'||k==='aj'?0:x.v*(x.sec==='aho'?tcAho(cur,m):rateC(cur,m));
     x.d=parseInt(r.f)||0;x.t=(+x.y*12+x.mi)*32+x.d;
     x.con=normTxt(x.nom);x.otros=normTxt([x.tipo,T(x.tipo),x.g==='gas'?kNom(x.sec,r):'',x.cta,x.g==='pag'?BANKN[r.card]||'':'',MES[x.mi],T(MES[x.mi]),x.y].join(' ')).split(/[^a-z0-9ñ]+/);

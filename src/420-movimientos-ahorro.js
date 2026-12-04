@@ -71,6 +71,44 @@ function renameAho(old,nu){
   save();render();
   toast(had&&nu.toLowerCase()!==lo?old+' ahora es parte de '+nu+' (se juntaron sus saldos)':'Cuenta renombrada: '+old+' → '+nu,{fn:()=>{snap.forEach(x=>{x[0].c=x[1];});cfg.ahoTasa=T0;}});
 }
+/* ---------- Inversiones: actualizar valor, retirar y renombrar (dic. 2026) ---------- */
+/* Fecha de un movimiento anotado desde la tarjeta: hoy si es el mes actual; si no, el último día de ese mes */
+function invFch(y,i){const hoy=String(now.getFullYear())===String(y)&&now.getMonth()===i,d=hoy?now.getDate():new Date(+y,i+1,0).getDate();return d+'-'+ABR[i].toLowerCase();}
+/* Moneda en que se anota: la única que tiene la inversión; si tiene varias o ninguna, soles */
+const invCur=a=>{const ks=Object.keys((a&&a.n)||{}).filter(c=>Math.abs(a.n[c])>=.005);return ks.length===1?ks[0]:'S/';};
+function invSnap(m){const s=JSON.stringify({liq:m.liq,inv:m.inv});return{fn:()=>{const o=JSON.parse(s);m.liq=o.liq;m.inv=o.inv;}};}
+function invValor(nm,val){
+  if(typeof view!=='number')return;
+  const y=String(year),i=view,m=S[y][i],a=invOf(y,i,nm),v=parseMonto(val);
+  if(!a){render();return;}
+  if(!(v>=0)){toast('Escribe cuánto vale hoy, por ejemplo 1250.50');return;}
+  const cu=invCur(a),t=ahoTc(cu,m),d=Math.round((v*t-a.v)*100)/100;
+  if(Math.abs(d)<.005){render();toast(a.c+' ya valía '+fmt(a.v));return;}
+  const u=invSnap(m),r=row(a.c,Math.round(d/t*100)/100,invFch(y,i),'');r.t='aj';if(cu!=='S/')r.cur=cu;
+  addRow(y,i,'inv',r);save();render();
+  toast('Valor de '+a.c+': '+fmt(a.v)+' → '+fmt(v*t)+(d>0?' (ganó ':' (perdió ')+fmt(Math.abs(d))+') · no cambia lo que te queda',u);
+}
+function invRetira(nm,val,dst){
+  if(typeof view!=='number')return;
+  const y=String(year),i=view,m=S[y][i],a=invOf(y,i,nm),v=parseMonto(val);
+  if(!a){render();return;}
+  const cu=invCur(a),t=ahoTc(cu,m),max=Math.round(a.v/t*100)/100;
+  if(!(v>0)){toast('Escribe cuánto retiras.');return;}
+  if(v>max+.004){toast(a.c+' tiene '+cu+' '+num2(max)+'. Si ganó más, primero actualiza su valor.');return;}
+  const u=invSnap(m),r=row(a.c,-Math.round(v*100)/100,invFch(y,i),'');r.t='ret';if(cu!=='S/')r.cur=cu;
+  if(dst&&dst!=='none'&&liqRef(m,dst))r.src=dst;
+  addRow(y,i,'inv',r);let dd='';if(r.src){applyDed(m,r,'inv');dd=' · sumado a '+liqRef(m,r.src).c.trim();}save();render();
+  toast('Retiraste '+cu+' '+num2(v)+' de '+a.c+dd,u);
+}
+function renameInv(old,nu){
+  nu=String(nu||'').trim();
+  if(!nu){toast('Escribe un nombre para la inversión.');return;}
+  if(nu===old){render();return;}
+  const snap=[],lo=old.toLowerCase(),had=Object.keys(S).some(y=>S[y].some(m=>(m.inv||[]).some(r=>(r.c||'').trim().toLowerCase()===nu.toLowerCase())));
+  Object.keys(S).forEach(y=>S[y].forEach(m=>(m.inv||[]).forEach(r=>{if((r.c||'').trim().toLowerCase()===lo){snap.push([r,r.c]);r.c=nu;}})));
+  save();render();
+  toast(had&&nu.toLowerCase()!==lo?old+' ahora es parte de '+nu+' (se juntaron sus valores)':'Inversión renombrada: '+old+' → '+nu,{fn:()=>{snap.forEach(x=>{x[0].c=x[1];});}});
+}
 function ahoDo(o){
   const m=S[o.yr][o.mo],snap=JSON.stringify({liq:m.liq,aho:m.aho}),msg=doAho(o);
   return{msg,u:{fn:()=>{const s=JSON.parse(snap);m.liq=s.liq;m.aho=s.aho;}}};
