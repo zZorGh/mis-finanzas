@@ -71,5 +71,5 @@ Este repositorio es público y **no contiene datos personales**: ni movimientos,
 - [`docs/EVOLUCION.md`](docs/EVOLUCION.md): cómo pasó de Cuadra a MiS²oles.
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): cómo está armada la app y dónde viven los datos.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): registro de decisiones.
-- `CLAUDE.md`: guía de trabajo y estado detallado del proyecto.
+- `CLAUDE.md`: guía de trabajo y reglas; el detalle por función está en `docs/FUNCIONES.md` y los pendientes en `docs/PENDIENTES.md`.
 - [`docs/CASE-STUDY.md`](docs/CASE-STUDY.md) · [English](docs/CASE-STUDY.en.md), [`docs/ROADMAP.md`](docs/ROADMAP.md) y [`docs/MASTER.md`](docs/MASTER.md): documentos de la primera etapa, cuando era una plantilla personal sobre Google Sheets. Se conservan como historia.
