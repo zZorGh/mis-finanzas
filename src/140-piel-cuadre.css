@@ -43,6 +43,9 @@ button.primary,.btn-p,.sheet .save,[data-s="save"],#fab{border-radius:3px;box-sh
 .liq .x,.hero .liq .x{color:var(--hoja-s)!important}
 .liq .add,.liq-ed{border-color:var(--hoja-t)!important;color:var(--hoja-t)!important;background-color:transparent!important;border-radius:3px}
 .liq-n{color:var(--hoja-s);opacity:1}
+.liq .sello{color:#155C36!important;border-radius:2px;border-width:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .liq .sello{color:#8FDDAE!important}}
+:root[data-theme="dark"] .liq .sello{color:#8FDDAE!important}
 /* escalones del fondo de emergencia */
 .fond+.meter{height:48px;border:0;border-radius:0;background:var(--line);overflow:hidden;clip-path:polygon(0 75%,25% 75%,25% 50%,50% 50%,50% 25%,75% 25%,75% 0,100% 0,100% 100%,0 100%)}
 .fond+.meter div{border-radius:0;background:var(--amber)}

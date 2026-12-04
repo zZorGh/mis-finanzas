@@ -43,6 +43,8 @@ function saneMonth(m){
   if(isObj(m.ch)){const t={};CARD_ALL.forEach(k=>{if(m.ch[k])t[k]=1;});if(Object.keys(t).length)o.ch=t;}
   if(m.az)o.az=1;
   if(m.ap)o.ap=1;
+  /* Sello «Cuadra»: el día en que todas las cuentas coincidieron con el saldo real (ADR-039) */
+  if(isObj(m.cq)&&/^\d{1,2}-[a-zñ]{3}$/.test(String(m.cq.f||'')))o.cq={f:String(m.cq.f)};
   /* Ajustes al cuadrar: cuenta (posición y nombre), diferencia, día y nota */
   if(Array.isArray(m.aj)){const a=m.aj.filter(x=>isObj(x)&&Number.isInteger(+x.i)&&+x.i>=0&&+x.i<16&&Number.isFinite(+x.d)&&+x.d).slice(-300).map(x=>({i:+x.i,c:String(x.c||'').slice(0,40),d:Math.round(+x.d*100)/100,f:String(x.f||'').slice(0,12),n:String(x.n||'').slice(0,80)}));if(a.length)o.aj=a;}
   if(Array.isArray(m.lb))o.lb=m.lb.slice(0,40).map(b=>Array.isArray(b)?[String(b[0]).slice(0,60),fin(b[1])]:null);else if(isObj(m.lb))o.lb={x:1};

@@ -266,15 +266,20 @@ function openCuadre(hoy){
     else if(b.dataset.s==='apply'){
       let n=0;
       if(items.some((it,j)=>Number.isNaN(val(j)))){document.getElementById('cmsg').textContent=T('Revisa los montos marcados.');return;}
-      const mm=(S[yr]||[])[mi]||m,antes=JSON.stringify({liq:mm.liq,lb:mm.lb||null,aj:mm.aj||[]});
+      const mm=(S[yr]||[])[mi]||m,antes=JSON.stringify({liq:mm.liq,lb:mm.lb||null,aj:mm.aj||[],cq:mm.cq||null});
       /* El día del ajuste: hoy si es el mes en curso; si se cuadra un mes pasado, su último día */
       const enCurso=+yr===now.getFullYear()&&mi===now.getMonth(),dia=(enCurso?now.getDate():new Date(+yr,mi+1,0).getDate())+'-'+ABR[mi].toLowerCase();
       items.forEach((it,j)=>{const v=val(j);if(v===null)return;const q=mm.liq[it.i];if(!q)return;const d=Math.round((v-(+q.m||0))*100)/100;if(d===0)return;
         if(it.k==='liq'){q.m=v;mm.lb={x:1};
           if(anota){const nt=sh.querySelector('[data-cn="'+j+'"]');(mm.aj=mm.aj||[]).push({i:it.i,c:it.label,d,f:dia,n:nt?nt.value.trim().slice(0,80):''});}}
         n++;});
-      if(!n){document.getElementById('cmsg').textContent='No hay diferencias para ajustar.';return;}
-      save();closeSheet();render();toast('Ajusté '+n+(n===1?' cuenta':' cuentas')+' para que cuadren con tu saldo real',{fn:()=>{const o=JSON.parse(antes);mm.liq=o.liq;if(o.lb)mm.lb=o.lb;else delete mm.lb;if(o.aj.length)mm.aj=o.aj;else delete mm.aj;}});
+      /* Sello «Cuadra»: solo si se escribió el saldo real de todas las cuentas (no al ponerlas por primera vez) */
+      const todas=anota&&items.length&&items.every((it,j)=>val(j)!==null);
+      const undo={fn:()=>{const o=JSON.parse(antes);mm.liq=o.liq;if(o.lb)mm.lb=o.lb;else delete mm.lb;if(o.aj.length)mm.aj=o.aj;else delete mm.aj;if(o.cq)mm.cq=o.cq;else delete mm.cq;}};
+      if(todas)mm.cq={f:dia};else if(n)delete mm.cq;
+      if(!n){if(!todas){document.getElementById('cmsg').textContent='No hay diferencias para ajustar.';return;}
+        save();closeSheet();render();toast('¡Cuadra! Todas tus cuentas coinciden con tu saldo real.',undo);return;}
+      save();closeSheet();render();toast('Ajusté '+n+(n===1?' cuenta':' cuentas')+' para que cuadren con tu saldo real'+(todas?'. ¡Cuadra!':''),undo);
     }});
   sh.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
   const f=sh.querySelector('input');if(f)f.focus();

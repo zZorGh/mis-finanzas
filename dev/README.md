@@ -52,6 +52,7 @@ Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro d
 - `t144` buscador · `t145` correcciones de diseño · `t146` Resumen sin datos · `t147` Resumen con pocos datos · `t148` listas por fecha · `t149` «Te queda» con lo que hay en cuentas · `t150` Editar sin saldos y Cuadrar · `t151` Personalizar (clic, arrastre, teclado, orden) y flecha para subir · `t152` los apuntes pasan al mes nuevo · `t153` ajustes al cuadrar · `t154` el aviso no tapa una ventana nueva · `t155` inversiones como cuentas (valor acumulado, actualizar valor, retirar, renombrar) · `t156` CSP sin `unsafe-inline` en scripts (huellas, recorrido sin violaciones, script inyectado no corre) · `t157` acceso y alta con la piel Cuadre (y campos de correo y contraseña en los tres estilos)
 - `t158` acciones por cuenta en Ahorros e Inversiones (aportar, quitar con deshacer, depositar, retirar, ajustar)
 - `t159` un solo fondo de emergencia (la meta «Fondo de emergencia» manda; avance de metas con tope en lo ahorrado)
+- `t160` sello «Cuadra» (se gana cuadrando todas las cuentas; deshacer, saldo a mano y primera vez lo quitan; inglés; contraste)
 
 **Cuentas, tarjetas, ahorro y reportes**
 - `t110` reportes ES/EN · `t115` cuentas de liquidez · `t116` corte y pago · `t117` saldo anterior · `t125` más de 3 tarjetas

@@ -70,5 +70,13 @@ const stub=`(()=>{const tabla=t=>{const q={select(){return q;},eq(){return q;},o
  q=await sesion(JSON.stringify(nueva),datos);T('6 con datos locales viejos se respeta lo de la nube',(await dic(q)).startsWith('999'));
  T('6 y la nube no fue pisada',JSON.parse(await nube(q)).registro.some(f=>f[1]===12&&f[4]==='Yape'&&+f[5]===999));await q.context().close();
 
+ // 7. Sello «Cuadra»: viaja a la nube (_Cq) y otro dispositivo lo ve
+ q=await sesion(n1,null);await q.click('#app [data-act="cuad"]');await q.waitForSelector('#sheet [data-cq="0"]');
+ for(const inp of await q.$$('#sheet [data-cq]')){const v=await inp.evaluate(e=>e.closest('.cr').querySelector('.ms').textContent.replace(/[^\d.\-]/g,''));await inp.fill(v);}
+ await q.click('#sheet [data-s="apply"]');await avanza(q,4000);
+ T('7 cuadrar todo sin diferencias pone el sello',/Cuadra · 1 dic/i.test(await q.locator('#app .sello').innerText().catch(()=>'')));
+ const n2=await nube(q);T('7 la nube tiene el sello (_Cq)',JSON.parse(n2).registro.some(f=>f[3]==='_Cq'&&f[1]===12));await q.context().close();
+ q=await sesion(n2,null);T('7 otro dispositivo ve el sello',await q.locator('#app .sello').count()===1);T('7 sin errores',!q.errs.length);await q.context().close();
+
  console.log('Total '+(ok+bad)+' ok '+ok+' fallas '+bad);await b.close();process.exit(bad?1:0);
 })().catch(e=>{console.log('ERR',e);process.exit(1);});

@@ -9,6 +9,8 @@
 .hbud-h{font-size:12px;opacity:.75}
 .hbud b{font:500 16px var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
 .liq-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+/* Sello «Cuadra»: estampa con el día en que todas las cuentas coincidieron con el saldo real */
+.sello-w{margin:6px 0 2px}.sello{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border:1.5px solid currentColor;border-radius:4px;font:600 11.5px/1.25 var(--font-num);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-2deg);transform-origin:left center}
 .liq-ed{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;border-radius:8px;height:32px;padding:0 12px;font:500 12.5px var(--font-body,inherit);cursor:pointer}
 .liq-list{list-style:none;margin:0;padding:0;display:grid}
 .liq-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}

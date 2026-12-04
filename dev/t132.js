@@ -16,7 +16,7 @@ function sembrado(){
   m.hor.push({c:P('filaC'),m:99999,f:P('filaF'),k:P('filaK'),src:P('filaSrc'),t:'ant',id:P('filaId')});
   m.fij.push({c:P('fijoC'),m:6,f:'5-nov',k:'x',card:P('fijoCard')});
   m.aho.push({c:P('ahorroC'),m:7,f:'5-nov',k:P('ahorroK'),t:P('ahorroT')});m.ing.push({c:P('ingC'),m:8,f:P('ingF'),imp:P('imp')});m.inv.push({c:P('invC'),m:9,f:'5-nov',k:P('invK')},{c:P('invC'),m:2,f:P('invF'),t:'aj'},{c:P('invC'),m:-1,f:'6-nov',t:'ret',src:P('invSrc')});
-  m.liq[0].c=P('cuentaLiq');m.liq.push({c:P('cuentaQuitada'),m:0,h:1});m.nota=P('nota');m.aj=[{i:0,c:P('ajC'),d:5,f:P('ajF'),n:P('ajN')}];m.mov=[{a:P('movA'),b:P('movB'),m:P('movM'),f:P('movF'),n:P('movN'),de:P('movDe'),to:P('movTo'),from:P('movFrom')}];m.copen={bbva:P('copen')};m.tc={'$':P('tcMes'),'€':P('tcMesE')};
+  m.liq[0].c=P('cuentaLiq');m.liq.push({c:P('cuentaQuitada'),m:0,h:1});m.nota=P('nota');m.cq={f:P('cqF')};m.aj=[{i:0,c:P('ajC'),d:5,f:P('ajF'),n:P('ajN')}];m.mov=[{a:P('movA'),b:P('movB'),m:P('movM'),f:P('movF'),n:P('movN'),de:P('movDe'),to:P('movTo'),from:P('movFrom')}];m.copen={bbva:P('copen')};m.tc={'$':P('tcMes'),'€':P('tcMesE')};
   return JSON.stringify(d);
 }
 (async()=>{
