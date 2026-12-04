@@ -1,4 +1,6 @@
 /* ---------- Resumen del año ---------- */
+/* Meta «Fondo de emergencia» con objetivo: es la que manda en la tarjeta del fondo (ADR-038) */
+const metaFondo=()=>(cfg.metas||[]).find(g=>g&&/^fondo de emergencia$/i.test(String(g.n||'').trim())&&+g.o>0)||null;
 function metaProg(name){let s=0;YEARS.forEach(y=>(S[y]||[]).forEach(m=>(m.aho||[]).forEach(r=>{if((r.k||'')===name&&ahoKind(r)!=='tr')s+=(+r.m||0)*ahoTc(rowCur('aho',r),m);})));return Math.round(s*100)/100;}
 /* Lo que salió de más en el año (gastos, inversión y ahorro por encima del ingreso); 0 si alcanzó */
 function faltaAnual(D){const v=D.reduce((a,x)=>a+x.fij+x.hor+x.inv+x.aho-x.ing,0);return v>0.5?Math.round(v*100)/100:0;}
@@ -74,7 +76,9 @@ function viewResumen(){
   /* Inversiones: lo que valen hoy (o al cierre de un año pasado), con lo aportado en el año debajo (ADR-037) */
   const invMes=year===String(now.getFullYear())?now.getMonth():11,invVal=Math.round(invAccts(String(year),invMes).reduce((s2,a)=>s2+a.v,0)*100)/100;
   const invKp=()=>kp(invMes===11&&year!==String(now.getFullYear())?'Tus inversiones al cierre':'Tus inversiones',fmt(invVal),Math.abs(inv)<.005?'Sin aportes en '+year:(inv>0?'Aportaste ':'Retiraste ')+fmt(Math.abs(inv))+' en '+year,'inv');
-  const saldo=ahoNow(year),meta=cfg.meses*avg,prog=meta>0?Math.max(0,saldo)/meta:0;
+  /* El avance de una meta nunca pasa de lo que de verdad tienes ahorrado (los retiros sin meta no se le restan) */
+  const saldo=ahoNow(year),mProg=n=>Math.round(Math.max(0,Math.min(metaProg(n),saldo))*100)/100,fe=metaFondo();
+  const meta=fe?+fe.o:cfg.meses*avg,fsal=fe?mProg(fe.n):Math.max(0,saldo),prog=meta>0?fsal/meta:0;
   const kp=(l,v,s,c)=>`<div class="kpi"${c?` style="--kc:var(--c-${c})"`:''}><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`;
   const emp=t=>`<div class="empty">${t}</div>`;
   const nodata='Todavía no hay datos en '+year+'. Abre un mes y registra el primer movimiento.';
@@ -113,10 +117,10 @@ function viewResumen(){
   </section>
   <div class="board" id="board"${poco?' data-poco=""':''}>
   <section class="card bcard" data-cid="rf"><div class="cb"><h2 class="ttl">Fondo de emergencia</h2>
-    ${meta>0?`<div class="fond"><b>${Math.round(prog*100)}%</b><span class="ms">${fmt(saldo)} ahorrados de una meta de ${fmt(meta)} (${cfg.meses} meses de gastos fijos)</span></div><div class="meter" role="img" aria-label="Avance del fondo de emergencia"><div style="width:${Math.min(100,prog*100)}%"></div></div><div class="ms" style="margin-top:8px">${fondoPlan(meta,saldo)}</div>${prog<1?`<label class="fld" style="margin-top:10px;max-width:220px">Fecha para llegar a la meta<input type="month" data-cfgt="fondoMes" value="${esc(cfg.fondoMes||'')}"></label>`:''}`:emp('Carga tus gastos fijos para calcular la meta del fondo.')}
+    ${meta>0?`<div class="fond"><b>${Math.round(prog*100)}%</b><span class="ms">${fe?fmt(fsal)+' de tu meta de '+fmt(meta)+(avg>0?' (≈ '+String(Math.round(meta/avg*10)/10)+' meses de gastos fijos)':''):fmt(saldo)+' ahorrados de una meta de '+fmt(meta)+' ('+cfg.meses+' meses de gastos fijos)'}</span></div><div class="meter" role="img" aria-label="Avance del fondo de emergencia"><div style="width:${Math.min(100,prog*100)}%"></div></div><div class="ms" style="margin-top:8px">${fondoPlan(meta,fsal)}</div>${prog<1?`<label class="fld" style="margin-top:10px;max-width:220px">Fecha para llegar a la meta<input type="month" data-cfgt="fondoMes" value="${esc(cfg.fondoMes||'')}"></label>`:''}`:emp('Carga tus gastos fijos para calcular la meta del fondo.')}
   </div></section>
   <div class="kpis bcard bare" data-cid="rk">${poco&&any?kpis():`${kp('Gastado en el año',fmt(gas),'Fijos más cotidianos')}${kp('Ahorro neto del año',(aho>0?'+':'')+fmt(aho),aho<0?'Sacaste más de lo que guardaste':'Lo que creció tu ahorro')}${invKp()}${kp('Mejor mes de ahorro',bi>=0?MES[bi]:'Sin datos',bi>=0?pct(bp)+' del ingreso':'')}`}</div>
-  ${(cfg.metas&&cfg.metas.length)?`<section class="card bcard" data-cid="mg"><div class="cb"><h2 class="ttl">Metas de ahorro</h2><div class="cap">Progreso de cada meta, según los ahorros que le asignaste.</div>${cfg.metas.map(gm=>{const pr=metaProg(gm.n),ob=+gm.o||0,pc=ob>0?Math.min(100,pr/ob*100):0;return `<div class="metarow"><div class="l"><b>${esc(gm.n)}</b><span class="ms">${fmt(pr)}${ob>0?' de '+fmt(ob):''}</span></div><div class="meter"><div style="width:${pc}%;background:var(--c-aho)"></div></div><div class="ms">${ob>0?(pr>=ob?'¡Meta cumplida!':'Faltan '+fmt(ob-pr)+' ('+Math.round(pc)+'%)'):'Sin objetivo fijado'}</div></div>`;}).join('')}</div></section>`:''}
+  ${(cfg.metas||[]).some(g=>g!==fe)?`<section class="card bcard" data-cid="mg"><div class="cb"><h2 class="ttl">Metas de ahorro</h2><div class="cap">Progreso de cada meta, según los ahorros que le asignaste.</div>${cfg.metas.filter(g=>g!==fe).map(gm=>{const pr=mProg(gm.n),ob=+gm.o||0,pc=ob>0?Math.min(100,pr/ob*100):0;return `<div class="metarow"><div class="l"><b>${esc(gm.n)}</b><span class="ms">${fmt(pr)}${ob>0?' de '+fmt(ob):''}</span></div><div class="meter"><div style="width:${pc}%;background:var(--c-aho)"></div></div><div class="ms">${ob>0?(pr>=ob?'¡Meta cumplida!':'Faltan '+fmt(ob-pr)+' ('+Math.round(pc)+'%)'):'Sin objetivo fijado'}</div></div>`;}).join('')}</div></section>`:''}
   <div class="g2">
     ${chartCard('Ingreso, gastado y ahorrado','Ingreso, gasto y ahorro de cada mes. El saldo que sobra de un mes no se suma al siguiente.','r1',lg([['Ingreso','var(--c-ing)'],['Gastado','var(--c-gas)'],['Ahorrado','var(--c-aho)']]))}
     ${chartCard('Ahorro sobre el ingreso','La línea gris es tu meta de '+cfg.meta+'%.'+(year===String(now.getFullYear())?' El último tramo punteado es el mes en curso.':''),'r2')}
@@ -146,7 +150,7 @@ function viewAjustes(){
     <div class="cfg">
       <label for="cf-alerta">Alerta de gastos cotidianos (S/)<input id="cf-alerta" type="number" step="10" data-cfg="alerta" value="${cfg.alerta}"></label>
       <label for="cf-meta">Meta de ahorro (% del ingreso)<input id="cf-meta" type="number" step="1" data-cfg="meta" value="${cfg.meta}"></label>
-      <label for="cf-meses">Meses de gastos fijos en el fondo<input id="cf-meses" type="number" step="1" data-cfg="meses" value="${cfg.meses}"></label>
+      <label for="cf-meses">Meses de gastos fijos en el fondo<input id="cf-meses" type="number" step="1" data-cfg="meses" value="${cfg.meses}"></label>${metaFondo()?`<div class="ms">Tu fondo usa tu meta «Fondo de emergencia» de ${fmt(+metaFondo().o)}. Los meses solo cuentan si quitas esa meta.</div>`:''}
     </div>
     ${recHtml()}
     </div></div></section>

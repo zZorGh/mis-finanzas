@@ -373,3 +373,9 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Contexto:** la casilla «Invertido · Suma de los meses» del Resumen sumaba lo aportado menos lo retirado en el año. Desde ADR-035 las inversiones son cuentas con valor, y el dueño vio una cifra distinta a lo que tiene invertido: no contaba años anteriores ni lo ganado o perdido.
 
 **Decisión:** la casilla se llama «Tus inversiones» y muestra su valor de hoy (en un año pasado, «al cierre», con diciembre), igual que el «Valor total» de la tarjeta Inversiones. Debajo va lo aportado en el año («Aportaste S/ X en 2026», o «Retiraste…» si sacaste más). Prueba: `dev/t158.js`.
+
+## ADR-038 · Un solo fondo de emergencia (4 dic. 2026)
+
+**Contexto:** el Resumen mostraba dos fondos de emergencia distintos: la tarjeta del fondo (todo lo ahorrado contra 8 meses de gastos fijos, p. ej. S/ 46,778) y la meta «Fondo de emergencia» en «Metas de ahorro» (lo asignado contra el objetivo que puso el dueño, p. ej. S/ 37,566). Además, el avance de una meta podía pasar de lo que de verdad hay ahorrado, porque los retiros sin meta no se le restan.
+
+**Decisión:** si existe una meta llamada «Fondo de emergencia» (sin importar mayúsculas ni espacios) con objetivo, manda ella: la tarjeta del fondo y la barra del inicio usan su objetivo y lo asignado, y no se repite en «Metas de ahorro». Así se respeta la decisión de que el objetivo lo define el usuario. Ajustes avisa que los meses de gastos fijos solo cuentan si se quita esa meta. Sin esa meta, todo sigue como antes. El avance de cualquier meta se muestra con tope en el saldo ahorrado. Prueba: `dev/t159.js`.

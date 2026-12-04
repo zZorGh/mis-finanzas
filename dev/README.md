@@ -51,6 +51,7 @@ Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro d
 - `t113` avisos · `t114` Tu semana · `t121` cierre del mes · `t127` solo tres grupos, sin categorías · `t134` sombreado al pasar el cursor
 - `t144` buscador · `t145` correcciones de diseño · `t146` Resumen sin datos · `t147` Resumen con pocos datos · `t148` listas por fecha · `t149` «Te queda» con lo que hay en cuentas · `t150` Editar sin saldos y Cuadrar · `t151` Personalizar (clic, arrastre, teclado, orden) y flecha para subir · `t152` los apuntes pasan al mes nuevo · `t153` ajustes al cuadrar · `t154` el aviso no tapa una ventana nueva · `t155` inversiones como cuentas (valor acumulado, actualizar valor, retirar, renombrar) · `t156` CSP sin `unsafe-inline` en scripts (huellas, recorrido sin violaciones, script inyectado no corre) · `t157` acceso y alta con la piel Cuadre (y campos de correo y contraseña en los tres estilos)
 - `t158` acciones por cuenta en Ahorros e Inversiones (aportar, quitar con deshacer, depositar, retirar, ajustar)
+- `t159` un solo fondo de emergencia (la meta «Fondo de emergencia» manda; avance de metas con tope en lo ahorrado)
 
 **Cuentas, tarjetas, ahorro y reportes**
 - `t110` reportes ES/EN · `t115` cuentas de liquidez · `t116` corte y pago · `t117` saldo anterior · `t125` más de 3 tarjetas
