@@ -53,3 +53,16 @@ button.primary,.btn-p,.sheet .save,[data-s="save"],#fab{border-radius:3px;box-sh
 .pill{border-radius:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .sh{background:var(--surface);border-bottom:1px dashed var(--line)}
+/* Acceso, alta y verificación en dos pasos con la piel Cuadre (4 dic. 2026, pendiente 7): hoja cuadriculada detrás, ficha de
+   bordes rectos con sombra dura y botones como los de la app. En oscuro la sombra es negra (una sombra clara deslumbra). */
+.authbg{--sh-duro:var(--ink);background-color:var(--bg);background-image:linear-gradient(rgba(11,122,98,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(11,122,98,.06) 1px,transparent 1px);background-size:28px 28px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .authbg{--sh-duro:#000}}
+:root[data-theme="dark"] .authbg{--sh-duro:#000}
+.authbox{border-radius:4px;border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--sh-duro,var(--ink))}
+.authlogo,.authside .wm i{border-radius:4px;border:1.5px solid var(--ink)}
+.authside .wm i{border-color:rgba(242,246,244,.55)}
+.authbox input,.authbox input[type=email],.authbox input[type=password],.authbox select,.authbox .b{border-radius:3px}
+.authbox .b{border:1.5px solid var(--ink)}
+.authbox .b.p{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--sh-duro,var(--ink))}
+.authbox .b.p:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh-duro,var(--ink))}
+.authbox h2{letter-spacing:-.03em}

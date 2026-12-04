@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; script-src 'self' 'sha256-7SnJGooh256iigQ7wyVExMt+AtCa7h0pC3vmeGqJpxg=' 'sha256-smKqNwzaBQldFroGQg8XBuURAqEcwJnYoVIA3QJPAt0=' 'sha256-HR8n7ChiCoKD+I6e3aAruiwkMLTA5A6C9FVSaZgmJtI=' https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/; worker-src 'self'; connect-src 'self' https://lmjhlghwthydpeismulb.supabase.co wss://lmjhlghwthydpeismulb.supabase.co https://qfnqqhwfzzmheztcarbo.supabase.co wss://qfnqqhwfzzmheztcarbo.supabase.co https://open.er-api.com https://api.pwnedpasswords.com https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/ https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; script-src 'self' 'sha256-7SnJGooh256iigQ7wyVExMt+AtCa7h0pC3vmeGqJpxg=' 'sha256-smKqNwzaBQldFroGQg8XBuURAqEcwJnYoVIA3QJPAt0=' 'sha256-eI2OEzAXH+SdYFFBpWQR1khLX+hy4fwCMfmWHw69luo=' https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/; worker-src 'self'; connect-src 'self' https://lmjhlghwthydpeismulb.supabase.co wss://lmjhlghwthydpeismulb.supabase.co https://qfnqqhwfzzmheztcarbo.supabase.co wss://qfnqqhwfzzmheztcarbo.supabase.co https://open.er-api.com https://api.pwnedpasswords.com https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/ https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti-clickjacking: GitHub Pages no permite la cabecera frame-ancestors; dentro de un marco la app no se muestra. */
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href;}catch(e){}}</script>
@@ -655,6 +655,10 @@ h1{letter-spacing:-.03em}
 .authbox h2{font:700 21px var(--font-display);letter-spacing:-.02em;margin:2px 0 0}
 .authbox .fld{margin:0}
 .authbox input{height:42px}
+/* correo y contraseña no tenían estilo y salían con el borde hundido del navegador (4 dic. 2026): igual que los demás campos */
+.authbox input[type=email],.authbox input[type=password]{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:0 12px;font:inherit;font-size:16px;transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.authbox input[type=email]:focus,.authbox input[type=password]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);outline:none}
+.authbox .pw input{padding-right:48px}
 .authbox .b{height:44px}
 .tcmd>summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;list-style:none}.tcmd>summary::-webkit-details-marker{display:none}.tcmd>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.tcmd[open]>summary::after{content:"▴"}.tcmd>summary .ttl{margin:0}.tcmd[open]>summary{margin-bottom:12px}
 @media (max-width:519px){.ctl .caplink{display:none}}
@@ -998,6 +1002,19 @@ button.primary,.btn-p,.sheet .save,[data-s="save"],#fab{border-radius:3px;box-sh
 .pill{border-radius:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .sh{background:var(--surface);border-bottom:1px dashed var(--line)}
+/* Acceso, alta y verificación en dos pasos con la piel Cuadre (4 dic. 2026, pendiente 7): hoja cuadriculada detrás, ficha de
+   bordes rectos con sombra dura y botones como los de la app. En oscuro la sombra es negra (una sombra clara deslumbra). */
+.authbg{--sh-duro:var(--ink);background-color:var(--bg);background-image:linear-gradient(rgba(11,122,98,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(11,122,98,.06) 1px,transparent 1px);background-size:28px 28px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .authbg{--sh-duro:#000}}
+:root[data-theme="dark"] .authbg{--sh-duro:#000}
+.authbox{border-radius:4px;border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--sh-duro,var(--ink))}
+.authlogo,.authside .wm i{border-radius:4px;border:1.5px solid var(--ink)}
+.authside .wm i{border-color:rgba(242,246,244,.55)}
+.authbox input,.authbox input[type=email],.authbox input[type=password],.authbox select,.authbox .b{border-radius:3px}
+.authbox .b{border:1.5px solid var(--ink)}
+.authbox .b.p{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--sh-duro,var(--ink))}
+.authbox .b.p:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh-duro,var(--ink))}
+.authbox h2{letter-spacing:-.03em}
 </style><style id="sk-escalon">
 :root{--bg:#ECEBF4;--surface:#FFFFFF;--surface-2:#F4F3FA;--ink:#171A3D;--muted:#5C5F86;--line:#D9D8E8;--accent:#2E3299;--on-accent:#FFFFFF;--accent-soft:#DEDDF3;
   --c-ing:#4A4FD0;--c-fij:#4A4FD0;--c-gas:#D6456A;--c-hor:#D6456A;--c-aho:#12856B;--r-sm:8px;--r-md:12px;--r-lg:18px;--hero-a:#171A3D;--hero-b:#171A3D;--hero-ink:#F3F2FA;--amber:#F2A33A;
@@ -3651,7 +3668,7 @@ const SB_URL=ES_PROD?'https://lmjhlghwthydpeismulb.supabase.co':'https://qfnqqhw
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.12.4.4';
+const TRACK_DEFAULT=true,APPV='2026.12.4.5';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */

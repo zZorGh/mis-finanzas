@@ -10,7 +10,7 @@ Lista completa de pendientes, con el historial del plan de mejoras del 16 nov. 2
 4. Modelo de cobro (Yape/tarjeta/Stripe, a decidir) y límites freemium.
 5. ~~Reportes PDF/Excel en inglés~~ hecho (19 nov. 2026).
 6. Sello «Cuadra» en la app cuando las cuentas coinciden con el banco (hoy solo existe en la propuesta visual).
-7. La pantalla de acceso/onboarding aún no usa la piel Cuadre (hereda colores y tipografía, pero no los bordes rectos ni la sombra dura).
+7. ~~La pantalla de acceso/onboarding aún no usa la piel Cuadre~~ hecho (4 dic. 2026): ficha de bordes rectos con sombra dura, fondo cuadriculado y botones como en la app (`140-piel-cuadre.css`, prueba `t157`). De paso, correo y contraseña ya tienen el borde de la app en los tres estilos (salían con el borde hundido del navegador).
 8. ~~Contraste mínimo~~ hecho: BCP, «−33%» y los días del calendario pasan 4.5:1 en los 3 estilos. El escáner ya lee `color-mix`; si salta un aviso nuevo de contraste, es real.
 9. ~~README y docs~~ hecho (nov. 2026): el README describe MiS²oles; los documentos de la primera etapa llevan una nota de «histórico».
 10. Textos legales y revisión con abogado, cuando haya ingresos.

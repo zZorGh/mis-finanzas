@@ -97,7 +97,7 @@ Ver `dev/README.md`. Resumen: `cd dev && npm install && npx playwright install c
 2. Medir con los testers: % que registra ≥3 días por semana, tiempo del primer registro y cuántos pagarían.
 3. Modelo de cobro y límites freemium; textos legales con abogado cuando haya ingresos.
 4. Probar «Importar» con archivos reales de cada banco; protección nativa de contraseñas filtradas (plan Pro).
-5. Piel Cuadre en acceso y alta; sello «Cuadra» cuando las cuentas coinciden.
+5. Sello «Cuadra» cuando las cuentas coinciden.
 6. Después de la beta: compilar/minificar (y quitar `unsafe-inline` de los estilos); tabla de movimientos con unión por id (fase 2, con SQL y aprobación); leer correos del banco (escalones en `docs/PENDIENTES.md`, punto 13); unir con CoreFlow (punto 12).
 
 ## Decisiones ya tomadas (no reabrir sin motivo)

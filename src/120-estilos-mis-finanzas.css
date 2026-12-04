@@ -189,6 +189,10 @@ h1{letter-spacing:-.03em}
 .authbox h2{font:700 21px var(--font-display);letter-spacing:-.02em;margin:2px 0 0}
 .authbox .fld{margin:0}
 .authbox input{height:42px}
+/* correo y contraseña no tenían estilo y salían con el borde hundido del navegador (4 dic. 2026): igual que los demás campos */
+.authbox input[type=email],.authbox input[type=password]{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:0 12px;font:inherit;font-size:16px;transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.authbox input[type=email]:focus,.authbox input[type=password]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);outline:none}
+.authbox .pw input{padding-right:48px}
 .authbox .b{height:44px}
 .tcmd>summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;list-style:none}.tcmd>summary::-webkit-details-marker{display:none}.tcmd>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.tcmd[open]>summary::after{content:"▴"}.tcmd>summary .ttl{margin:0}.tcmd[open]>summary{margin-bottom:12px}
 @media (max-width:519px){.ctl .caplink{display:none}}
