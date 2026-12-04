@@ -337,10 +337,16 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 
 **Descartado:** registrarlo como ingreso o gasto («Otros»), porque mezclaría errores de anotación con gastos reales.
 
-## ADR-033 · «Te queda libre»: lo que tienes menos lo que falta pagar (3 dic. 2026)
+## ADR-033 · «Te queda libre»: lo que tienes menos lo que falta pagar (3 dic. 2026) — revertida, ver ADR-034
 
 **Problema:** el dueño vio «Te queda» en S/ 4,246.92 con S/ 1,224.42 en sus cuentas. La fórmula del 1 dic. sumaba los movimientos sin cuenta, y un ingreso sin cuenta casi siempre ya está en los saldos cuadrados: se contaba dos veces. Quitar solo los ingresos tampoco servía: con los datos de ejemplo salía S/ −1,407, porque los gastos sin cuenta también ya están en los saldos. Además, «No descontar» se guarda igual que una fila antigua sin cuenta, así que la app no puede saber cuál ya está reflejada.
 
 **Decisión (del dueño, opción C):** «Te queda libre» = lo que tienes hoy en tus cuentas − lo que aún falta pagar ese mes (los recurrentes de «Por pagar» sin registrar y la deuda de tarjetas; en el mes actual, solo lo del periodo si hay día de corte). Ya no mira los movimientos sin cuenta. La barra del encabezado reparte lo disponible en «Por pagar», «Tarjetas» y «Te queda»; si no alcanza dice «Te faltan». En meses pasados no se muestra (no queda nada por pagar).
 
 **Descartado:** igualarla a «Tienes disponible» (sería redundante) y volver a la fórmula del 1 dic. con un aviso para ligar ingresos.
+
+## ADR-034 · Se vuelve a «Te queda según tu presupuesto» (4 dic. 2026)
+
+**Qué pasó:** «Te queda libre» (ADR-033) restaba la deuda de las tarjetas y en el mes del dueño toda la barra salió morada («Te faltan S/ 2,825»). El dueño no quiso que la deuda de tarjetas se refleje en todo el encabezado.
+
+**Decisión del dueño:** volver a la fórmula del 1 dic. (lo que tienes + ingresos − gastos, ahorro e inversión que no nombran una cuenta), con su barra por fijos, cotidiano, ahorro e inversión. La deuda de tarjetas queda como **un recordatorio** en «Para tener en cuenta», y el detalle se mira en la sección de tarjetas. Lo registrado sin cuenta lo corrige cada persona (decisión del 2 dic.).

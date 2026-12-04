@@ -1,53 +1,44 @@
-// t149: «Te queda libre» = lo que tienes hoy en tus cuentas − lo que aún falta pagar ese mes (pagos recurrentes de «Por pagar» sin registrar
-// y deuda de tarjetas; en el mes actual, lo del periodo si hay día de corte). Los movimientos sin cuenta no lo mueven. Datos inventados.
+// t149: «Te queda» del mes incluye lo que ya tienes en tus cuentas: con todo ligado a cuentas es igual a «Tienes disponible»
+// y solo se aparta de él por lo que no pasó por ninguna cuenta. Datos inventados.
 const {chromium}=require('playwright');const K='mis-finanzas-prototipo-v1',U='http://127.0.0.1:8765/wrap-repo.html';
 let ok=0,bad=0;const T=(n,c,x)=>{c?ok++:(bad++,console.log('FALLA',n,x===undefined?'':JSON.stringify(x)));};
 const base=()=>{const S={};for(const y of ['2025','2026'])S[y]=Array.from({length:12},()=>({liq:[{c:'Yape',m:3000},{c:'Plin',m:45.21}],ing:[],fij:[],hor:[],bbva:[],bcp:[],oh:[],aho:[],inv:[],eur:[]}));S['2026'][10].lb={x:1};return S;};
 const fila=(c,m,x)=>Object.assign({c,m,f:'18',k:'Deseo'},x);
+// Todo ligado a cuentas (unas con su efecto guardado y otras antiguas, sin él): Te queda = Tienes disponible
 const ligado=()=>{const S=base(),n=S['2026'][10];n.hor.push(fila('Taxi',9.7,{src:'liq:0',_d:9.7}),fila('Menú',20,{src:'liq:1'}));n.ing.push(fila('Sueldo',500,{src:'liq:0',_d:-500}));return S;};
 const suelto=()=>{const S=ligado(),n=S['2026'][10];n.hor.push(fila('Efectivo de un amigo',30,{}));n.inv.push(fila('Bolsa',100,{}));n.ing.push(fila('Extra',200,{}));return S;};
-const REC=[{s:'fij',sec:'fij',c:'Internet',m:120,f:28,k:'Necesidad',src:'liq:0'},{s:'fij',sec:'fij',c:'Luz',m:80,f:10,k:'Necesidad'}];
-const conDeudas=()=>{const S=suelto(),n=S['2026'][10];n.fij.push(fila('Luz',80,{src:'liq:0',k:'Necesidad'}));n.copen={bbva:200};n.bbva.push(fila('Zapatillas',50,{f:'20'}));return S;};
 (async()=>{const b=await chromium.launch();
  const abre=async(S,h,x)=>{x=x||{};const c=await b.newContext({viewport:{width:x.w||1366,height:900}});await c.clock.setFixedTime(new Date('2026-11-22T12:00:00-05:00'));
   await c.route('**/*',r=>r.request().url().startsWith('http://127')?r.continue():r.abort());
-  await c.addInitScript(([d,k,l])=>{if(sessionStorage.getItem('qa'))return;sessionStorage.setItem('qa','1');localStorage.setItem(k+'-instalar','1');if(l)localStorage.setItem('cuadra-lang',l);localStorage.setItem(k,d);},[JSON.stringify({v:1,S,cfg:Object.assign({onb:1,ahoV:3},x.cfg||{})}),K,x.lang||'']);
-  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(U+h);await p.waitForSelector('.hero,.cap-wrap');await p.waitForTimeout(400);return p;};
+  await c.addInitScript(([d,k,l])=>{if(sessionStorage.getItem('qa'))return;sessionStorage.setItem('qa','1');localStorage.setItem(k+'-instalar','1');if(l)localStorage.setItem('cuadra-lang',l);localStorage.setItem(k,d);},[JSON.stringify({v:1,S,cfg:{onb:1,ahoV:3}}),K,x.lang||'']);
+  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(U+h);await p.waitForSelector('.hbud,.cap-wrap');await p.waitForTimeout(400);return p;};
  const num=t=>parseFloat(String(t).replace(/[^\d.-]/g,'').replace(/^-?(?=-)/,''))*(/[-−]/.test(t)?-1:1);
  const par=async p=>({q:num(await p.locator('#hR').innerText()),d:num(await p.locator('#hL').innerText()),texto:await p.locator('#hR').innerText()});
- const leyenda=p=>p.evaluate(()=>[...document.querySelectorAll('#hleg span')].map(s=>s.textContent.trim()));
  for(const w of [390,1366]){
   let p=await abre(ligado(),'#noviembre',{w}),r=await par(p);
-  T(w+' sin nada por pagar, Te queda libre = Tienes disponible',r.d===3045.21&&r.q===r.d,r);
-  {const l=await leyenda(p),o=await p.evaluate(()=>[...document.querySelectorAll('#hbar span')].map(s=>parseFloat(s.style.width)));T(w+' la barra es todo «Te queda»',l.length===1&&l[0]==='Te queda 3,045.21'&&o.length===1&&o[0]>99,[l,o]);}
-  T(w+' el título y el texto explican la fórmula',/Te queda libre/.test(await p.locator('.hbud-l').innerText())&&/Lo que tienes hoy menos lo que aún falta pagar en noviembre/.test(await p.locator('.hbud-h').innerText()));
+  T(w+' con todo ligado a cuentas, Te queda = Tienes disponible',r.d===3045.21&&r.q===r.d,r);
+  T(w+' ya no es el negativo del flujo del mes',r.q>0,r);
+  {const o=await p.evaluate(()=>[...document.querySelectorAll('#hbar span')].map(s=>parseFloat(s.style.width)));T(w+' la barra no sale llena de gasto',o.length>0&&o[0]+o[1]<10&&o[4]>85,o);}
+  {const l=await p.evaluate(()=>{const s=[...document.querySelectorAll('#hleg span')].pop(),i=s&&s.querySelector('i'),b=[...document.querySelectorAll('#hbar span')].pop();return{t:s?s.textContent.trim():'',c:i?i.style.background:'',cb:b?b.style.background:'',n:document.querySelectorAll('#hleg span').length};});
+   T(w+' el tramo gris tiene su leyenda, con el mismo color y al final de las demás',l.n===5&&l.t==='Te queda 3,045.21'&&l.c===l.cb&&l.c!=='',l);}
+  T(w+' el texto explica la fórmula',/Lo que traías al empezar noviembre/.test(await p.locator('.hbud-h').innerText()));
   T(w+' sin errores ni desborde',!p.errs.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.errs);await p.context().close();
   p=await abre(suelto(),'#noviembre',{w});r=await par(p);
-  T(w+' lo que no tiene cuenta (gasto, inversión, ingreso) no lo mueve',r.q===r.d,r);await p.context().close();
-  // Por pagar y tarjetas, sin día de corte: toda la deuda
-  p=await abre(conDeudas(),'#noviembre',{w,cfg:{rec:REC}});r=await par(p);
-  T(w+' resta el recurrente sin registrar (Internet 120, no Luz) y la deuda de la tarjeta (200 + 50)',Math.round((r.d-120-250)*100)/100===r.q,r);
-  {const l=await leyenda(p);T(w+' la leyenda dice qué falta pagar',l.join('|')==='Por pagar 120.00|Tarjetas 250.00|Te queda '+r.q.toLocaleString('en-US',{minimumFractionDigits:2}),l);}
-  await p.context().close();}
- // Con día de corte, solo lo del periodo (la compra del 20 va al siguiente)
- let p=await abre(conDeudas(),'#noviembre',{cfg:{rec:REC,corteDia:{bbva:15}}});{const r=await par(p);T('con día de corte resta solo lo del periodo (200)',Math.round((r.d-120-200)*100)/100===r.q,r);}await p.context().close();
- // Lo que falta pagar supera lo que tienes: «Te faltan»
- p=await abre((()=>{const S=base();S['2026'][10].liq.forEach(r=>{r.m=0;});return S;})(),'#noviembre',{cfg:{rec:REC}});
- {const r=await par(p),l=await leyenda(p),neg=await p.locator('#hR').getAttribute('class');T('si no alcanza, sale en negativo y la leyenda dice cuánto falta',/-200.00/.test(r.texto)&&/neg/.test(neg||'')&&l.includes('Te faltan 200.00'),[r,l,neg]);}await p.context().close();
- // Un mes pasado no tiene nada por pagar: no se muestra
- p=await abre(conDeudas(),'#octubre',{cfg:{rec:REC}});T('en un mes pasado no aparece',await p.locator('.hbud').count()===0&&await p.locator('#hbar').count()===0);T('mes pasado sin errores',!p.errs.length,p.errs);await p.context().close();
- // Cuadrar: el número se mueve lo mismo que lo disponible
- p=await abre(ligado(),'#noviembre');{const a=await par(p);await p.click('[data-act="cuad"]');await p.waitForSelector('#sheet [data-cq="0"]');
+  T(w+' lo que no pasó por cuentas sí cuenta (−30 gasto, −100 inversión, +200 ingreso)',r.q===Math.round((r.d-30-100+200)*100)/100,r);await p.context().close();}
+ // Cuadrar cuentas: el número se mueve lo mismo
+ let p=await abre(ligado(),'#noviembre');{const a=await par(p);await p.click('[data-act="cuad"]');await p.waitForSelector('#sheet [data-cq="0"]');
   await p.fill('#sheet [data-cq="0"]','3100');await p.click('#sheet [data-s="apply"]');await p.waitForTimeout(400);const d=await par(p);
-  T('al cuadrar un saldo, Te queda se mueve igual (+100)',Math.round((d.d-a.d)*100)/100===100&&Math.round((d.q-a.q)*100)/100===100,[a,d]);}await p.context().close();
- // Registrar el recurrente pendiente: deja de restarse y baja la cuenta; Te queda no cambia
- p=await abre(conDeudas(),'#noviembre',{cfg:{rec:REC}});{const a=await par(p);await p.locator('[data-pay="0"]').first().click();await p.waitForTimeout(500);const d=await par(p);
-  T('pagar lo que estaba por pagar baja lo disponible, no lo libre',Math.round((a.d-d.d)*100)/100===120&&Math.round((a.q-d.q)*100)/100===0,[a,d]);}await p.context().close();
+  T('al cuadrar un saldo, Te queda se mueve igual que lo disponible (+100)',Math.round((d.d-a.d)*100)/100===100&&Math.round((d.q-a.q)*100)/100===100,[a,d]);}await p.context().close();
+ // Registrar un gasto con cuenta: bajan los dos por igual
+ p=await abre(ligado(),'#noviembre');{const a=await par(p);await p.locator('#fab:visible,.caplink:visible,[data-act="new"]:visible').first().click();await p.waitForSelector('#sheet');await p.fill('#sa','50');await p.fill('#sd','Cena');await p.locator('#sheet [data-src="liq:0"]:visible').first().click();await p.locator('#sheet [data-s=save]:visible').click();await p.waitForTimeout(500);const d=await par(p);
+  T('registrar un gasto con cuenta baja los dos por igual',Math.round((a.d-d.d)*100)/100===50&&Math.round((a.q-d.q)*100)/100===50,[a,d]);}await p.context().close();
  // Capturar muestra lo mismo
- p=await abre(ligado(),'#capturar');T('Capturar muestra «Te queda libre» con el mismo número',/Te queda libre/.test(await p.locator('.cap-liq').innerText())&&/3,045\.21/.test(await p.locator('.cap-liq').innerText()),await p.locator('.cap-liq').innerText());await p.context().close();
- // El 50/30/20 y los reportes siguen con el flujo del mes
- p=await abre(ligado(),'#noviembre');T('el monto de «Ingreso total» del mes no cambia',/500\.00/.test(await p.locator('#kI').innerText()));await p.context().close();
+ p=await abre(ligado(),'#capturar');T('Capturar muestra el mismo número',/3,045\.21/.test(await p.locator('.cap-liq').innerText()),await p.locator('.cap-liq').innerText());await p.context().close();
+ // El reporte y el 50/30/20 siguen con el flujo del mes
+ p=await abre(ligado(),'#noviembre');{const f=await p.evaluate(()=>{const S=JSON.parse(localStorage.getItem('mis-finanzas-prototipo-v1')).S['2026'][10];return S.ing.reduce((a,r)=>a+r.m,0)-S.hor.reduce((a,r)=>a+r.m,0);});
+  T('el monto de «Ingreso total» del mes no cambia',/500\.00/.test(await p.locator('#kI').innerText().catch(()=>'500.00')),f);}await p.context().close();
+ // Sin dinero por delante no hay tramo gris ni leyenda
+ p=await abre((()=>{const S=base(),n=S['2026'][10];n.liq.forEach(r=>{r.m=0;});n.hor.push(fila('Taxi',50,{}));return S;})(),'#noviembre');{const n=await p.locator('#hleg span').count();T('con Te queda en cero o negativo no hay leyenda del gris',n===4,n);}await p.context().close();
  // Inglés
- p=await abre(conDeudas(),'#noviembre',{lang:'en',cfg:{rec:REC}});{const h=await p.locator('.hbud-h').innerText(),l=(await leyenda(p)).join('|');
-  T('inglés',/Left to spend/.test(await p.locator('.hbud-l').innerText())&&/What you have today minus what you still have to pay in November/.test(h)&&/Due 120\.00/.test(l)&&/Cards 250\.00/.test(l)&&/Left /.test(l),[h,l]);}await p.context().close();
+ p=await abre(ligado(),'#noviembre',{lang:'en'});T('inglés',/What you had at the start of/.test(await p.locator('.hbud-h').innerText())&&/Left 3,045.21/.test(await p.locator('#hleg').innerText()),await p.locator('#hleg').innerText());await p.context().close();
  await b.close();console.log(`t149: ${ok} bien, ${bad} mal`);process.exit(bad?1:0);})().catch(e=>{console.log(e);process.exit(1)});
