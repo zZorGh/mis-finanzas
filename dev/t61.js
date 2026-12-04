@@ -28,7 +28,7 @@ async function suite(tag,opts,seed){
   await chk('Resumen 2026 carga (hero, KPIs, gráficos)',async()=>{await go('resumen');const c=await p.evaluate(()=>document.querySelectorAll('canvas').length);const k=await p.evaluate(()=>document.querySelectorAll('[data-cid=rk] .kpi').length);return c>=5&&k>=4&&!(await overflow())||`canvas ${c}, kpis ${k}, overflow ${await overflow()}`;});
   for(const y of ['2025','2026','2027'])await chk('Resumen '+y,async()=>{await p.selectOption('#yr',y);await go('resumen');await p.waitForSelector('.hero-v');return !(await overflow())||'desborda en horizontal';});
   await p.selectOption('#yr','2026');
-  await chk('Los 12 meses abren sin error ni desborde',async()=>{const bad=[];for(const m of MESES){await go(m);const ok=await p.evaluate(()=>!!document.getElementById('hR')&&!!document.querySelector('.ahocard'));if(!ok||await overflow())bad.push(m);}return bad.length?bad.join(','):true;});
+  await chk('Los 12 meses abren sin error ni desborde',async()=>{const bad=[];for(const m of MESES){await go(m);const ok=await p.evaluate(()=>!!document.querySelector('.hero h1')&&!!document.querySelector('.ahocard'));if(!ok||await overflow())bad.push(m);}return bad.length?bad.join(','):true;});
   await chk('Pestañas y botones atrás/adelante',async()=>{await go('marzo');await go('mayo');await p.goBack();await p.waitForTimeout(250);return /marzo/i.test(await T('.hero h1'))||'atrás no volvió a marzo';});
   await chk('Vista Registrar (#capturar)',async()=>{await go('capturar');await p.waitForSelector('.cap-wrap');await p.click('[data-act="new"]');await p.waitForSelector('#sheet');await man(p);await p.click('[data-s="close"]');return !(await overflow())||'desborda';});
   // ---------- tema y personalizar

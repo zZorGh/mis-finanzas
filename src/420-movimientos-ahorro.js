@@ -56,7 +56,7 @@ function doAho(o){
   return 'Moviste '+cur+' '+num2(o.amt)+' de '+fn+' a '+tn;
 }
 function saveTasa(acct,tipo,val){
-  const v=parseFloat(String(val).replace(',','.').replace('%',''));
+  const v=parseFloat(String(val).replace(',','.').replace(/%/g,''));
   if(!(v>0&&v<1000)){toast('Escribe la tasa anual en %, por ejemplo 4.5');return;}
   cfg.ahoTasa=Object.assign({},cfg.ahoTasa,{[String(acct).trim().toLowerCase()]:{t:tipo==='TEA'?'TEA':'TREA',v:Math.round(v*1000)/1000}});
   save();render();toast('Guardado: '+(tipo==='TEA'?'TEA':'TREA')+' '+num2(v)+'% en '+acct);
@@ -170,7 +170,7 @@ function histCuenta(m,i){
       const tipo=s==='fij'&&r.card?'Pago de tarjeta':s==='aho'?(+r.m<0?'Retiro de ahorro':'Depósito a ahorro'):lb;
       out.push({s,k,r,ef:-r._d,day:parseInt(r.f)||0,tipo,nom:s==='aho'?(r.c||'Ahorro'):(r.c||'Sin descripción')});}
   }));
-  (m.aj||[]).forEach((a,k)=>{if(a&&+a.i===i&&+a.d)out.push({s:'aj',k,r:{f:a.f||''},ef:+a.d,day:parseInt(a.f)||0,tipo:'Ajuste al cuadrar',nom:a.n||'Ajuste al cuadrar',aj:1});});
+  (m.aj||[]).forEach((a,k)=>{if(a&&+a.i===i&&+a.d)out.push({s:'aj',k,r:{f:a.f||''},ef:+a.d,day:parseInt(a.f)||0,tipo:a.n?'Ajuste al cuadrar':'',nom:a.n||'Ajuste al cuadrar',aj:1});});
   out.sort((a,b)=>a.day-b.day);
   const ahora=+((m.liq[i]||{}).m)||0,suma=out.reduce((a,x)=>a+x.ef,0),partida=Math.round((ahora-suma)*100)/100;
   let run=partida;out.forEach(x=>{run=Math.round((run+x.ef)*100)/100;x.saldo=run;});
