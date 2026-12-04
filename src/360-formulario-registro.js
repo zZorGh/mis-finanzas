@@ -229,6 +229,8 @@ function armToast(ms){clearTimeout(toastT);toastT=setTimeout(()=>{const t=docume
 (()=>{const t=document.getElementById('toast');if(!t)return;
   const stop=()=>clearTimeout(toastT),go=()=>{if(!t.hidden)armToast(4000);};
   t.addEventListener('mouseenter',stop);t.addEventListener('focusin',stop);t.addEventListener('mouseleave',go);t.addEventListener('focusout',go);})();
+/* Al abrir una ventana, el aviso sube arriba y en celular tapaba su título (4 dic. 2026): un aviso solo informativo que ya estaba a la vista se cierra; los que tienen «Deshacer» o «¿Valió la pena?» se quedan, y los que salgan con la ventana abierta se ven. */
+(()=>{let abierta=!!document.getElementById('sheet');new MutationObserver(()=>{const s=!!document.getElementById('sheet');if(s&&!abierta){const t=document.getElementById('toast');if(t&&!t.hidden&&!t.querySelector('[data-undo],.tq')){clearTimeout(toastT);t.hidden=true;}}abierta=s;}).observe(document.body,{childList:true,subtree:true});})();
 document.addEventListener('keydown',e=>{
   if(!((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&String(e.key).toLowerCase()==='z'&&lastUndo))return;
   const el=e.target;if(el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable))return;

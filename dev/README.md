@@ -49,7 +49,7 @@ Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro d
 - `t95` Por pagar · `t96` tres grupos de gasto en el mes · `t101` historial por cuenta · `t102` alta guiada · `t103` antojos · `t104` pestañas en celular
 - `t105` acceso y Resumen en bento · `t106` mes en escritorio · `t107` Ajustes y alta · `t109` gasto del año por grupo · `t111` tarjeta de ingresos
 - `t113` avisos · `t114` Tu semana · `t121` cierre del mes · `t127` solo tres grupos, sin categorías · `t134` sombreado al pasar el cursor
-- `t144` buscador · `t145` correcciones de diseño · `t146` Resumen sin datos · `t147` Resumen con pocos datos · `t148` listas por fecha · `t149` «Te queda» con lo que hay en cuentas · `t150` Editar sin saldos y Cuadrar · `t151` Personalizar (clic, arrastre, teclado, orden) y flecha para subir · `t152` los apuntes pasan al mes nuevo · `t153` ajustes al cuadrar
+- `t144` buscador · `t145` correcciones de diseño · `t146` Resumen sin datos · `t147` Resumen con pocos datos · `t148` listas por fecha · `t149` «Te queda» con lo que hay en cuentas · `t150` Editar sin saldos y Cuadrar · `t151` Personalizar (clic, arrastre, teclado, orden) y flecha para subir · `t152` los apuntes pasan al mes nuevo · `t153` ajustes al cuadrar · `t154` el aviso no tapa una ventana nueva
 
 **Cuentas, tarjetas, ahorro y reportes**
 - `t110` reportes ES/EN · `t115` cuentas de liquidez · `t116` corte y pago · `t117` saldo anterior · `t125` más de 3 tarjetas
