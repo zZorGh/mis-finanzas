@@ -123,6 +123,32 @@ function revDed(m,r){const l=liqRef(m,r.src);if(l&&r._d!=null)l.m=Math.round(((+
 function reconcile(m,r,sec){if(!r.src)return;revDed(m,r);applyDed(m,r,sec);}
 function paymentsTo(m,k){let d=0;(m.fij||[]).forEach(r=>{if(r.card===k)d+=(+r.m||0)*rateC(rowCur('fij',r),m)/rate(k,m);});return d;}
 function cardDebt(m,k){return Math.round((sumIn(m,k)-paymentsTo(m,k))*100)/100;}
+/* Compras en cuotas (sin interés, 9 dic. 2026): la fila guarda el TOTAL en m y el número de cuotas en cuo. La deuda cuenta la compra entera;
+   al «Por pagar» solo entra la cuota de cada periodo (la primera, en el periodo de la compra). Un periodo se nombra por el año*12+mes en que cierra. */
+const cuotaDe=r=>{const n=Math.round(+(r&&r.cuo));return n>=2&&n<=60?n:0;};
+function corteIdx(k){
+  const cd=+((cfg.corteDia||{})[k])||0,y0=now.getFullYear(),mi=now.getMonth();
+  if(!cd)return{cd:0,idx:y0*12+mi};
+  const t0=new Date(y0,mi,now.getDate()),cutOf=(y,mo)=>{const p=new Date(y,mo,1);return new Date(p.getFullYear(),p.getMonth(),Math.min(cd,new Date(p.getFullYear(),p.getMonth()+1,0).getDate()));};
+  let c=cutOf(y0,mi);if(c>t0)c=cutOf(y0,mi-1);return{cd,idx:c.getFullYear()*12+c.getMonth()};
+}
+function cuotasPlanes(k,cutIdx,cd){
+  const out=[],dim=(y,mo)=>new Date(y,mo+1,0).getDate(),cur=now.getFullYear()*12+now.getMonth();
+  Object.keys(S).forEach(ys=>(S[ys]||[]).forEach((m,mo)=>(m[k]||[]).forEach(r=>{
+    const n=cuotaDe(r);if(!n)return;const tot=(+r.m||0)*rateC(rowCur(k,r),m)/rate(k,m);if(!(tot>0))return;
+    const y=+ys,dt=dayDate(y,mo,r.f),mi=y*12+mo;let cm=mi;
+    if(dt){cm=dt.getFullYear()*12+dt.getMonth();if(cd&&dt.getDate()>Math.min(cd,dim(dt.getFullYear(),dt.getMonth())))cm++;}
+    else if(cd&&(mi===cutIdx||mi===cur))cm=cutIdx;
+    const v=Math.round(tot/n*100)/100;
+    out.push({c:String(r.c||'').trim()||'Compra',tot,n,v,raw:cutIdx-cm+1,dt,monto:j=>j<1||j>n?0:(j===n?Math.round((tot-v*(n-1))*100)/100:v)});
+  })));
+  return out;
+}
+function cuoTxt(){
+  const x=document.getElementById('scuoh');if(!x||!ent)return;
+  const n=Math.round(+ent.cuo||0),a=parseMonto((document.getElementById('sa')||{}).value||'');
+  x.innerHTML=n>=2?(a>0?'<span>'+n+' cuotas de '+esc(entCur()+' '+num2(Math.round(a/n*100)/100))+'</span>. <span>Debes la compra entera; a pagar va solo la cuota de cada periodo.</span>':'<span>Escribe el total y la app reparte la cuota de cada periodo.</span>'):'';
+}
 function cardEnding(y,i,k){const m=S[y]&&S[y][i];if(!m)return 0;const open=+((m.copen||{})[k])||0;return Math.round((open+cardDebt(m,k))*100)/100;}
 /* Una cuenta quitada no se borra: los movimientos la nombran por posición (liq:N) y correr las demás los cruzaba. Queda
    oculta (h) y en cero; si algo le devuelve dinero, vuelve a verse. */
@@ -253,6 +279,9 @@ function syncSheet(){
     }}}
   const sdl=g('sdlbl');if(sdl){const pg=t==='pago';sdl.hidden=pg;sdl.style.display=pg?'none':'';/* el pago siempre se llama «Pago» y la tarjeta */sdl.firstChild.textContent=t==='aho'?((ent.ax==='mov'?ent.to:ent.from)==='aho:+'?'Nombre de la cuenta nueva':'Nota (opcional)'):'Concepto';}
   g('sbank').hidden=!card;g('sbank').innerHTML=chipH(BANCOS,ent.card,'b');
+  {const cw=g('scuow');if(cw){cw.hidden=!compra;if(compra){const n=Math.round(+ent.cuo)||0,pre=[0,3,6,12,24],otro=!!ent.cuoOtro||(n>=2&&pre.indexOf(n)<0);
+    g('scuo').innerHTML=chipH(pre.map(x=>[String(x),x?String(x):'Una vez']).concat([['otro','Otro']]),otro?'otro':String(n),'cuo',true);
+    const ci=g('scuon');ci.hidden=!otro;if(otro&&document.activeElement!==ci)ci.value=n>=2?String(n):'';cuoTxt();}}}
   g('ssug').innerHTML=(gasto&&!ent.edit)?atajosRec().map(([i,r])=>`<button type="button" class="cp sm fast" data-rec1="${i}" title="Un toque: se registra al instante">${esc(r.c)} · ${esc(fmt(r.m))}</button>`).join(''):'';
   {const iv=g('sinvs');if(iv){const l=(t==='inv'&&!ent.edit)?invAccts(ent.yr,+ent.mo).filter(a=>a.v>=.005):[];iv.hidden=!l.length;iv.innerHTML=l.map(a=>`<button type="button" class="cp sm" data-invn="${esc(a.c)}" title="Aportar a esta inversión">${esc(a.c)}</button>`).join('');}}
   {const gw=g('sgrpw');if(gw){gw.hidden=!gasto;g('sgrp').innerHTML=gasto?chipH(GRUPOS3.slice(0,3).map(x=>[x[0],x[1],({need:'--c-fij',want:'--c-hor',ai:'--c-aho'})[x[0]]]),ent.grp||'','sgrp'):'';}
@@ -463,7 +492,8 @@ function saveSheet(more){
     try{if(ent.from&&ent.from!=='aho:+')localStorage.setItem(KEY+'-ahoacct',ent.from.slice(4));}catch(e){}
   }else if(compra){
     u=withCur(addRow(ent.yr,mo,ent.card,row(desc||'Compra',amt,fch,'')));
-    msg='Compra en '+BANKN[ent.card]+' · '+curOf(ent.card)+' '+num2(amt)+' · deuda '+fmtC(ent.card,cardDebt(m,ent.card));
+    const nq=Math.round(+ent.cuo)||0;if(nq>=2&&nq<=60)u.r.cuo=nq;
+    msg='Compra en '+BANKN[ent.card]+' · '+curOf(ent.card)+' '+num2(amt)+(nq>=2?' en '+nq+' cuotas':'')+' · deuda '+fmtC(ent.card,cardDebt(m,ent.card));
   }else if(pago){
     if(spl){
       const nm='Pago '+BANKN[ent.card];
@@ -507,6 +537,7 @@ function sheetClick(e){
   else if(d.from!==undefined){ent.from=d.from;syncSheet();}
   else if(d.to!==undefined){ent.to=d.to;syncSheet();}
   else if(d.b){ent.card=d.b;ent.cardTocada=1;syncSheet();}
+  else if(d.cuo!==undefined){if(d.cuo==='otro'){ent.cuoOtro=1;ent.cuo=0;syncSheet();const ci=document.getElementById('scuon');if(ci)ci.focus();}else{ent.cuoOtro=0;ent.cuo=+d.cuo||0;syncSheet();}}
   else if(d.invn!==undefined){const sd=document.getElementById('sd');if(sd){sd.value=d.invn;sd.dispatchEvent(new Event('input',{bubbles:true}));}const sa=document.getElementById('sa');if(sa)sa.focus();}
   else if(d.rec1!==undefined){const r=(cfg.rec||[])[+d.rec1];if(!r)return;track('atajo','usar');
     const sdE=document.getElementById('sd'),saE=document.getElementById('sa');
@@ -552,7 +583,8 @@ function sheetInput(e){
       aplicarFecha(p.ago||ent.agoMsg||0);
       if(p.multi&&!ent.lock){ent.multi=p.multi.map(it=>Object.assign({},it,{src:srcId(it.pay)}));ent.cur='';ent.autoCur=0;}
       catAuto(p.name);syncSheet();}}
-  else if(t.id==='sa'){if(ent.t==='aho')syncSheet();else{negWarn();pagoMas();}}
+  else if(t.id==='scuon'){ent.cuo=Math.max(0,Math.min(60,Math.round(+t.value)||0));if(ent.cuo<2)ent.cuo=0;cuoTxt();}
+  else if(t.id==='sa'){if(ent.t==='aho')syncSheet();else{negWarn();pagoMas();cuoTxt();}}
   else if(t.id==='smo'){ent.mo=+t.value;ent.src='';ent.from='';ent.to='';presetSrc();syncSheet();}
   else if(t.id==='syr'){ent.yr=t.value;ent.src='';ent.from='';ent.to='';presetSrc();syncSheet();}
   else if(t.id==='sd'){if(g('sheet').dataset.quick){qkDeduce();syncSheet();}else if(autoCls(t.value))syncSheet();}
@@ -584,6 +616,7 @@ function openSheet(ask){
   <div class="grp" role="radiogroup" aria-label="Clase" id="ssub" hidden></div>
   <div class="grp" role="radiogroup" aria-label="Qué haces con tu ahorro" id="sax" hidden></div>
   <div class="grp" role="radiogroup" aria-label="Tarjeta" id="sbank" hidden></div>
+  <div id="scuow" hidden><div class="ms" style="margin-bottom:6px">¿En cuántas cuotas?</div><div class="grp" role="radiogroup" aria-label="Cuotas" id="scuo"></div><input id="scuon" type="number" min="2" max="60" step="1" inputmode="numeric" placeholder="Ej. 10" aria-label="Número de cuotas" hidden><div class="ms" id="scuoh" role="status"></div></div>
   <div id="smovw" hidden><div class="ms" id="sfromlbl" style="margin-bottom:6px">Cuenta</div><div class="grp" role="radiogroup" aria-label="Cuenta" id="sfrom"></div><div id="stow" hidden><div class="ms" style="margin:10px 0 6px">Hacia</div><div class="grp" role="radiogroup" aria-label="Hacia" id="sto"></div></div></div>
   <div id="sgrpw" hidden><div class="grp" role="radiogroup" aria-label="Grupo del gasto" id="sgrp"></div></div>
   <div id="ssrcw" hidden><div class="ms" id="ssrclbl" style="margin-bottom:6px">¿De dónde sale este gasto?</div><div class="grp" role="radiogroup" aria-label="De dónde sale" id="ssrc"></div><div class="sdest err" id="ssrcmsg" hidden></div></div>
@@ -684,7 +717,7 @@ function openEdit(s,i,mo,yr){
   let t=s,card='';
   if(s==='fij'&&r.card){t='pago';card=r.card;}
   else if(CARD_ALL.includes(s)){t='compra';card=s;}
-  ent.t=t;if(card)ent.card=card;ent.ant=(s==='hor'&&r.t==='ant')?1:0;ent.vp=(s==='hor'&&typeof r.v==='number')?r.v:null;ent.cat=(s==='fij'||s==='hor')?GNOM[grupoDe(s,r)]:'';if(s==='fij'||s==='hor'){ent.k0=r.k||'';ent.catTocada=1;ent.grp=grupoDe(s,r);}ent.g=(s==='aho')?(r.k||''):'';ent.src=r.src||'';ent.cur=r.cur||'';ent.mo=mi;ent.yr=yr;ent.day=parseInt(r.f)||ent.day;ent.edit={yr:yr,mo:mi,s:s,i:i};
+  ent.t=t;if(card)ent.card=card;ent.cuo=(t==='compra'&&cuotaDe(r))||0;ent.cuoOtro=0;ent.ant=(s==='hor'&&r.t==='ant')?1:0;ent.vp=(s==='hor'&&typeof r.v==='number')?r.v:null;ent.cat=(s==='fij'||s==='hor')?GNOM[grupoDe(s,r)]:'';if(s==='fij'||s==='hor'){ent.k0=r.k||'';ent.catTocada=1;ent.grp=grupoDe(s,r);}ent.g=(s==='aho')?(r.k||''):'';ent.src=r.src||'';ent.cur=r.cur||'';ent.mo=mi;ent.yr=yr;ent.day=parseInt(r.f)||ent.day;ent.edit={yr:yr,mo:mi,s:s,i:i};
   const g=id=>document.getElementById(id);
   if(s==='aho'){ent.ax=(+r.m<0)?'ret':'dep';ent.from='aho:'+(r.c||'').trim();}g('sa').value=(s==='aho'?Math.abs(+r.m):(+r.m))||'';if(t!=='pago')g('sd').value=(s==='aho')?'':(r.c||'');
   g('smo').value=mi;g('syr').value=yr;g('sday').value=ent.day;

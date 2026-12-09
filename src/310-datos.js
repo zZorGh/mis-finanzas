@@ -14,6 +14,7 @@ function saneRow(r){
     if(k==='m')o.m=fin(v);
     else if(k==='_d'){if(typeof v==='number'&&Number.isFinite(v))o._d=v;}
     else if(k==='cur'||k==='tvc'){if(['S/','$','€'].indexOf(v)>=0)o[k]=v;}
+    else if(k==='cuo'){const n=Math.round(+v);if(Number.isFinite(n)&&n>=2&&n<=60)o.cuo=n;}
     else if(k==='tv'||k==='tvm'){if(typeof v==='number'&&v>0&&Number.isFinite(v))o[k]=v;}
     else if(typeof v==='string'||typeof v==='boolean')o[k]=v;
     else if(typeof v==='number'&&Number.isFinite(v))o[k]=v;});

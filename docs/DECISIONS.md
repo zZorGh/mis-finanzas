@@ -407,3 +407,13 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Alternativas no hechas todavía:** cambiar términos por palabras de todos los días y una sugerencia según el avance; se decidirán tras ver a un tester sin conocimientos usando la app solo.
 
 **Consecuencias:** las explicaciones son texto fijo del producto (no llevan datos de la persona); toda palabra nueva se agrega a `AYUDA` y al diccionario EN. Las explicaciones no sustituyen asesoría financiera.
+
+## ADR-043 · Compras en cuotas: deuda entera, pago por cuota (9 dic. 2026)
+
+**Contexto:** una compra en cuotas metida como un solo consumo inflaba el «Por pagar» del periodo y no mostraba cuánto faltaba.
+
+**Decisión (del dueño):** se anota el **total y el número de cuotas**; el «Debes» cuenta la compra entera desde el inicio, pero al «Por pagar» de cada periodo solo entra su cuota; cada compra muestra «cuota N de M» y lo que falta.
+
+**Alternativas no hechas:** interés por cuota (se añade cuando haya un estado de cuenta real con cuotas); anotar la cuota en vez del total (se puede ofrecer después); leer «en 12 cuotas» del registro rápido por frase.
+
+**Consecuencias:** el dato nuevo es `cuo` en la fila; borrar o editar la compra reparte de nuevo todo solo. La cuota 1 se cobra en el estado que cierra después de la compra (supuesto).

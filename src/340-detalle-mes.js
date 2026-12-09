@@ -36,7 +36,7 @@ function mvList(m,s){
   const out=s==='fij'||s==='hor';
   return '<ul class="mvl">'+rows.map(({r,i})=>{
     const v=+r.m||0,cu=r.cur||curOf(s),l=liqRef(m,r.src);
-    const meta=[r.f?esc(r.f):'',r.card?'Pago de '+BANKN[r.card]:((s==='fij'||s==='hor')?kNom(s,r):(r.k?esc(r.k):'')),l?esc((l.c||'').trim()):'',s==='hor'&&r.t==='ant'?'Antojo'+(r.v===1?' · Valió la pena':r.v===0?' · No valió la pena':''):''].filter(Boolean).join(' · ');
+    const meta=[r.f?esc(r.f):'',r.card?'Pago de '+BANKN[r.card]:((s==='fij'||s==='hor')?kNom(s,r):(r.k?esc(r.k):'')),l?esc((l.c||'').trim()):'',s==='hor'&&r.t==='ant'?'Antojo'+(r.v===1?' · Valió la pena':r.v===0?' · No valió la pena':''):'',cuotaDe(r)?cuotaDe(r)+' cuotas de '+cu+' '+num2(Math.round(v/cuotaDe(r)*100)/100):''].filter(Boolean).join(' · ');
     const sg=out?(v>=0?'−':'+'):(v<0?'−':'');
     if(s==='inv'&&invKind(r)!=='dep'){const aj=invKind(r)==='aj',mx=[r.f?esc(r.f):'',aj?'Cambio de valor':'Retiro',l?esc((l.c||'').trim()):''].filter(Boolean).join(' · ');
       return `<li class="mvx"><span class="mvr"><span class="mvc"><span class="mvn">${esc(invName(r))}</span><span class="mvd">${mx}</span></span><span class="mvm">${v>0?'+':v<0?'−':''}${cu} ${num2(Math.abs(v))}</span></span><button type="button" class="x" data-del="inv" data-i="${i}" aria-label="Quitar movimiento" title="Quitar">×</button></li>`;}
@@ -131,19 +131,27 @@ function cardStmt(k){
   [[prev.getFullYear(),prev.getMonth()],[cut.getFullYear(),cut.getMonth()],[y0,mi]].filter((p,j,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===j).forEach(([y,mo])=>{
     const m=(S[String(y)]||[])[mo];if(!m)return;
     (m[k]||[]).forEach(r=>{const dt=dayDate(y,mo,r.f),v=(+r.m||0)*rateC(rowCur(k,r),m)/rate(k,m);if(!v)return;
+      if(cuotaDe(r))return;/* las compras en cuotas se reparten abajo, por periodo */
       const x={d:dt,c:String(r.c||'').trim(),v};
       if(dt&&dt>cut){if(v>0){next+=v;curso.push(x);}}
       else if(dt?dt>prev:(y===y0&&mo===mi)||(y===cut.getFullYear()&&mo===cut.getMonth()))cerr.push(x);});});
+  /* Compras en cuotas: a cada periodo le toca una sola cuota; lo que aún no llega a un estado de cuenta (fut) no se debe todavía */
+  const cutIdx=cut.getFullYear()*12+cut.getMonth();let fut=0;
+  cuotasPlanes(k,cutIdx,cd).forEach(p=>{
+    const j=p.raw,q=n=>'cuota '+n+' de '+p.n;
+    if(j>=1&&j<=p.n)cerr.push({d:j===1?p.dt:cut,c:p.c,q:q(j),v:p.monto(j)});
+    if(j+1>=1&&j+1<=p.n){const v=p.monto(j+1);next+=v;curso.push({d:(j+1===1&&p.dt)?p.dt:sig,c:p.c,q:q(j+1),v});}
+    const fact=j<1?0:j>=p.n?p.tot:p.v*j;fut+=Math.max(0,p.tot-fact-p.monto(j+1));});
   /* Lo más nuevo arriba; lo que no tiene día, al final. Del mismo día, primero lo último anotado */
   const orden=(a,b)=>(b.d?+b.d:0)-(a.d?+a.d:0);cerr.reverse().sort(orden);curso.reverse().sort(orden);
-  const D=cardEnding(String(y0),mi,k),due=Math.max(0,Math.round(Math.min(D,D-next)*100)/100);
-  next=Math.round(Math.min(Math.max(0,next),Math.max(0,D))*100)/100;
+  const D=cardEnding(String(y0),mi,k),due=Math.max(0,Math.round((D-next-fut)*100)/100);
+  next=Math.round(Math.min(Math.max(0,next),Math.max(0,D-fut))*100)/100;fut=Math.round(Math.max(0,Math.min(fut,Math.max(0,D)))*100)/100;
   const pd=+((cfg.pagoDia||{})[k])||0;
   /* La fecha de pago de un corte es el primer día de pago después de él */
   const pagoDe=c=>{if(!pd)return null;let f=new Date(c.getFullYear(),c.getMonth(),Math.min(pd,dim(c.getFullYear(),c.getMonth())));
     if(f<=c){const p=new Date(c.getFullYear(),c.getMonth()+1,1);f=new Date(p.getFullYear(),p.getMonth(),Math.min(pd,dim(p.getFullYear(),p.getMonth())));}return f;};
   const dueDate=pagoDe(cut),dl=dueDate?Math.round((dueDate-t0)/864e5):null;
-  return{cut,due,next,debt:D,dueDate,dl,per:{ini:dia(prev),fin:cut,filas:cerr},curso:{ini:dia(cut),fin:sig,filas:curso,pago:pagoDe(sig)}};
+  return{cut,due,next,fut,debt:D,dueDate,dl,per:{ini:dia(prev),fin:cut,filas:cerr},curso:{ini:dia(cut),fin:sig,filas:curso,pago:pagoDe(sig)}};
 }
 /* Detalle de un periodo: sus compras y, si hace falta, una línea con la diferencia para que sume lo que se muestra.
    Lo abierto se recuerda al redibujar la tarjeta. */
@@ -157,7 +165,7 @@ function cicloHTML(k,id,filas,total){
   const li=(f,c,v,cls)=>'<li'+(cls?' class="'+cls+'"':'')+'><span class="cf">'+f+'</span>'+c+'<b data-notr>'+esc(fmtC(k,v))+'</b></li>';
   const n=filas.filter(x=>x.v>0).length;
   return '<details class="ciclo"'+abre(k+'-'+id)+'><summary>'+(n>1?'Ver '+n+' compras':n===1?'Ver 1 compra':'Ver detalle')+'</summary><ul>'
-    +filas.map(x=>li(x.d?corta(x.d):'—',x.c?'<span class="cc" data-notr>'+esc(x.c)+'</span>':'<span class="cc">Sin concepto</span>',x.v)).join('')
+    +filas.map(x=>li(x.d?corta(x.d):'—',x.c?'<span class="cc"><span data-notr>'+esc(x.c)+'</span>'+(x.q?' · <span>'+x.q+'</span>':'')+'</span>':'<span class="cc">Sin concepto</span>',x.v)).join('')
     +(Math.abs(dif)>=.005?li('',dif>0?'<span class="cc">Saldo de antes (menos tus pagos)</span>':'<span class="cc">Pagos y abonos</span>',dif,'cdif'):'')
     +'<li class="ctot"><span class="cf"></span><span class="cc">Total del periodo</span><b data-notr>'+esc(fmtC(k,total))+'</b></li></ul></details>';
 }
@@ -178,11 +186,24 @@ function fichasHTML(k,st){
       chip:!hay?'Al día':st.dueDate?cuando:'',monto:st.due,
       sub:!hay?'Sin saldo por pagar':st.dueDate?'Paga hasta el '+fechaL(st.dueDate):'',pct:100,ini:st.per.ini,fin:st.per.fin,filas:st.per.filas})
     +fichaHTML(k,{id:'c',cls:'fi-curso',titulo:'En curso',chip:faltan<=0?'corta hoy':faltan===1?'corta mañana':'corta en '+faltan+' días',monto:st.next,
-      sub:st.curso.pago?'Se paga el '+fechaL(st.curso.pago):'',pct:Math.max(0,Math.min(100,Math.round((largo-faltan)/largo*100))),ini:st.curso.ini,fin:st.curso.fin,filas:st.curso.filas});
+      sub:st.curso.pago?'Se paga el '+fechaL(st.curso.pago):'',pct:Math.max(0,Math.min(100,Math.round((largo-faltan)/largo*100))),ini:st.curso.ini,fin:st.curso.fin,filas:st.curso.filas})
+    +(st.fut>0.004?'<div class="fi-fut"><span>Más adelante, en cuotas</span> <b data-notr>'+esc(fmtC(k,st.fut))+'</b></div>':'');
+}
+/* Compras en cuotas que siguen vigentes: qué cuota va, cuánto es cada una y cuánto falta */
+function cuotasHTML(k){
+  const c=corteIdx(k),pl=cuotasPlanes(k,c.idx,c.cd).filter(p=>p.raw<=p.n).sort((a,b)=>(b.dt?+b.dt:0)-(a.dt?+a.dt:0));
+  if(!pl.length)return '';
+  return '<div class="cuo"><div class="cuo-h"><b>Compras en cuotas</b></div><ul>'+pl.map(p=>{
+    const j=Math.max(0,Math.min(p.raw,p.n)),pag=j<1?0:j>=p.n?p.tot:p.v*j,falta=Math.max(0,Math.round((p.tot-pag)*100)/100),quedan=p.n-j;
+    const est=j<1?'Empieza en tu próximo estado de cuenta':j>=p.n?'Última cuota':'Cuota '+j+' de '+p.n;
+    return '<li><div class="cuo-r"><span class="cuo-n" data-notr>'+esc(p.c)+'</span><span><b data-notr>'+esc(fmtC(k,p.v))+'</b> <span>al mes</span></span></div>'
+      +'<div class="cuo-s"><span>'+est+'</span>'+(quedan>0?' · <span>'+(quedan===1?'Te falta '+esc(fmtC(k,falta))+' (1 cuota)':'Te faltan '+esc(fmtC(k,falta))+' ('+quedan+' cuotas)')+'</span>':'')+'</div>'
+      +'<div class="fi-bar" aria-hidden="true"><i style="width:'+Math.round(j/p.n*100)+'%"></i></div></li>';}).join('')+'</ul></div>';
 }
 const stmtNow=(k,y,i)=>(String(y)===String(now.getFullYear())&&+i===now.getMonth())?cardStmt(k):null;
 const fechaL=x=>x.getDate()+' de '+MES[x.getMonth()].toLowerCase();
-function payInfo(k,i){
+function payInfo(k,i){const o=payInfo0(k,i);o.h+=cuotasHTML(k);return o;}
+function payInfo0(k,i){
   const d=+((cfg.pagoDia||{})[k])||0,cd=+((cfg.corteDia||{})[k])||0,debt=cardEnding(year,i,k);
   if(!d&&!cd)return {h:'<span class="ms">Agrega tu día de corte y de pago abajo, en «Saldo anterior, línea, corte y pago».</span>'};
   const curM=year===String(now.getFullYear())&&i===now.getMonth();

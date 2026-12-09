@@ -153,7 +153,7 @@ main{padding-bottom:112px}
 .sapv .k{font-size:12px;color:var(--muted)}.sapv .pvl{font-size:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}.sapv .pvl b{font-family:var(--font-num)}.sapv .pvm{font-size:13.5px;color:var(--muted)}
 .sheet[data-mode=ask]:not([data-quick])>:not(.sh-h):not(#smodes){display:none!important}
 /* Registro en una pantalla: monto y concepto primero; cuenta, tipo y categoría ya deducidos y a la vista */
-.sheet[data-quick]>:not(.sh-h):not(#smodes):not(#ssug):not(#samt):not(#sshort):not(#sdlbl):not(#sinvs):not(#ssub):not(#ssrcw):not(#sqk):not(#smore):not(#stype):not(#sax):not(#sbank):not(#smovw):not(#sprev):not(#spagox):not(#sdest):not(#sact){display:none!important}
+.sheet[data-quick]>:not(.sh-h):not(#smodes):not(#ssug):not(#samt):not(#sshort):not(#sdlbl):not(#sinvs):not(#ssub):not(#ssrcw):not(#sqk):not(#smore):not(#stype):not(#sax):not(#sbank):not(#scuow):not(#smovw):not(#sprev):not(#spagox):not(#sdest):not(#sact){display:none!important}
 .sheet:not([data-quick]) #sqk,.sheet[data-quick] #scatw,.sheet[data-quick] #smodes>.ms:not(.qko),.sheet:not([data-quick]) .qko{display:none!important}
 .sheet[data-quick] #smodes{grid-template-columns:1fr 1fr;gap:8px}.sheet[data-quick] .qko{grid-column:1/-1}
 .sheet[data-quick] .modeb{min-height:44px;padding:8px 12px;text-align:center;border-radius:10px}.sheet[data-quick] .modeb b{font-size:14px}.sheet[data-quick] .modeb span{display:none}
