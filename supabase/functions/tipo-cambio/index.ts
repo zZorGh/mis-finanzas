@@ -1,7 +1,7 @@
 // Tipo de cambio oficial SUNAT (USD -> PEN), compra y venta.
 // Lee el archivo público de SUNAT y lo devuelve como JSON con CORS.
 // No usa secretos ni datos del usuario: solo reenvía un dato público.
-// Versión 2 (PREPARADA, sin desplegar): guarda el último valor 15 minutos en memoria, así que un abuso
+// Versión 2: guarda el último valor 15 minutos en memoria, así que un abuso
 // no multiplica las llamadas a SUNAT; si SUNAT falla, sirve el último valor bueno (hasta 24 h).
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -18,7 +18,8 @@ let enCurso: Promise<Dato> | null = null;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "public, max-age=900" },
+    // Solo se guarda en caché lo que salió bien: un fallo pasajero de SUNAT no debe repetirse 15 minutos.
+    headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": status === 200 ? "public, max-age=900" : "no-store" },
   });
 
 const traer = async (): Promise<Dato> => {
@@ -49,6 +50,7 @@ Deno.serve(async (req: Request) => {
     return json(dato);
   } catch (e) {
     if (guardado && ahora - guardado.t < VIEJO_MS) return json(guardado.dato);
-    return json({ error: String((e as Error).message || e) }, 502);
+    console.error("tipo-cambio:", (e as Error).message || e);
+    return json({ error: "no disponible" }, 502);
   }
 });

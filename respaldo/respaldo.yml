@@ -2,24 +2,43 @@
 # los archivos adjuntos de un repo público los puede descargar cualquiera.
 # Secreto necesario: SUPABASE_DB_URL (conexión del usuario «respaldo»). El certificado público va en el repo como certificado.pem.
 name: Respaldo diario
+# GitHub retrasa y a veces se salta las tareas programadas (se vieron 12 horas de retraso y un día sin respaldo). Por eso hay tres
+# intentos al día, en minutos poco concurridos, y cada uno se salta si ya hay un respaldo de las últimas 12 horas.
 on:
   schedule:
-    - cron: "30 8 * * *"   # 03:30 en Lima
+    - cron: "17 8 * * *"    # 03:17 en Lima
+    - cron: "47 14 * * *"   # 09:47 en Lima
+    - cron: "27 20 * * *"   # 15:27 en Lima
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   respaldo:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: ¿Ya hay un respaldo reciente?
+        id: guardia
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          salta=false
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            ult=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=respaldo&per_page=1" --jq '.artifacts[0].created_at // empty')
+            if [ -n "$ult" ] && [ $(( $(date -u +%s) - $(date -u -d "$ult" +%s) )) -lt 43200 ]; then salta=true; fi
+          fi
+          echo "salta=$salta" >> "$GITHUB_OUTPUT"
+      - if: steps.guardia.outputs.salta != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Exportar y cifrar
+        if: steps.guardia.outputs.salta != 'true'
         env:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           CERT: certificado.pem
         run: bash respaldo/exportar.sh "respaldo-$(date -u +%F).cms"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.guardia.outputs.salta != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: respaldo
           path: respaldo-*.cms

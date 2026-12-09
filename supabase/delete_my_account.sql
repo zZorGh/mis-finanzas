@@ -9,6 +9,10 @@ begin
   if auth.uid() is null then
     raise exception 'not authenticated';
   end if;
+  -- Borrar la cuenta también exige el segundo paso (igual que en mfa.sql, que es lo que está aplicado).
+  if not private.mfa_ok() then
+    raise exception 'mfa required' using errcode = '42501';
+  end if;
   delete from auth.users where id = auth.uid();
 end;
 $$;
