@@ -153,13 +153,14 @@ function fichaHTML(k,o){
     +'<b class="fi-m" data-notr>'+esc(fmtC(k,o.monto))+'</b>'+(o.sub?'<div class="fi-s">'+o.sub+'</div>':'')
     +'<div class="fi-bar" aria-hidden="true"><i style="width:'+o.pct+'%"></i></div>'
     +'<div class="fi-f"><span><span class="sr">Periodo desde </span><span>'+corta(o.ini)+'</span></span><span><span>Corte</span> <span>'+corta(o.fin)+'</span></span></div>'
-    +cicloHTML(k,o.id,o.filas,o.monto)+'</div>';
+    +cicloHTML(k,o.id,o.filas,o.monto)
+    +(o.pagar?'<button type="button" class="b p fi-pay" data-act="pagar" data-card="'+k+'">Pagar '+esc(fmtC(k,o.monto))+'</button>':'')+'</div>';
 }
 function fichasHTML(k,st){
   const hay=st.due>0.004,dl=st.dl,t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const cuando=dl===0?'hoy':dl===1?'mañana':dl>0?'en '+dl+' días':dl===-1?'venció hace 1 día':'venció hace '+(-dl)+' días';
   const faltan=Math.round((st.curso.fin-t0)/864e5),largo=Math.round((st.curso.fin-st.curso.ini)/864e5)+1;
-  return fichaHTML(k,{id:'p',cls:'fi-pagar'+(!hay?' ok':st.dueDate&&dl<=5?' urg':''),titulo:'Por pagar',
+  return fichaHTML(k,{id:'p',cls:'fi-pagar'+(!hay?' ok':st.dueDate&&dl<=5?' urg':''),titulo:'Por pagar',pagar:hay,
       chip:!hay?'Al día':st.dueDate?cuando:'',monto:st.due,
       sub:!hay?'Sin saldo por pagar':st.dueDate?'Paga hasta el '+fechaL(st.dueDate):'',pct:100,ini:st.per.ini,fin:st.per.fin,filas:st.per.filas})
     +fichaHTML(k,{id:'c',cls:'fi-curso',titulo:'En curso',chip:faltan<=0?'corta hoy':faltan===1?'corta mañana':'corta en '+faltan+' días',monto:st.next,
@@ -180,6 +181,12 @@ function payInfo(k,i){
   const urg=debt>0&&dl<=5,cuando=dl===0?'hoy':dl===1?'mañana':'en '+dl+' días';
   return {h:'<span class="pdate'+(urg?' urg':'')+'">Fecha de pago: <b>'+fecha+'</b> · '+cuando+'</span>'};
 }
+/* En palabras, el periodo que sale de los días escritos, para compararlo con el estado de cuenta del banco */
+function perTexto(k){
+  const cd=+((cfg.corteDia||{})[k])||0,pd=+((cfg.pagoDia||{})[k])||0;if(!cd)return '';
+  const a=cd>=31?'<span>Tu periodo va del 1 al último día de cada mes.</span>':'<span>Tu periodo va del '+(cd+1)+' de un mes al '+cd+' del siguiente.</span>';
+  return a+(pd?' <span>'+(pd>cd?'Pagas el '+pd+' de ese mismo mes, después del corte.':'Pagas el '+pd+' del mes que sigue al corte.')+'</span>':'');
+}
 /* Con fichas, la lista de consumos del mes queda plegada: sirve para editarlos y no repite lo que ya se ve */
 function consumosHTML(m,k,plegar){
   const n=(m[k]||[]).filter(usedRow).length;
@@ -192,7 +199,7 @@ function cardSec(i,k){
     <div class="cardtop"><div><div class="ms">Debes</div><b class="carddebt${debt>0?' neg':''}" id="cd-${k}">${fmtC(k,debt)}</b></div><div style="text-align:right"><div class="ms">Disponible</div><b class="cardav" id="ca-${k}">${fmtC(k,av)}</b></div></div>
     <div class="meter cardmeter" aria-hidden="true"><div id="cm-${k}" style="width:${lim>0?Math.min(100,Math.max(0,debt/lim*100)):0}%;background:var(--h-${k})"></div></div>
     <div class="cardpd" id="cp-${k}">${pi.h}</div>
-    <details class="cardcfg"${lim>0?'':' open'}><summary>Saldo anterior, línea, corte y pago</summary><div class="cardfields"><label class="fld">Saldo anterior<input type="number" step="10" data-copen="${k}" value="${open||''}" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior de ${name}"></label><label class="fld">Línea de crédito<input type="number" step="50" data-credito="${k}" value="${lim||''}" placeholder="0.00" inputmode="decimal" aria-label="Línea de crédito de ${name}"></label><label class="fld">Día de corte<input type="number" min="1" max="31" step="1" data-cortedia="${k}" value="${(cfg.corteDia||{})[k]||''}" placeholder="Ej. 20" inputmode="numeric" aria-label="Día de corte de ${name}"></label><label class="fld">Día de pago<input type="number" min="1" max="31" step="1" data-pagodia="${k}" value="${(cfg.pagoDia||{})[k]||''}" placeholder="Ej. 15" inputmode="numeric" aria-label="Día de pago de ${name}"></label></div></details>
+    <details class="cardcfg"${lim>0?'':' open'}><summary>Saldo anterior, línea, corte y pago</summary><div class="cardfields"><label class="fld">Saldo anterior<input type="number" step="10" data-copen="${k}" value="${open||''}" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior de ${name}"></label><label class="fld">Línea de crédito<input type="number" step="50" data-credito="${k}" value="${lim||''}" placeholder="0.00" inputmode="decimal" aria-label="Línea de crédito de ${name}"></label><label class="fld">Día de corte<input type="number" min="1" max="31" step="1" data-cortedia="${k}" value="${(cfg.corteDia||{})[k]||''}" placeholder="Ej. 20" inputmode="numeric" aria-label="Día de corte de ${name}"></label><label class="fld">Día de pago<input type="number" min="1" max="31" step="1" data-pagodia="${k}" value="${(cfg.pagoDia||{})[k]||''}" placeholder="Ej. 15" inputmode="numeric" aria-label="Día de pago de ${name}"></label></div><div class="ms cper" id="cper-${k}">${perTexto(k)}</div></details>
     ${consumosHTML(m,k,pi.ciclos)}
     <button type="button" class="b add" data-new="${k}">+ Agregar consumo</button>
     <button type="button" class="b p cardpay" data-act="pagar" data-card="${k}">Pagar ${name}</button>
@@ -520,7 +527,7 @@ function refreshMonth1(anim){
   const r=document.getElementById('kR');if(r)r.classList.toggle('neg',D.res<0);
   {const p=ahoPos(m);if(p)set('t-inv',fmt(Math.round(invAccts(p[0],p[1]).reduce((a,x)=>a+x.v,0)*100)/100));}
   ['ing','liq','fij','hor'].forEach(s=>{const v=sumIn(m,s);const fx={};(m[s]||[]).forEach(r=>{if(r.cur&&r.cur!==curOf(s)&&+r.m)fx[r.cur]=(fx[r.cur]||0)+(+r.m);});const inc=Object.keys(fx).map(c=>c+' '+num2(fx[c])).join(' y ');set('t-'+s,fmtC(s,v)+(curOf(s)!=='S/'?' ≈ '+fmt(solesOf(m,s)):'')+(inc?' · incluye '+inc:''));});
-  CARDS.forEach(k=>{const debt=cardEnding(year,view,k),lim=+(cfg.credito||{})[k]||0,cd=document.getElementById('cd-'+k);set('cd-'+k,fmtC(k,debt));set('ca-'+k,fmtC(k,lim-debt));const cm=document.getElementById('cm-'+k);if(cm)cm.style.width=(lim>0?Math.min(100,Math.max(0,debt/lim*100)):0)+'%';if(cd)cd.classList.toggle('neg',debt>0);const cp=document.getElementById('cp-'+k);if(cp)cp.innerHTML=payInfo(k,view).h;});
+  CARDS.forEach(k=>{const debt=cardEnding(year,view,k),lim=+(cfg.credito||{})[k]||0,cd=document.getElementById('cd-'+k);set('cd-'+k,fmtC(k,debt));set('ca-'+k,fmtC(k,lim-debt));const cm=document.getElementById('cm-'+k);if(cm)cm.style.width=(lim>0?Math.min(100,Math.max(0,debt/lim*100)):0)+'%';if(cd)cd.classList.toggle('neg',debt>0);const cx=document.getElementById('cper-'+k);if(cx)cx.innerHTML=perTexto(k);const cp=document.getElementById('cp-'+k);if(cp)cp.innerHTML=payInfo(k,view).h;});
   {const dg=document.getElementById('dgbox');if(dg)dg.innerHTML=dgInner(m);}
   {const c=document.getElementById('ciebox');if(c)c.innerHTML=cierreInner(view);}
   {const is=document.getElementById('ingsum');if(is)is.innerHTML=ingSumInner(m);}

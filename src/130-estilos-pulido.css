@@ -114,6 +114,7 @@
 .ciclo summary,.cmovs summary{cursor:pointer;padding:9px 0 3px;min-height:24px;font-weight:600;color:var(--accent)}.cmovs summary{font-weight:500;padding:8px 0}
 .ciclo ul{list-style:none;margin:6px 0 0;padding:0}.ciclo li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}
 .ciclo .cf{flex:0 0 3.6em;color:var(--muted);white-space:nowrap}.ciclo .cc{flex:1;min-width:0;overflow-wrap:anywhere}.ciclo li b{white-space:nowrap;font-weight:500}
+.fi-pay{width:100%;margin-top:10px}.cb:has(.fi-pay)>.cardpay{display:none}.cper{margin-top:6px}.cper:empty{display:none}
 .ciclo .cdif .cc{color:var(--muted)}.ciclo .ctot .cc,.ciclo .ctot b{font-weight:700}
 .cardpd{font-size:13px;margin:2px 0 4px}
 .pdate b{font-weight:600}
