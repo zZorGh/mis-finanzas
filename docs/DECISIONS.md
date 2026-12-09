@@ -417,3 +417,13 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Alternativas no hechas:** interés por cuota (se añade cuando haya un estado de cuenta real con cuotas); anotar la cuota en vez del total (se puede ofrecer después); leer «en 12 cuotas» del registro rápido por frase.
 
 **Consecuencias:** el dato nuevo es `cuo` en la fila; borrar o editar la compra reparte de nuevo todo solo. La cuota 1 se cobra en el estado que cierra después de la compra (supuesto).
+
+## ADR-044 · Fichas-resumen de Ingresos y Gastos, y aviso «¡Pago listo!» (9 dic. 2026)
+
+**Contexto:** las tarjetas de crédito y las de ahorro e inversiones ya tenían una ficha que resume el mes; Ingresos y Gastos solo mostraban el total y la lista.
+
+**Decisión (del dueño):** Ingresos, Gastos fijos y Gastos cotidianos llevan una ficha con el total, la comparación con el mes pasado, el reparto por grupo (necesidad, gusto, ahorro e inversión) y el número de movimientos. Al pagar una tarjeta por completo aparece un aviso breve «¡Pago listo!» con un check animado. **Es el único cambio de diseño pedido:** no se agrupan las listas por día, no se rediseña «Resumen del mes» ni se añade un paquete general de animaciones.
+
+**Alternativas no hechas:** listas agrupadas por día, paquete de animaciones, nuevo «Resumen del mes» (descartadas por el dueño).
+
+**Consecuencias:** `fichaMesInner` repinta con `refreshMonth1`; el aviso se anima una sola vez (no repite al repintar) y respeta «reducir movimiento». Los textos nuevos están en `I18N_EN`/`I18N_PAT`. Pruebas: `t165` y `t166`.

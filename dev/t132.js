@@ -12,7 +12,7 @@ function sembrado(){
   Object.assign(d.cfg,{ahoTasa:tasa,ahoOcultas:[P('ocultas')],invOcultas:[P('invOcultas')],ahoIni:{x:P('ahoIni')},ahoModo:P('ahoModo'),fondoMes:P('fondoMes'),tcDate:P('tcDate'),tcAt:P('tcAt'),tcAuto:P('tcAuto'),titular:P('titular'),bkAt:P('bkAt'),pmode:P('pmode'),pv:P('pv'),alerta:P('alerta'),meta:P('meta'),meses:P('meses'),idV:P('idV'),
     credito:{bbva:P('credito'),bcp:1000,oh:P('credito2')},eurCols:[P('eur0'),P('eur1'),P('eur2'),P('eur3')],metas:[{n:P('metaNombre'),m:P('metaMonto'),o:P('metaObj'),f:P('metaFecha')}],
     rec:[{c:P('recConcepto'),m:5,k:P('recCat'),src:P('recSrc'),s:'hor',sec:'hor',f:P('recDia')}],cats:demo.cfg.cats.concat([P('categoria')]),pagoDia:{bbva:P('pagoDia')},corteDia:{bbva:P('corteDia')},
-    tarjetasX:[{k:'c4',n:P('tarjetaX'),l:P('tarjetaL'),cd:P('tarjetaCd'),pd:P('tarjetaPd')}],bancos:{bbva:P('banco')},catGrupo:{[P('grupoClave')]:'need'}});
+    tarjetasX:[{k:'c4',n:P('tarjetaX'),l:P('tarjetaL'),cd:P('tarjetaCd'),pd:P('tarjetaPd')}],bancos:{bbva:P('banco')},catGrupo:{[P('grupoClave')]:'need'},liqNames:["\"'><img src=x-liqNames>",'Yape'],monedas:[P('monedas'),'$'],modoReg:P('modoReg'),bloquearNeg:P('bloquearNeg'),tcLast:{usd:P('tcLastUsd'),eur:P('tcLastEur'),s:P('tcLastS'),f:P('tcLastF')}});
   m.hor.push({c:P('filaC'),m:99999,f:P('filaF'),k:P('filaK'),src:P('filaSrc'),t:'ant',id:P('filaId')});
   m.fij.push({c:P('fijoC'),m:6,f:'5-nov',k:'x',card:P('fijoCard')});
   m.aho.push({c:P('ahorroC'),m:7,f:'5-nov',k:P('ahorroK'),t:P('ahorroT')});m.ing.push({c:P('ingC'),m:8,f:P('ingF'),imp:P('imp')});m.inv.push({c:P('invC'),m:9,f:'5-nov',k:P('invK')},{c:P('invC'),m:2,f:P('invF'),t:'aj'},{c:P('invC'),m:-1,f:'6-nov',t:'ret',src:P('invSrc')});
