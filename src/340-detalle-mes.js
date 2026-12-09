@@ -40,7 +40,7 @@ function mvList(m,s){
     const sg=out?(v>=0?'−':'+'):(v<0?'−':'');
     if(s==='inv'&&invKind(r)!=='dep'){const aj=invKind(r)==='aj',mx=[r.f?esc(r.f):'',aj?'Cambio de valor':'Retiro',l?esc((l.c||'').trim()):''].filter(Boolean).join(' · ');
       return `<li class="mvx"><span class="mvr"><span class="mvc"><span class="mvn">${esc(invName(r))}</span><span class="mvd">${mx}</span></span><span class="mvm">${v>0?'+':v<0?'−':''}${cu} ${num2(Math.abs(v))}</span></span><button type="button" class="x" data-del="inv" data-i="${i}" aria-label="Quitar movimiento" title="Quitar">×</button></li>`;}
-    return `<li><button type="button" class="mvr" data-edit="${s}" data-i="${i}"><span class="sr">Editar: </span><span class="mvc"><span class="mvn">${esc((r.c||'').trim()||'Sin descripción')}</span>${meta?`<span class="mvd">${meta}</span>`:''}</span><span class="mvm">${sg}${cu} ${num2(Math.abs(v))}</span></button></li>`;}).join('')+'</ul>';
+    return `<li><button type="button" class="mvr" data-edit="${s}" data-i="${i}"><span class="sr">Editar: </span><span class="mvc"><span class="mvn">${out?'<i class="gd" style="background:'+GCOL[GLAB[grupoDe(s,r)]?grupoDe(s,r):'want']+'"></i>':''}${esc((r.c||'').trim()||'Sin descripción')}</span>${meta?`<span class="mvd">${meta}</span>`:''}</span><span class="mvm">${sg}${cu} ${num2(Math.abs(v))}</span></button></li>`;}).join('')+'</ul>';
 }
 /* Resumen del ingreso del mes (solo escritorio, en el hueco de la tarjeta Ingresos): a dónde se fue cada sol que entró. */
 function ingSumInner(m){
@@ -51,10 +51,31 @@ function ingSumInner(m){
     +row('var(--c-fij)','Gastos fijos',D.fij)+row('var(--c-hor)','Gastos cotidianos',D.hor)+row('var(--c-aho)','Ahorro e inversión',ai)+row('var(--line,#ccc)','Disponible',disp)+'</ul>'
     +(D.res<0?'<div class="ms ingneg">Gastaste más de lo que ingresó este mes.</div>':'');
 }
+/* Ficha-resumen de Ingresos, Gastos fijos y Gastos cotidianos (9 dic. 2026): total grande, comparación con el mes pasado y reparto por grupo.
+   Va fuera de .sbody para que se vea aunque la tarjeta esté plegada; el «Total» de abajo se oculta (la ficha lo repite). */
+const GCOL={need:'var(--c-fij)',want:'var(--c-hor)',ai:'var(--c-aho)'};
+function fichaMesInner(m,s){
+  const cur=solesOf(m,s),pv=view>0?(S[year]&&S[year][view-1]):(S[year-1]&&S[year-1][11]),prev=pv?solesOf(pv,s):0;
+  const n=(m[s]||[]).filter(r=>r&&(((r.c||'').trim())||+r.m)).length;
+  const fx={};(m[s]||[]).forEach(r=>{if(r&&r.cur&&r.cur!==curOf(s)&&+r.m)fx[r.cur]=(fx[r.cur]||0)+(+r.m);});
+  const inc=Object.keys(fx).map(c=>c+' '+num2(fx[c])).join(' y ');
+  let chip='';
+  if(cur>0&&prev>0){const p=Math.round((cur-prev)/prev*100),up=p>0;
+    chip=p===0?'<span class="fi-chip">Igual que el mes pasado</span>':'<span class="fi-chip '+(((s==='ing')===up)?'ok':'bad')+(up?' up':' dn')+'">'+Math.abs(p)+'% vs mes pasado</span>';}
+  let bar='',leg='';
+  if(s!=='ing'&&cur>0){const g={need:0,want:0,ai:0};
+    (m[s]||[]).forEach(r=>{if(!r)return;const v=(+r.m||0)*rateC(rowCur(s,r),m);if(v>0){const k=GLAB[grupoDe(s,r)]?grupoDe(s,r):'want';g[k]+=v;}});
+    const ks=['need','want','ai'].filter(k=>g[k]>0);
+    bar='<div class="fi-bar fi-stack" aria-hidden="true">'+ks.map(k=>'<i style="width:'+(g[k]/cur*100).toFixed(1)+'%;background:'+GCOL[k]+'"></i>').join('')+'</div>';
+    leg='<div class="fi-leg">'+ks.map(k=>'<span><b style="background:'+GCOL[k]+'"></b><span>'+GLAB[k]+'</span> <span>'+Math.round(g[k]/cur*100)+'%</span></span>').join('')+'</div>';}
+  return '<div class="fich"><div class="fi-h"><span class="fi-k">Este mes</span>'+chip+'</div><span class="fi-m">'+esc(fmtC(s,sumIn(m,s)))+'</span>'
+    +(curOf(s)!=='S/'?'<div class="fi-s">≈ '+esc(fmt(solesOf(m,s)))+'</div>':'')+(inc?'<div class="fi-s">incluye '+esc(inc)+'</div>':'')+bar+leg
+    +'<div class="fi-f"><span>'+(n===1?'1 movimiento':n+' movimientos')+'</span></div></div>';
+}
 function sec(m,s,title,hue,t,cls,solid){
   if(s==='aho')return ahoCard(m);
   if(s==='inv')return invCard(m,title,hue,cls);
-  if(['ing','fij','hor'].indexOf(s)>=0)return `<section class="card bcard ${cls||''}" data-cid="${s}" style="--h:var(--${hue})">${secHead(s,title,(s==='fij'||s==='hor')?qh(s):'')}<div class="sbody"${isFold(s)?' hidden':''}>${mvList(m,s)}<button type="button" class="b add" data-new="${s}">${ADDL[s]}</button>${s==='ing'?'<div class="ingsum" id="ingsum">'+ingSumInner(m)+'</div>':''}</div><div class="tot"><span>Total</span><span id="t-${s}">S/ 0.00</span></div></section>`;
+  if(['ing','fij','hor'].indexOf(s)>=0)return `<section class="card bcard ${cls||''}" data-cid="${s}" style="--h:var(--${hue})">${secHead(s,title,(s==='fij'||s==='hor')?qh(s):'')}<div class="mvs" id="mvs-${s}">${fichaMesInner(m,s)}</div><div class="sbody"${isFold(s)?' hidden':''}>${mvList(m,s)}<button type="button" class="b add" data-new="${s}">${ADDL[s]}</button>${s==='ing'?'<div class="ingsum" id="ingsum">'+ingSumInner(m)+'</div>':''}</div><div class="tot"><span>Total</span><span id="t-${s}">S/ 0.00</span></div></section>`;
   return `<section class="card bcard ${cls||''}" data-cid="${s}" style="--h:var(--${hue})"><div class="sh${solid?' solid':''}"><i></i><span class="ttl">${title}</span></div><div class="tb"><div class="rw lb${t==='bnk'?'':' r'+t}" style="grid-template-columns:${TPL[t]}">${HEAD[t].map(h=>`<span>${h}</span>`).join('')}</div>${rowsHtml(m,s,t)}</div><button type="button" class="b add" data-add="${s}">+ Agregar fila</button><div class="tot"><span>Total</span><span id="t-${s}">S/ 0.00</span></div></section>`;
 }
 function tasaHtml(a){
@@ -565,6 +586,7 @@ function refreshMonth1(anim){
   const r=document.getElementById('kR');if(r)r.classList.toggle('neg',D.res<0);
   {const p=ahoPos(m);if(p)set('t-inv',fmt(Math.round(invAccts(p[0],p[1]).reduce((a,x)=>a+x.v,0)*100)/100));}
   ['ing','liq','fij','hor'].forEach(s=>{const v=sumIn(m,s);const fx={};(m[s]||[]).forEach(r=>{if(r.cur&&r.cur!==curOf(s)&&+r.m)fx[r.cur]=(fx[r.cur]||0)+(+r.m);});const inc=Object.keys(fx).map(c=>c+' '+num2(fx[c])).join(' y ');set('t-'+s,fmtC(s,v)+(curOf(s)!=='S/'?' ≈ '+fmt(solesOf(m,s)):'')+(inc?' · incluye '+inc:''));});
+  ['ing','fij','hor'].forEach(s=>{const e=document.getElementById('mvs-'+s);if(e)e.innerHTML=fichaMesInner(m,s);});
   CARDS.forEach(k=>{const debt=cardEnding(year,view,k),lim=+(cfg.credito||{})[k]||0,cd=document.getElementById('cd-'+k);set('cd-'+k,fmtC(k,debt));set('ca-'+k,fmtC(k,lim-debt));const cm=document.getElementById('cm-'+k);if(cm)cm.style.width=(lim>0?Math.min(100,Math.max(0,debt/lim*100)):0)+'%';if(cd)cd.classList.toggle('neg',debt>0);const cx=document.getElementById('cper-'+k);if(cx)cx.innerHTML=perTexto(k);const cp=document.getElementById('cp-'+k);if(cp)cp.innerHTML=payInfo(k,view).h;});
   {const dg=document.getElementById('dgbox');if(dg)dg.innerHTML=dgInner(m);}
   {const c=document.getElementById('ciebox');if(c)c.innerHTML=cierreInner(view);}

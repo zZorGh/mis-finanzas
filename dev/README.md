@@ -58,6 +58,7 @@ Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro d
 - `t163` ayuda para quien empieza (botones «?» con explicación y ejemplo; recorrido guiado de 5 paradas desde la bienvenida y Ajustes; celular y escritorio; inglés)
 - `t164` compras en cuotas (formulario con cuotas; deuda con la compra entera; «Por pagar» y «En curso» solo con la cuota del periodo; bloque «Compras en cuotas»; celular; inglés)
 - `t165` aviso «¡Pago listo!» con check al pagar una tarjeta por completo (celular, inglés)
+- `t166` fichas-resumen de Ingresos, Gastos fijos y cotidianos (total, comparación con el mes pasado, reparto por grupo, plegada, inglés)
 
 **Cuentas, tarjetas, ahorro y reportes**
 - `t110` reportes ES/EN · `t115` cuentas de liquidez · `t116` corte y pago · `t117` saldo anterior · `t125` más de 3 tarjetas

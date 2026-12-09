@@ -149,3 +149,11 @@
 .fi-done svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fi-done path{stroke-dasharray:1;stroke-dashoffset:0;animation:fiTick .35s .18s ease-out backwards}
 .fi-done span{animation:fiTxt .3s .22s ease-out backwards}
 @keyframes fiDone{from{transform:scaleX(.3);opacity:0}to{transform:none;opacity:1}}@keyframes fiTick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes fiTxt{from{opacity:0}to{opacity:1}}
+/* Ficha-resumen de Ingresos y gastos del mes */
+.mvs{padding:4px 14px 2px}.mvs .fich{margin:6px 0 4px;border-top:4px solid var(--h)}
+.bcard:has(.mvs)>.tot{display:none}
+.fi-chip.ok.up,.fi-chip.ok.dn{color:var(--accent);border-color:var(--accent)}.fi-chip.bad{color:var(--bad);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.fi-chip.up::before{content:"▲ "}.fi-chip.dn::before{content:"▼ "}
+.fi-stack{display:flex;gap:2px}.fi-stack i{display:block;height:100%;min-width:3px}
+.fi-leg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted);margin:2px 0 4px}.fi-leg b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.gd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
