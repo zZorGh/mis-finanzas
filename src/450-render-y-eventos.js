@@ -284,7 +284,7 @@ function openAtajos(){
 document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||!atajosOn())return;
   const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],[role=radiogroup],[role=tablist],[role=listbox],[role=slider]'))return;
-  if(document.querySelector('#sheet,#cpanel,.authbg,#onbg,#impbg,#tabwarn'))return;
+  if(document.querySelector('#sheet,#ayuda,#tour,#cpanel,.authbg,#onbg,#impbg,#tabwarn'))return;
   const k=e.key;
   if(k==='n'||k==='N'){if(e.repeat)return;e.preventDefault();openSheet(true);const c=document.querySelector('.caplink');if(c)sheetFrom=c;}
   else if(k==='b'||k==='B'){if(e.repeat)return;e.preventDefault();openBuscar();}

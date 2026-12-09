@@ -397,3 +397,13 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Contexto:** con día de corte la app ya calculaba cuánto toca pagar y cuánto va al periodo siguiente, pero no decía de qué fecha a qué fecha iba cada periodo ni qué compras lo formaban.
 
 **Decisión (del dueño):** los periodos salen solos del día de corte (del día siguiente al corte anterior hasta el corte), sin escribir fechas cada mes. En el mes actual la tarjeta muestra dos fichas (el dueño las eligió frente a pestañas o línea de tiempo): el periodo que cerró (total = lo que toca pagar) y el que está en curso (con su fecha de pago). Las compras van escondidas y se quitaron las frases repetidas; los consumos del mes quedan plegados para editarlos. Lo que hace falta para cuadrar el total y no es una compra sale en una línea: «Saldo de antes (menos tus pagos)» o «Pagos y abonos». No hay datos nuevos ni cambios en Supabase. Si un banco mueve el corte según el mes, quedaría pendiente poder escribir las fechas. Prueba: `dev/t161.js`.
+
+## ADR-042 · Ayuda para quien no conoce de finanzas: «?» y recorrido (8 dic. 2026)
+
+**Contexto:** la app asumía vocabulario (corte, línea de crédito, TREA, fondo de emergencia, 50/30/20) y no enseñaba dónde está cada cosa.
+
+**Decisión (del dueño):** primero botones «?» junto a las palabras difíciles, con una explicación corta y un ejemplo; después un recorrido guiado de 5 paradas (dinero de hoy, registrar, tarjetas, ahorros, resumen). El recorrido se ofrece en la bienvenida y en Ajustes, se puede saltar y repetir.
+
+**Alternativas no hechas todavía:** cambiar términos por palabras de todos los días y una sugerencia según el avance; se decidirán tras ver a un tester sin conocimientos usando la app solo.
+
+**Consecuencias:** las explicaciones son texto fijo del producto (no llevan datos de la persona); toda palabra nueva se agrega a `AYUDA` y al diccionario EN. Las explicaciones no sustituyen asesoría financiera.

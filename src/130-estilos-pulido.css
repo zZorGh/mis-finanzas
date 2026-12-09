@@ -129,3 +129,15 @@
 .pdate b{font-weight:600}
 .pdate.urg{display:inline-block;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);border-radius:8px;padding:4px 8px;font-weight:500}
 .cardfields{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.qh{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-12px -8px -12px 0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;vertical-align:middle;position:relative}
+.qh span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:700;opacity:.75;line-height:1}
+.qh:hover span,.qh:focus-visible span{opacity:1}
+.hero-l .qh{margin-left:-6px}.fi-h .qh{margin-left:auto;margin-right:2px}.fi-h .fi-chip{margin-left:0}
+.ayuda .ay-d{margin:4px 0 10px;line-height:1.5}.ayuda .ay-e{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--surface-2);color:var(--muted);line-height:1.45;font-size:14px}
+.ini-tour{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:2px 0 12px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}.ini-tour .ms{flex:1 1 200px}.ini-tour .b{min-height:44px}
+.tour{position:fixed;inset:0;z-index:60}
+.tour-hl{position:fixed;z-index:61;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,14,12,.62);outline:2px solid var(--accent,#fff);pointer-events:none;transition:top .2s,left .2s,width .2s,height .2s}
+.tour-c{position:fixed;z-index:62;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100% - 24px));padding:16px 18px;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+@media (max-width:700px){.tour-c{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.tour-c .tr-n{font-size:12px;color:var(--muted)}.tour-c .tr-t{display:block;font-size:18px;margin:2px 0 4px}.tour-c .tr-d{margin:0 0 12px;line-height:1.5}
+.tour-c .srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tour-c .lnk{margin-left:auto;min-height:44px;padding:0 6px}

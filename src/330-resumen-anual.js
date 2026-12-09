@@ -39,6 +39,7 @@ function viewInicio(){
     <div class="hint">${saldos||compra?(compra?'Tu compra con tarjeta está en su mes. Con tu primer ingreso o gasto verás aquí en qué se va tu dinero.':'Registra tu primer movimiento y aquí verás en qué se va tu dinero.'):'En tres pasos sabrás cuánto tienes y en qué se va tu dinero.'}</div></section>
   <section class="welcome card"><div class="ini-h"><h2>Tus primeros pasos</h2><span class="ms">${n} de 3 listos</span></div>
     <ol class="ini-p">${pasos.map((p,k)=>'<li class="'+(p[0]?'ok':k===sig?'sig':'')+'"><i aria-hidden="true">'+(p[0]?'✓':k+1)+'</i><div><b>'+p[1]+'</b><span class="ms">'+(p[0]?'Listo':p[2])+'</span></div>'+(p[0]?'':'<button type="button" class="b'+(k===sig?' p':'')+'" '+p[4]+'>'+p[3]+'</button>')+'</li>').join('')}</ol></section>
+  <div class="ini-tour"><span class="ms">¿Prefieres que te muestre la app antes de empezar?</span><button type="button" class="b" data-tour="1">Dar un recorrido de 1 minuto</button></div>
   <section class="card ini-v"><h2 class="ttl">Lo que verás aquí</h2><ul>${[['--c-hor','En qué se va tu dinero','Necesidades, deseos y ahorro, por concepto.'],['--c-ing','Cómo va cada mes','Lo que entró, lo que gastaste y lo que ahorraste.'],['--c-aho','Tu fondo de emergencia','Cuánto llevas y cuánto te falta.'],['--c-inv','Tu año completo','Este año contra el anterior, en un reporte que puedes descargar.']].map(x=>'<li><i style="background:var('+x[0]+')" aria-hidden="true"></i><div><b>'+x[1]+'</b><span class="ms">'+x[2]+'</span></div></li>').join('')}</ul></section>
   <section class="card ini-f"><div><b>¿Ya llevas tus gastos en otro lado?</b><span class="ms">Sube el archivo de tu banco (CSV o Excel) y elige qué guardar.</span></div><div class="qa"><button type="button" class="b" data-ini="imp">Importar del banco</button><button type="button" class="b" data-goto="ajustes">Abrir ajustes</button></div></section>
   <section class="card ini-c" role="status" hidden><b>Trayendo los datos de tu cuenta…</b></section>
@@ -120,7 +121,7 @@ function viewResumen(){
     ${any?'<div class="acts"><button type="button" data-act="buscar" aria-haspopup="dialog">Buscar movimientos</button><button type="button" data-act="rep">Descargar reporte (PDF o Excel)</button></div>':''}
   </section>
   <div class="board" id="board"${poco?' data-poco=""':''}>
-  <section class="card bcard" data-cid="rf"><div class="cb"><h2 class="ttl">Fondo de emergencia</h2>
+  <section class="card bcard" data-cid="rf"><div class="cb"><h2 class="ttl">Fondo de emergencia</h2>${qh('fondo')}
     ${meta>0?`<div class="fond"><b>${Math.round(prog*100)}%</b><span class="ms">${fe?fmt(fsal)+' de tu meta de '+fmt(meta)+(avg>0?' (≈ '+String(Math.round(meta/avg*10)/10)+' meses de gastos fijos)':''):fmt(saldo)+' ahorrados de una meta de '+fmt(meta)+' ('+cfg.meses+' meses de gastos fijos)'}</span></div><div class="meter" role="img" aria-label="Avance del fondo de emergencia"><div style="width:${Math.min(100,prog*100)}%"></div></div><div class="ms" style="margin-top:8px">${fondoPlan(meta,fsal)}</div>${prog<1?`<label class="fld" style="margin-top:10px;max-width:220px">Fecha para llegar a la meta<input type="month" data-cfgt="fondoMes" value="${esc(cfg.fondoMes||'')}"></label>`:''}`:emp('Carga tus gastos fijos para calcular la meta del fondo.')}
   </div></section>
   <div class="kpis bcard bare" data-cid="rk">${poco&&any?kpis():`${kp('Gastado en el año',fmt(gas),'Fijos más cotidianos')}${kp('Ahorro neto del año',(aho>0?'+':'')+fmt(aho),aho<0?'Sacaste más de lo que guardaste':'Lo que creció tu ahorro')}${invKp()}${kp('Mejor mes de ahorro',bi>=0?MES[bi]:'Sin datos',bi>=0?pct(bp)+' del ingreso':'')}`}</div>
@@ -145,6 +146,9 @@ ${poco&&poco.luego.length?`<section class="card bcard" data-cid="lg"><div class=
 /* Ajustes: pantalla propia, fuera del Resumen. */
 function viewAjustes(){
   const tarjetas=`
+  <section class="card ajc w4"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Ayuda</h3>
+    <div class="skins"><span class="sk-l">Un paseo de 1 minuto por la app</span><button type="button" class="b" data-tour="1">Ver el recorrido</button></div>
+    <div class="ms">Las palabras con este <b>?</b> a su lado se explican al tocarlas.</div></div></div></section>
   <section class="card ajc w4"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Apariencia</h3>
     <div class="skins" role="group" aria-label="Estilo de la app"><span class="sk-l">Estilo de la app</span>${[['original','Original'],['cuadre','Cuadre'],['escalon','Escalón']].map(a=>`<button type="button" class="b" data-skin-set="${a[0]}" aria-pressed="${document.documentElement.dataset.skin===a[0]}">${a[1]}</button>`).join('')}</div>
     <div class="skins" role="group" aria-label="Tema de color"><span class="sk-l">Tema de color</span>${(()=>{const t=document.documentElement.dataset.theme||'sys';return [['light','Claro'],['dark','Oscuro'],['sys','Del sistema']].map(a=>`<button type="button" class="b" data-tema-set="${a[0]}" aria-pressed="${t===a[0]}">${a[1]}</button>`).join('');})()}</div>
