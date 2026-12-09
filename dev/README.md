@@ -53,6 +53,7 @@ Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro d
 - `t158` acciones por cuenta en Ahorros e Inversiones (aportar, quitar con deshacer, depositar, retirar, ajustar)
 - `t159` un solo fondo de emergencia (la meta «Fondo de emergencia» manda; avance de metas con tope en lo ahorrado)
 - `t160` sello «Cuadra» (se gana cuadrando todas las cuentas; deshacer, saldo a mano y primera vez lo quitan; inglés; contraste)
+- `t161` periodos de la tarjeta (cerrado y en curso con sus compras; el total cuadra con lo que toca pagar; pagos; día del corte; concepto como texto; inglés)
 
 **Cuentas, tarjetas, ahorro y reportes**
 - `t110` reportes ES/EN · `t115` cuentas de liquidez · `t116` corte y pago · `t117` saldo anterior · `t125` más de 3 tarjetas

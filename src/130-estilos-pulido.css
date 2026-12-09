@@ -102,6 +102,10 @@
 .liq .liq-list{flex:1;display:flex;flex-direction:column;justify-content:space-around}
 .liq .liq-rows{flex:1}
 .cardpd .stl{display:block;margin-top:2px}
+.ciclo{margin-top:2px}.ciclo summary{cursor:pointer;color:var(--muted);padding:5px 0}
+.ciclo ul{list-style:none;margin:0 0 6px;padding:0}.ciclo li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid var(--line)}
+.ciclo .cf{flex:0 0 3.6em;color:var(--muted);white-space:nowrap}.ciclo .cc{flex:1;min-width:0;overflow-wrap:anywhere}.ciclo li b{white-space:nowrap;font-weight:500}
+.ciclo .cdif .cc{color:var(--muted)}.ciclo .ctot .cc,.ciclo .ctot b{font-weight:700}
 .cardpd{font-size:13px;margin:2px 0 4px}
 .pdate b{font-weight:600}
 .pdate.urg{display:inline-block;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);border-radius:8px;padding:4px 8px;font-weight:500}

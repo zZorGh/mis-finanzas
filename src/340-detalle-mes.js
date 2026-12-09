@@ -109,19 +109,37 @@ function invCard(m,title,hue,cls){
 function cardStmt(k){
   const cd=+((cfg.corteDia||{})[k])||0;if(!cd)return null;
   const y0=now.getFullYear(),mi=now.getMonth(),t0=new Date(y0,mi,now.getDate()),dim=(y,mo)=>new Date(y,mo+1,0).getDate();
-  const cutOf=(y,mo)=>new Date(y,mo,Math.min(cd,dim(y,mo)));
-  let cut=cutOf(y0,mi);if(cut>t0)cut=mi?cutOf(y0,mi-1):cutOf(y0-1,11);
-  let next=0;
-  [[cut.getFullYear(),cut.getMonth()],[y0,mi]].filter((p,j,a)=>j===0||p[0]!==a[0][0]||p[1]!==a[0][1]).forEach(([y,mo])=>{
+  const cutOf=(y,mo)=>{const p=new Date(y,mo,1);return new Date(p.getFullYear(),p.getMonth(),Math.min(cd,dim(p.getFullYear(),p.getMonth())));};
+  let cut=cutOf(y0,mi);if(cut>t0)cut=cutOf(y0,mi-1);
+  /* Los dos periodos: el que cerró (después del corte anterior hasta el último) y el que está en curso (hasta el siguiente corte) */
+  const prev=cutOf(cut.getFullYear(),cut.getMonth()-1),sig=cutOf(cut.getFullYear(),cut.getMonth()+1);
+  const dia=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  const cerr=[],curso=[];let next=0;
+  [[prev.getFullYear(),prev.getMonth()],[cut.getFullYear(),cut.getMonth()],[y0,mi]].filter((p,j,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===j).forEach(([y,mo])=>{
     const m=(S[String(y)]||[])[mo];if(!m)return;
-    (m[k]||[]).forEach(r=>{const dt=dayDate(y,mo,r.f);if(dt&&dt>cut&&(+r.m||0)>0)next+=(+r.m)*rateC(rowCur(k,r),m)/rate(k,m);});});
+    (m[k]||[]).forEach(r=>{const dt=dayDate(y,mo,r.f),v=(+r.m||0)*rateC(rowCur(k,r),m)/rate(k,m);if(!v)return;
+      const x={d:dt,c:String(r.c||'').trim(),v};
+      if(dt&&dt>cut){if(v>0){next+=v;curso.push(x);}}
+      else if(dt?dt>prev:(y===y0&&mo===mi)||(y===cut.getFullYear()&&mo===cut.getMonth()))cerr.push(x);});});
+  const orden=(a,b)=>(a.d?+a.d:0)-(b.d?+b.d:0);cerr.sort(orden);curso.sort(orden);
   const D=cardEnding(String(y0),mi,k),due=Math.max(0,Math.round(Math.min(D,D-next)*100)/100);
   next=Math.round(Math.min(Math.max(0,next),Math.max(0,D))*100)/100;
-  const pd=+((cfg.pagoDia||{})[k])||0;let dueDate=null,dl=null;
-  if(pd){let c=new Date(cut.getFullYear(),cut.getMonth(),Math.min(pd,dim(cut.getFullYear(),cut.getMonth())));
-    if(c<=cut){const ny=cut.getMonth()===11?cut.getFullYear()+1:cut.getFullYear(),nm=(cut.getMonth()+1)%12;c=new Date(ny,nm,Math.min(pd,dim(ny,nm)));}
-    dueDate=c;dl=Math.round((c-t0)/864e5);}
-  return{cut,due,next,debt:D,dueDate,dl};
+  const pd=+((cfg.pagoDia||{})[k])||0;
+  /* La fecha de pago de un corte es el primer día de pago después de él */
+  const pagoDe=c=>{if(!pd)return null;let f=new Date(c.getFullYear(),c.getMonth(),Math.min(pd,dim(c.getFullYear(),c.getMonth())));
+    if(f<=c){const p=new Date(c.getFullYear(),c.getMonth()+1,1);f=new Date(p.getFullYear(),p.getMonth(),Math.min(pd,dim(p.getFullYear(),p.getMonth())));}return f;};
+  const dueDate=pagoDe(cut),dl=dueDate?Math.round((dueDate-t0)/864e5):null;
+  return{cut,due,next,debt:D,dueDate,dl,per:{ini:dia(prev),fin:cut,filas:cerr},curso:{ini:dia(cut),fin:sig,filas:curso,pago:pagoDe(sig)}};
+}
+/* Detalle de un periodo: sus compras y, si hace falta, una línea con la diferencia para que sume lo que se muestra */
+function cicloHTML(k,titulo,extra,filas,total){
+  const dif=Math.round((total-filas.reduce((a,x)=>a+x.v,0))*100)/100;
+  if(!filas.length&&Math.abs(dif)<.005)return '';
+  const li=(f,c,v,cls)=>'<li'+(cls?' class="'+cls+'"':'')+'><span class="cf">'+f+'</span>'+c+'<b data-notr>'+esc(fmtC(k,v))+'</b></li>';
+  return '<details class="ciclo"><summary><span>'+titulo+'</span>'+(extra?' · <span>'+extra+'</span>':'')+'</summary><ul>'
+    +filas.map(x=>li(x.d?x.d.getDate()+' '+ABR[x.d.getMonth()].toLowerCase():'—',x.c?'<span class="cc" data-notr>'+esc(x.c)+'</span>':'<span class="cc">Sin concepto</span>',x.v)).join('')
+    +(Math.abs(dif)>=.005?li('',dif>0?'<span class="cc">Saldo de antes (menos tus pagos)</span>':'<span class="cc">Pagos y abonos</span>',dif,'cdif'):'')
+    +'<li class="ctot"><span class="cf"></span><span class="cc">Total del periodo</span><b data-notr>'+esc(fmtC(k,total))+'</b></li></ul></details>';
 }
 const stmtNow=(k,y,i)=>(String(y)===String(now.getFullYear())&&+i===now.getMonth())?cardStmt(k):null;
 const fechaL=x=>x.getDate()+' de '+MES[x.getMonth()].toLowerCase();
@@ -136,7 +154,9 @@ function payInfo(k,i){
     if(st.dueDate){const dl=st.dl,cuando=dl===0?'hoy':dl===1?'mañana':dl>0?'en '+dl+' días':dl===-1?'venció hace 1 día':'venció hace '+(-dl)+' días',urg=st.due>0&&dl<=5;
       h+='<span class="pdate'+(urg?' urg':'')+'">Fecha de pago: <b>'+fechaL(st.dueDate)+'</b> · '+cuando+'</span>';}
     h+='<span class="ms stl">'+(st.due>0.004?'Corte del '+fechaL(st.cut)+' · A pagar este periodo: '+fmtC(k,st.due):'Corte del '+fechaL(st.cut)+': sin saldo por pagar.')+'</span>';
+    h+=cicloHTML(k,'Periodo del '+fechaL(st.per.ini)+' al '+fechaL(st.per.fin),'',st.per.filas,st.due);
     if(st.next>0.004)h+='<span class="ms stl">Desde el corte llevas '+fmtC(k,st.next)+': va al siguiente periodo.</span>';
+    h+=cicloHTML(k,'En curso: del '+fechaL(st.curso.ini)+' al '+fechaL(st.curso.fin),st.curso.pago?'se paga el '+fechaL(st.curso.pago):'',st.curso.filas,st.next);
     return {h};
   }
   const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());

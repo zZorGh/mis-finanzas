@@ -391,3 +391,9 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Contexto:** el avance de cada meta es lo que le asignaste al depositar; un retiro sin meta no se le resta a ninguna. Con ADR-038 cada meta tenía tope en el saldo, pero la suma de todas podía pasarlo (p. ej. fondo S/ 5,000 + viaje S/ 800 con S/ 5,000 ahorrados).
 
 **Decisión:** si lo asignado a todas las metas suma más que el saldo ahorrado, lo ahorrado se reparte en proporción a lo asignado a cada una (la meta del fondo de emergencia incluida), y «Metas de ahorro» lo explica en una línea. Si cabe, cada meta muestra lo suyo, sin aviso. Se eligió la proporción porque no exige preguntar de qué meta salió cada retiro viejo; si un día se pide, el siguiente paso sería elegir la meta al retirar. Prueba: `dev/t159.js`.
+
+## ADR-041 · La tarjeta muestra sus periodos y las compras de cada uno (8 dic. 2026)
+
+**Contexto:** con día de corte la app ya calculaba cuánto toca pagar y cuánto va al periodo siguiente, pero no decía de qué fecha a qué fecha iba cada periodo ni qué compras lo formaban.
+
+**Decisión (del dueño):** los periodos salen solos del día de corte (del día siguiente al corte anterior hasta el corte), sin escribir fechas cada mes. En el mes actual la tarjeta muestra dos desplegables: el periodo que cerró (total = lo que toca pagar) y el que está en curso (con su fecha de pago). Lo que hace falta para cuadrar el total y no es una compra sale en una línea: «Saldo de antes (menos tus pagos)» o «Pagos y abonos». No hay datos nuevos ni cambios en Supabase. Si un banco mueve el corte según el mes, quedaría pendiente poder escribir las fechas. Prueba: `dev/t161.js`.

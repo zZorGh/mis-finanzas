@@ -64,7 +64,7 @@ const deuda=p=>p.evaluate(()=>(document.getElementById('cd-bbva')||{}).textConte
   T('escribir el día de corte lo guarda en la configuración y recalcula',(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).cfg.corteDia,K)||{}).bbva===15&&/Corte del 15 de noviembre/.test(await info(p)));
   await p.context().close();
   p=await nueva(b,{lang:'en'});t=await info(p);
-  T('en inglés se traduce',/Cut-off on 15 de noviembre|Cut-off on 15/.test(t)&&/Due this period: S\/ 330\.00/.test(t)&&/goes to the next period/.test(t)&&/You pay BBVA in 3 days: you owe S\/ 330\.00 from the/.test(await p.evaluate(()=>(document.querySelector('.avcard')||{innerText:''}).innerText)));await p.context().close();
+  T('en inglés se traduce',/Cut-off on Nov 15/.test(t)&&/Due this period: S\/ 330\.00/.test(t)&&/goes to the next period/.test(t)&&/You pay BBVA in 3 days: you owe S\/ 330\.00 from the/.test(await p.evaluate(()=>(document.querySelector('.avcard')||{innerText:''}).innerText)));await p.context().close();
   p=await nueva(b,{w:390});t=await info(p);
   T('en celular el estado de cuenta no desborda',!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)));await p.context().close();
   console.log('Total '+(ok+bad)+' ok '+ok+' fallas '+bad);await b.close();process.exit(bad?1:0);
