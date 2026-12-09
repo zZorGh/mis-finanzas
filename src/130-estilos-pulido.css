@@ -157,3 +157,4 @@
 .fi-stack{display:flex;gap:2px}.fi-stack i{display:block;height:100%;min-width:3px}
 .fi-leg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted);margin:2px 0 4px}.fi-leg b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .gd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.fi-done.ya,.fi-done.ya path,.fi-done.ya span{animation:none}

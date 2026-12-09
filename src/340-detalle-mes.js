@@ -58,16 +58,16 @@ function fichaMesInner(m,s){
   const cur=solesOf(m,s),pv=view>0?(S[year]&&S[year][view-1]):(S[year-1]&&S[year-1][11]),prev=pv?solesOf(pv,s):0;
   const n=(m[s]||[]).filter(r=>r&&(((r.c||'').trim())||+r.m)).length;
   const fx={};(m[s]||[]).forEach(r=>{if(r&&r.cur&&r.cur!==curOf(s)&&+r.m)fx[r.cur]=(fx[r.cur]||0)+(+r.m);});
-  const inc=Object.keys(fx).map(c=>c+' '+num2(fx[c])).join(' y ');
+  const inc=Object.keys(fx).map(c=>c+' '+num2(fx[c])).join(', ');
   let chip='';
   if(cur>0&&prev>0){const p=Math.round((cur-prev)/prev*100),up=p>0;
-    chip=p===0?'<span class="fi-chip">Igual que el mes pasado</span>':'<span class="fi-chip '+(((s==='ing')===up)?'ok':'bad')+(up?' up':' dn')+'">'+Math.abs(p)+'% vs mes pasado</span>';}
+    chip=p===0?'<span class="fi-chip">'+(Math.abs(cur-prev)<0.005?'Igual que el mes pasado':'Casi igual que el mes pasado')+'</span>':'<span class="fi-chip '+(((s==='ing')===up)?'ok':'bad')+(up?' up':' dn')+'">'+Math.abs(p)+(up?'% más que el mes pasado':'% menos que el mes pasado')+'</span>';}
   let bar='',leg='';
   if(s!=='ing'&&cur>0){const g={need:0,want:0,ai:0};
     (m[s]||[]).forEach(r=>{if(!r)return;const v=(+r.m||0)*rateC(rowCur(s,r),m);if(v>0){const k=GLAB[grupoDe(s,r)]?grupoDe(s,r):'want';g[k]+=v;}});
-    const ks=['need','want','ai'].filter(k=>g[k]>0);
-    bar='<div class="fi-bar fi-stack" aria-hidden="true">'+ks.map(k=>'<i style="width:'+(g[k]/cur*100).toFixed(1)+'%;background:'+GCOL[k]+'"></i>').join('')+'</div>';
-    leg='<div class="fi-leg">'+ks.map(k=>'<span><b style="background:'+GCOL[k]+'"></b><span>'+GLAB[k]+'</span> <span>'+Math.round(g[k]/cur*100)+'%</span></span>').join('')+'</div>';}
+    const ks=['need','want','ai'].filter(k=>g[k]>0),gs=g.need+g.want+g.ai;
+    bar='<div class="fi-bar fi-stack" aria-hidden="true">'+ks.map(k=>'<i style="width:'+(g[k]/gs*100).toFixed(1)+'%;background:'+GCOL[k]+'"></i>').join('')+'</div>';
+    leg='<div class="fi-leg">'+ks.map(k=>'<span><b style="background:'+GCOL[k]+'"></b><span>'+GLAB[k]+'</span> <span>'+Math.round(g[k]/gs*100)+'%</span></span>').join('')+'</div>';}
   return '<div class="fich"><div class="fi-h"><span class="fi-k">Este mes</span>'+chip+'</div><span class="fi-m">'+esc(fmtC(s,sumIn(m,s)))+'</span>'
     +(curOf(s)!=='S/'?'<div class="fi-s">≈ '+esc(fmt(solesOf(m,s)))+'</div>':'')+(inc?'<div class="fi-s">incluye '+esc(inc)+'</div>':'')+bar+leg
     +'<div class="fi-f"><span>'+(n===1?'1 movimiento':n+' movimientos')+'</span></div></div>';
@@ -193,20 +193,20 @@ function cicloHTML(k,id,filas,total){
 /* Las dos fichas de la tarjeta: lo que toca pagar (periodo cerrado) y lo que va corriendo (periodo en curso) */
 /* Tras pagar la tarjeta por completo, la ficha muestra un instante «¡Pago listo!» (sin ruedita: anotar un pago no tiene espera) */
 let pagoOk=null;
-const HECHO='<div class="fi-done" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg><span>¡Pago listo!</span></div>';
+const HECHO='<div class="fi-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg><span>¡Pago listo!</span></div>';
 function fichaHTML(k,o){
   return '<div class="fich '+o.cls+'"><div class="fi-h"><b class="fi-k">'+o.titulo+'</b>'+(o.cls.indexOf('fi-pagar')>=0?qh('corte'):'')+''+(o.chip?'<span class="fi-chip">'+o.chip+'</span>':'')+'</div>'
     +'<b class="fi-m" data-notr>'+esc(fmtC(k,o.monto))+'</b>'+(o.sub?'<div class="fi-s">'+o.sub+'</div>':'')
     +'<div class="fi-bar" aria-hidden="true"><i style="width:'+o.pct+'%"></i></div>'
     +'<div class="fi-f"><span><span class="sr">Periodo desde </span><span>'+corta(o.ini)+'</span></span><span><span>Corte</span> <span>'+corta(o.fin)+'</span></span></div>'
     +cicloHTML(k,o.id,o.filas,o.monto)
-    +(o.pagar?'<button type="button" class="b p fi-pay" data-act="pagar" data-card="'+k+'">Pagar '+esc(fmtC(k,o.monto))+'</button>':(o.ok?HECHO:''))+'</div>';
+    +(o.pagar?'<button type="button" class="b p fi-pay" data-act="pagar" data-card="'+k+'">Pagar '+esc(fmtC(k,o.monto))+'</button>':(o.ok?(Date.now()-pagoOk.t<700?HECHO:HECHO.replace('fi-done','fi-done ya')):''))+'</div>';
 }
 function fichasHTML(k,st){
   const hay=st.due>0.004,dl=st.dl,t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const cuando=dl===0?'hoy':dl===1?'mañana':dl>0?'en '+dl+' días':dl===-1?'venció hace 1 día':'venció hace '+(-dl)+' días';
   const faltan=Math.round((st.curso.fin-t0)/864e5),largo=Math.round((st.curso.fin-st.curso.ini)/864e5)+1;
-  return fichaHTML(k,{id:'p',cls:'fi-pagar'+(!hay?' ok':st.dueDate&&dl<=5?' urg':''),titulo:'Por pagar',pagar:hay,ok:!hay&&!!pagoOk&&pagoOk.k===k&&Date.now()-pagoOk.t<10000,
+  return fichaHTML(k,{id:'p',cls:'fi-pagar'+(!hay?' ok':st.dueDate&&dl<=5?' urg':''),titulo:'Por pagar',pagar:hay,ok:!hay&&!!pagoOk&&pagoOk.k===k&&pagoOk.yr===String(year)&&pagoOk.mo===+view&&Date.now()-pagoOk.t<10000,
       chip:!hay?'Al día':st.dueDate?cuando:'',monto:st.due,
       sub:!hay?'Sin saldo por pagar':st.dueDate?'Paga hasta el '+fechaL(st.dueDate):'',pct:100,ini:st.per.ini,fin:st.per.fin,filas:st.per.filas})
     +fichaHTML(k,{id:'c',cls:'fi-curso',titulo:'En curso',chip:faltan<=0?'corta hoy':faltan===1?'corta mañana':'corta en '+faltan+' días',monto:st.next,

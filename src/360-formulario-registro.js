@@ -484,7 +484,7 @@ function saveSheet(more){
   /* Se guarda el grupo; al editar sin cambiarlo se conserva la palabra que ya tenía la fila */
   if(gasto)ent.cat=(ent.k0!==undefined&&(catG(ent.k0)||(ent.t==='fij'?'need':'want'))===grpSel())?ent.k0:GNOM[grpSel()];
   const editing=!!ent.edit;if(editing)delMov(S[ent.edit.yr][ent.edit.mo],ent.edit.s,ent.edit.i);
-  const hBefore=dv(m).hor;let u,msg;if(pago&&!editing)pagoOk={k:ent.card,t:Date.now()};
+  const hBefore=dv(m).hor;let u,msg;if(pago&&!editing)pagoOk={k:ent.card,t:Date.now(),yr:String(ent.yr),mo:mo};
   const withCur=o=>{const c=ent.cur;if(c&&c!==curOf(o.sec))o.r.cur=c;return o;};
   if(t==='aho'){
     const r0=ahoDo({yr:ent.yr,mo,ax:ent.ax||'dep',from:ent.from,to:ent.to,amt,desc,fch,goal:ent.g,src:ent.src,cur:ent.cur});
