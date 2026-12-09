@@ -170,19 +170,22 @@ function cicloHTML(k,id,filas,total){
     +'<li class="ctot"><span class="cf"></span><span class="cc">Total del periodo</span><b data-notr>'+esc(fmtC(k,total))+'</b></li></ul></details>';
 }
 /* Las dos fichas de la tarjeta: lo que toca pagar (periodo cerrado) y lo que va corriendo (periodo en curso) */
+/* Tras pagar la tarjeta por completo, la ficha muestra un instante «¡Pago listo!» (sin ruedita: anotar un pago no tiene espera) */
+let pagoOk=null;
+const HECHO='<div class="fi-done" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg><span>¡Pago listo!</span></div>';
 function fichaHTML(k,o){
   return '<div class="fich '+o.cls+'"><div class="fi-h"><b class="fi-k">'+o.titulo+'</b>'+(o.cls.indexOf('fi-pagar')>=0?qh('corte'):'')+''+(o.chip?'<span class="fi-chip">'+o.chip+'</span>':'')+'</div>'
     +'<b class="fi-m" data-notr>'+esc(fmtC(k,o.monto))+'</b>'+(o.sub?'<div class="fi-s">'+o.sub+'</div>':'')
     +'<div class="fi-bar" aria-hidden="true"><i style="width:'+o.pct+'%"></i></div>'
     +'<div class="fi-f"><span><span class="sr">Periodo desde </span><span>'+corta(o.ini)+'</span></span><span><span>Corte</span> <span>'+corta(o.fin)+'</span></span></div>'
     +cicloHTML(k,o.id,o.filas,o.monto)
-    +(o.pagar?'<button type="button" class="b p fi-pay" data-act="pagar" data-card="'+k+'">Pagar '+esc(fmtC(k,o.monto))+'</button>':'')+'</div>';
+    +(o.pagar?'<button type="button" class="b p fi-pay" data-act="pagar" data-card="'+k+'">Pagar '+esc(fmtC(k,o.monto))+'</button>':(o.ok?HECHO:''))+'</div>';
 }
 function fichasHTML(k,st){
   const hay=st.due>0.004,dl=st.dl,t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const cuando=dl===0?'hoy':dl===1?'mañana':dl>0?'en '+dl+' días':dl===-1?'venció hace 1 día':'venció hace '+(-dl)+' días';
   const faltan=Math.round((st.curso.fin-t0)/864e5),largo=Math.round((st.curso.fin-st.curso.ini)/864e5)+1;
-  return fichaHTML(k,{id:'p',cls:'fi-pagar'+(!hay?' ok':st.dueDate&&dl<=5?' urg':''),titulo:'Por pagar',pagar:hay,
+  return fichaHTML(k,{id:'p',cls:'fi-pagar'+(!hay?' ok':st.dueDate&&dl<=5?' urg':''),titulo:'Por pagar',pagar:hay,ok:!hay&&!!pagoOk&&pagoOk.k===k&&Date.now()-pagoOk.t<10000,
       chip:!hay?'Al día':st.dueDate?cuando:'',monto:st.due,
       sub:!hay?'Sin saldo por pagar':st.dueDate?'Paga hasta el '+fechaL(st.dueDate):'',pct:100,ini:st.per.ini,fin:st.per.fin,filas:st.per.filas})
     +fichaHTML(k,{id:'c',cls:'fi-curso',titulo:'En curso',chip:faltan<=0?'corta hoy':faltan===1?'corta mañana':'corta en '+faltan+' días',monto:st.next,
