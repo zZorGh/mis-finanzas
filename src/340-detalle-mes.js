@@ -121,7 +121,8 @@ function cardStmt(k){
       const x={d:dt,c:String(r.c||'').trim(),v};
       if(dt&&dt>cut){if(v>0){next+=v;curso.push(x);}}
       else if(dt?dt>prev:(y===y0&&mo===mi)||(y===cut.getFullYear()&&mo===cut.getMonth()))cerr.push(x);});});
-  const orden=(a,b)=>(a.d?+a.d:0)-(b.d?+b.d:0);cerr.sort(orden);curso.sort(orden);
+  /* Lo más nuevo arriba; lo que no tiene día, al final. Del mismo día, primero lo último anotado */
+  const orden=(a,b)=>(b.d?+b.d:0)-(a.d?+a.d:0);cerr.reverse().sort(orden);curso.reverse().sort(orden);
   const D=cardEnding(String(y0),mi,k),due=Math.max(0,Math.round(Math.min(D,D-next)*100)/100);
   next=Math.round(Math.min(Math.max(0,next),Math.max(0,D))*100)/100;
   const pd=+((cfg.pagoDia||{})[k])||0;
