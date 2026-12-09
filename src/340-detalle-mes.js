@@ -167,10 +167,10 @@ function cardStmt(k){
   const orden=(a,b)=>(b.d?+b.d:0)-(a.d?+a.d:0);cerr.reverse().sort(orden);curso.reverse().sort(orden);
   const D=cardEnding(String(y0),mi,k),due=Math.max(0,Math.round((D-next-fut)*100)/100);
   next=Math.round(Math.min(Math.max(0,next),Math.max(0,D-fut))*100)/100;fut=Math.round(Math.max(0,Math.min(fut,Math.max(0,D)))*100)/100;
-  const pd=+((cfg.pagoDia||{})[k])||0;
-  /* La fecha de pago de un corte es el primer día de pago después de él */
+  const pd=+((cfg.pagoDia||{})[k])||0,psig=!!(cfg.pagoSig||{})[k];
+  /* La fecha de pago de un corte es el primer día de pago después de él; con «mes siguiente» (pagoSig) siempre cae el mes que sigue al corte */
   const pagoDe=c=>{if(!pd)return null;let f=new Date(c.getFullYear(),c.getMonth(),Math.min(pd,dim(c.getFullYear(),c.getMonth())));
-    if(f<=c){const p=new Date(c.getFullYear(),c.getMonth()+1,1);f=new Date(p.getFullYear(),p.getMonth(),Math.min(pd,dim(p.getFullYear(),p.getMonth())));}return f;};
+    if(f<=c||psig){const p=new Date(c.getFullYear(),c.getMonth()+1,1);f=new Date(p.getFullYear(),p.getMonth(),Math.min(pd,dim(p.getFullYear(),p.getMonth())));}return f;};
   const dueDate=pagoDe(cut),dl=dueDate?Math.round((dueDate-t0)/864e5):null;
   return{cut,due,next,fut,debt:D,dueDate,dl,per:{ini:dia(prev),fin:cut,filas:cerr},curso:{ini:dia(cut),fin:sig,filas:curso,pago:pagoDe(sig)}};
 }
@@ -244,7 +244,7 @@ function payInfo0(k,i){
 function perTexto(k){
   const cd=+((cfg.corteDia||{})[k])||0,pd=+((cfg.pagoDia||{})[k])||0;if(!cd)return '';
   const a=cd>=31?'<span>Tu periodo va del 1 al último día de cada mes.</span>':'<span>Tu periodo va del '+(cd+1)+' de un mes al '+cd+' del siguiente.</span>';
-  return a+(pd?' <span>'+(pd>cd?'Pagas el '+pd+' de ese mismo mes, después del corte.':'Pagas el '+pd+' del mes que sigue al corte.')+'</span>':'');
+  return a+(pd?' <span>'+(pd>cd&&!(cfg.pagoSig||{})[k]?'Pagas el '+pd+' de ese mismo mes, después del corte.':'Pagas el '+pd+' del mes que sigue al corte.')+'</span>':'');
 }
 /* Con fichas, la lista de consumos del mes queda plegada: sirve para editarlos y no repite lo que ya se ve */
 function consumosHTML(m,k,plegar){
@@ -258,7 +258,7 @@ function cardSec(i,k){
     <div class="cardtop"><div><div class="ms">Debes</div><b class="carddebt${debt>0?' neg':''}" id="cd-${k}">${fmtC(k,debt)}</b></div><div style="text-align:right"><div class="ms">Disponible ${qh('linea')}</div><b class="cardav" id="ca-${k}">${fmtC(k,av)}</b></div></div>
     <div class="meter cardmeter" aria-hidden="true"><div id="cm-${k}" style="width:${lim>0?Math.min(100,Math.max(0,debt/lim*100)):0}%;background:var(--h-${k})"></div></div>
     <div class="cardpd" id="cp-${k}">${pi.h}</div>
-    <details class="cardcfg"${lim>0?'':' open'}><summary>Saldo anterior, línea, corte y pago</summary><div class="cardfields"><label class="fld">Saldo anterior<input type="number" step="10" data-copen="${k}" value="${open||''}" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior de ${name}"></label><label class="fld">Línea de crédito<input type="number" step="50" data-credito="${k}" value="${lim||''}" placeholder="0.00" inputmode="decimal" aria-label="Línea de crédito de ${name}"></label><label class="fld">Día de corte<input type="number" min="1" max="31" step="1" data-cortedia="${k}" value="${(cfg.corteDia||{})[k]||''}" placeholder="Ej. 20" inputmode="numeric" aria-label="Día de corte de ${name}"></label><label class="fld">Día de pago<input type="number" min="1" max="31" step="1" data-pagodia="${k}" value="${(cfg.pagoDia||{})[k]||''}" placeholder="Ej. 15" inputmode="numeric" aria-label="Día de pago de ${name}"></label></div><div class="ms cper" id="cper-${k}">${perTexto(k)}</div></details>
+    <details class="cardcfg"${lim>0?'':' open'}><summary>Saldo anterior, línea, corte y pago</summary><div class="cardfields"><label class="fld">Saldo anterior<input type="number" step="10" data-copen="${k}" value="${open||''}" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior de ${name}"></label><label class="fld">Línea de crédito<input type="number" step="50" data-credito="${k}" value="${lim||''}" placeholder="0.00" inputmode="decimal" aria-label="Línea de crédito de ${name}"></label><label class="fld">Día de corte<input type="number" min="1" max="31" step="1" data-cortedia="${k}" value="${(cfg.corteDia||{})[k]||''}" placeholder="Ej. 20" inputmode="numeric" aria-label="Día de corte de ${name}"></label><label class="fld">Día de pago<input type="number" min="1" max="31" step="1" data-pagodia="${k}" value="${(cfg.pagoDia||{})[k]||''}" placeholder="Ej. 15" inputmode="numeric" aria-label="Día de pago de ${name}"></label><label class="chk cpsig"><input type="checkbox" data-pagosig="${k}"${(cfg.pagoSig||{})[k]?' checked':''}> Pago al mes siguiente del corte</label><div class="ms cpsig">Márcalo si tu día de pago es mayor que el de corte, pero el banco te cobra el mes siguiente.</div></div><div class="ms cper" id="cper-${k}">${perTexto(k)}</div></details>
     ${consumosHTML(m,k,pi.ciclos)}
     <button type="button" class="b add" data-new="${k}">+ Agregar consumo</button>
     <button type="button" class="b p cardpay" data-act="pagar" data-card="${k}">Pagar ${name}</button>

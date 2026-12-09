@@ -129,6 +129,7 @@
 .pdate b{font-weight:600}
 .pdate.urg{display:inline-block;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);border-radius:8px;padding:4px 8px;font-weight:500}
 .cardfields{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.cardfields .cpsig{grid-column:1/-1}.cardfields label.cpsig{min-height:44px;gap:10px;cursor:pointer}.cardfields label.cpsig input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}.cardfields div.cpsig{margin-top:-6px}
 .qh{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-12px -8px -12px 0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;vertical-align:middle;position:relative}
 .qh span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:700;opacity:.75;line-height:1}
 .qh:hover span,.qh:focus-visible span{opacity:1}

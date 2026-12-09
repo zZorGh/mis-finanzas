@@ -70,7 +70,7 @@ function cardAdd(name){
 function cardRm(k){
   if(!CARD_X.includes(k)||cardHas(k))return false;
   cfg.tarjetasX=(cfg.tarjetasX||[]).filter(x=>x.k!==k);
-  [cfg.credito,cfg.corteDia,cfg.pagoDia].forEach(o=>{if(o)delete o[k];});
+  [cfg.credito,cfg.corteDia,cfg.pagoDia,cfg.pagoSig].forEach(o=>{if(o)delete o[k];});
   Object.keys(S).forEach(y=>(S[y]||[]).forEach(m=>{delete m[k];if(m.copen)delete m.copen[k];if(m.ch)delete m.ch[k];}));
   Object.keys(LAY||{}).forEach(g=>{const l=LAY[g];if(l&&l.c)delete l.c[k];if(l&&Array.isArray(l.order))l.order=l.order.filter(i=>i!==k);});
   applyBanks();return true;

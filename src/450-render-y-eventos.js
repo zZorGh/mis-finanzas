@@ -105,6 +105,7 @@ app.addEventListener('input',e=>{
   if(d.gs==='id'){sync.id=sheetId(t.value);sync.tabs=false;persistSync();return;}
   if(d.cfg){cfg[d.cfg]=parseFloat(t.value)||0;save();return;}
   if(d.cortedia!==undefined){const v=Math.round(parseFloat(t.value));cfg.corteDia=Object.assign({},cfg.corteDia);if(v>=1&&v<=31)cfg.corteDia[d.cortedia]=v;else delete cfg.corteDia[d.cortedia];save();if(typeof view==='number')refreshMonth(false);return;}
+  if(d.pagosig!==undefined){cfg.pagoSig=Object.assign({},cfg.pagoSig);if(t.checked)cfg.pagoSig[d.pagosig]=1;else delete cfg.pagoSig[d.pagosig];save();if(typeof view==='number')refreshMonth(false);return;}
   if(d.pagodia!==undefined){const v=Math.round(parseFloat(t.value));cfg.pagoDia=Object.assign({},cfg.pagoDia);if(v>=1&&v<=31)cfg.pagoDia[d.pagodia]=v;else delete cfg.pagoDia[d.pagodia];save();if(typeof view==='number')refreshMonth(false);return;}
   if(d.credito!==undefined){if(!cfg.credito)cfg.credito={bbva:0,bcp:0,oh:0};cfg.credito[d.credito]=parseFloat(t.value)||0;save();if(typeof view==='number')refreshMonth(false);return;}
   if(d.tc){cfg.tc[d.tc]=parseFloat(t.value)||0;cfg.tcDate=new Date().toLocaleDateString((LANG==='en'?'en-US':'es-PE'));save();return;}

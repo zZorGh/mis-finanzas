@@ -427,3 +427,14 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Alternativas no hechas:** listas agrupadas por día, paquete de animaciones, nuevo «Resumen del mes» (descartadas por el dueño).
 
 **Consecuencias:** `fichaMesInner` repinta con `refreshMonth1`; el aviso se anima una sola vez (no repite al repintar) y respeta «reducir movimiento». Los textos nuevos están en `I18N_EN`/`I18N_PAT`. Pruebas: `t165` y `t166`.
+
+## ADR-045 · «Pago al mes siguiente del corte» por tarjeta (9 dic. 2026)
+
+**Contexto:** la app deducía el mes del pago solo comparando días: pago mayor que corte = el mismo mes. El BCP (Amex) cierra el 20 y paga el 21 **del mes siguiente**, así que la app mostraba la cuenta vencida hace 18 días y el periodo en curso con pago un mes antes.
+
+**Decisión (del dueño):** una casilla por tarjeta, dentro de «Saldo anterior, línea, corte y pago», «Pago al mes siguiente del corte». Sin marcar, todo funciona como antes; marcada, el pago cae siempre el mes que sigue al corte.
+
+**Alternativas no hechas:** calendario de fechas distinto por mes (el BCP las mueve según fines de semana y feriados; se haría con el cronograma del banco); deducir el mes del banco (no hay forma fiable).
+
+**Consecuencias:** dato nuevo `cfg.pagoSig`; los dos textos nuevos están en `I18N_EN`; prueba `t167`. Las fechas del BCP siguen siendo aproximadas, porque el banco las mueve de mes en mes.
+

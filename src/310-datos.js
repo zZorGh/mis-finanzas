@@ -82,6 +82,8 @@ function saneCfg(c0){
   /* El día de un recurrente es un número de 1 a 31; cualquier otra cosa se descarta (se muestra en Ajustes). */
   o.rec=o.rec.map(saneRow).filter(Boolean).map(r=>{const n=parseInt(r.f,10);r.f=(String(n)===String(r.f).trim()&&n>=1&&n<=31)?r.f:'';return r;});
   if(isObj(o.pagoDia)){const p={};Object.keys(o.pagoDia).forEach(k=>{if(k!=='__proto__'&&Number.isFinite(+o.pagoDia[k]))p[k]=+o.pagoDia[k];});o.pagoDia=p;}
+  /* «El pago cae el mes siguiente al corte» aunque el día de pago sea mayor que el de corte: solo 1 por tarjeta */
+  if(isObj(o.pagoSig)){const p={};Object.keys(o.pagoSig).forEach(k=>{if(k!=='__proto__'&&CARD_ALL.includes(k)&&o.pagoSig[k]===1)p[k]=1;});o.pagoSig=p;}else if('pagoSig' in o)delete o.pagoSig;
   if(isObj(o.corteDia)){const p={};Object.keys(o.corteDia).forEach(k=>{if(k!=='__proto__'&&CARD_ALL.includes(k)&&+o.corteDia[k]>=1&&+o.corteDia[k]<=31)p[k]=Math.round(+o.corteDia[k]);});o.corteDia=p;}else if('corteDia' in o)delete o.corteDia;
   if('tcLast' in o){if(isObj(o.tcLast)){const t=o.tcLast;o.tcLast=Object.assign({},t,{usd:fin(t.usd),s:sStr(t.s),f:sStr(t.f)});if('eur' in t)o.tcLast.eur=fin(t.eur);}else delete o.tcLast;}
   ['titular','fondoMes','tcDate'].forEach(k=>{if(typeof o[k]!=='string')o[k]='';});
