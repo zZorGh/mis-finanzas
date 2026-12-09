@@ -131,15 +131,39 @@ function cardStmt(k){
   const dueDate=pagoDe(cut),dl=dueDate?Math.round((dueDate-t0)/864e5):null;
   return{cut,due,next,debt:D,dueDate,dl,per:{ini:dia(prev),fin:cut,filas:cerr},curso:{ini:dia(cut),fin:sig,filas:curso,pago:pagoDe(sig)}};
 }
-/* Detalle de un periodo: sus compras y, si hace falta, una línea con la diferencia para que sume lo que se muestra */
-function cicloHTML(k,titulo,extra,filas,total){
+/* Detalle de un periodo: sus compras y, si hace falta, una línea con la diferencia para que sume lo que se muestra.
+   Lo abierto se recuerda al redibujar la tarjeta. */
+const abiertos=new Set();
+document.addEventListener('toggle',e=>{const d=e.target,k=d&&d.dataset?d.dataset.abre:'';if(k){if(d.open)abiertos.add(k);else abiertos.delete(k);}},true);
+const abre=id=>' data-abre="'+id+'"'+(abiertos.has(id)?' open':'');
+const corta=d=>d.getDate()+' '+ABR[d.getMonth()].toLowerCase();
+function cicloHTML(k,id,filas,total){
   const dif=Math.round((total-filas.reduce((a,x)=>a+x.v,0))*100)/100;
   if(!filas.length&&Math.abs(dif)<.005)return '';
   const li=(f,c,v,cls)=>'<li'+(cls?' class="'+cls+'"':'')+'><span class="cf">'+f+'</span>'+c+'<b data-notr>'+esc(fmtC(k,v))+'</b></li>';
-  return '<details class="ciclo"><summary><span>'+titulo+'</span>'+(extra?' · <span>'+extra+'</span>':'')+'</summary><ul>'
-    +filas.map(x=>li(x.d?x.d.getDate()+' '+ABR[x.d.getMonth()].toLowerCase():'—',x.c?'<span class="cc" data-notr>'+esc(x.c)+'</span>':'<span class="cc">Sin concepto</span>',x.v)).join('')
+  const n=filas.filter(x=>x.v>0).length;
+  return '<details class="ciclo"'+abre(k+'-'+id)+'><summary>'+(n>1?'Ver '+n+' compras':n===1?'Ver 1 compra':'Ver detalle')+'</summary><ul>'
+    +filas.map(x=>li(x.d?corta(x.d):'—',x.c?'<span class="cc" data-notr>'+esc(x.c)+'</span>':'<span class="cc">Sin concepto</span>',x.v)).join('')
     +(Math.abs(dif)>=.005?li('',dif>0?'<span class="cc">Saldo de antes (menos tus pagos)</span>':'<span class="cc">Pagos y abonos</span>',dif,'cdif'):'')
     +'<li class="ctot"><span class="cf"></span><span class="cc">Total del periodo</span><b data-notr>'+esc(fmtC(k,total))+'</b></li></ul></details>';
+}
+/* Las dos fichas de la tarjeta: lo que toca pagar (periodo cerrado) y lo que va corriendo (periodo en curso) */
+function fichaHTML(k,o){
+  return '<div class="fich '+o.cls+'"><div class="fi-h"><b class="fi-k">'+o.titulo+'</b>'+(o.chip?'<span class="fi-chip">'+o.chip+'</span>':'')+'</div>'
+    +'<b class="fi-m" data-notr>'+esc(fmtC(k,o.monto))+'</b>'+(o.sub?'<div class="fi-s">'+o.sub+'</div>':'')
+    +'<div class="fi-bar" aria-hidden="true"><i style="width:'+o.pct+'%"></i></div>'
+    +'<div class="fi-f"><span><span class="sr">Periodo desde </span><span>'+corta(o.ini)+'</span></span><span><span>Corte</span> <span>'+corta(o.fin)+'</span></span></div>'
+    +cicloHTML(k,o.id,o.filas,o.monto)+'</div>';
+}
+function fichasHTML(k,st){
+  const hay=st.due>0.004,dl=st.dl,t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const cuando=dl===0?'hoy':dl===1?'mañana':dl>0?'en '+dl+' días':dl===-1?'venció hace 1 día':'venció hace '+(-dl)+' días';
+  const faltan=Math.round((st.curso.fin-t0)/864e5),largo=Math.round((st.curso.fin-st.curso.ini)/864e5)+1;
+  return fichaHTML(k,{id:'p',cls:'fi-pagar'+(!hay?' ok':st.dueDate&&dl<=5?' urg':''),titulo:'Por pagar',
+      chip:!hay?'Al día':st.dueDate?cuando:'',monto:st.due,
+      sub:!hay?'Sin saldo por pagar':st.dueDate?'Paga hasta el '+fechaL(st.dueDate):'',pct:100,ini:st.per.ini,fin:st.per.fin,filas:st.per.filas})
+    +fichaHTML(k,{id:'c',cls:'fi-curso',titulo:'En curso',chip:faltan<=0?'corta hoy':faltan===1?'corta mañana':'corta en '+faltan+' días',monto:st.next,
+      sub:st.curso.pago?'Se paga el '+fechaL(st.curso.pago):'',pct:Math.max(0,Math.min(100,Math.round((largo-faltan)/largo*100))),ini:st.curso.ini,fin:st.curso.fin,filas:st.curso.filas});
 }
 const stmtNow=(k,y,i)=>(String(y)===String(now.getFullYear())&&+i===now.getMonth())?cardStmt(k):null;
 const fechaL=x=>x.getDate()+' de '+MES[x.getMonth()].toLowerCase();
@@ -149,31 +173,27 @@ function payInfo(k,i){
   const curM=year===String(now.getFullYear())&&i===now.getMonth();
   if(!curM)return {h:'<span class="ms">'+(cd&&d?'Día de corte: '+cd+' · Día de pago: '+d+' de cada mes':cd?'Día de corte: '+cd+' de cada mes':'Día de pago: '+d+' de cada mes')+'</span>'};
   const st=cd?cardStmt(k):null;
-  if(st){
-    let h='';
-    if(st.dueDate){const dl=st.dl,cuando=dl===0?'hoy':dl===1?'mañana':dl>0?'en '+dl+' días':dl===-1?'venció hace 1 día':'venció hace '+(-dl)+' días',urg=st.due>0&&dl<=5;
-      h+='<span class="pdate'+(urg?' urg':'')+'">Fecha de pago: <b>'+fechaL(st.dueDate)+'</b> · '+cuando+'</span>';}
-    h+='<span class="ms stl">'+(st.due>0.004?'Corte del '+fechaL(st.cut)+' · A pagar este periodo: '+fmtC(k,st.due):'Corte del '+fechaL(st.cut)+': sin saldo por pagar.')+'</span>';
-    h+=cicloHTML(k,'Periodo del '+fechaL(st.per.ini)+' al '+fechaL(st.per.fin),'',st.per.filas,st.due);
-    if(st.next>0.004)h+='<span class="ms stl">Desde el corte llevas '+fmtC(k,st.next)+': va al siguiente periodo.</span>';
-    h+=cicloHTML(k,'En curso: del '+fechaL(st.curso.ini)+' al '+fechaL(st.curso.fin),st.curso.pago?'se paga el '+fechaL(st.curso.pago):'',st.curso.filas,st.next);
-    return {h};
-  }
+  if(st)return {h:fichasHTML(k,st),ciclos:true};
   const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   let y=t0.getFullYear(),mo=t0.getMonth();if(t0.getDate()>Math.min(d,new Date(y,mo+1,0).getDate())){mo++;if(mo>11){mo=0;y++;}}
   const fd=new Date(y,mo,Math.min(d,new Date(y,mo+1,0).getDate())),dl=Math.round((fd-t0)/864e5),fecha=fd.getDate()+' de '+MES[fd.getMonth()].toLowerCase();
   const urg=debt>0&&dl<=5,cuando=dl===0?'hoy':dl===1?'mañana':'en '+dl+' días';
   return {h:'<span class="pdate'+(urg?' urg':'')+'">Fecha de pago: <b>'+fecha+'</b> · '+cuando+'</span>'};
 }
+/* Con fichas, la lista de consumos del mes queda plegada: sirve para editarlos y no repite lo que ya se ve */
+function consumosHTML(m,k,plegar){
+  const n=(m[k]||[]).filter(usedRow).length;
+  if(!plegar||!n)return '<div class="ms">Consumos de este mes (suben tu deuda)</div>'+mvList(m,k);
+  return '<details class="cmovs"'+abre(k+'-m')+'><summary>Ver y editar los consumos de este mes ('+n+')</summary>'+mvList(m,k)+'</details>';
+}
 function cardSec(i,k){
-  const m=S[year][i],name=BANKN[k],open=+((m.copen||{})[k])||0,debt=cardEnding(year,i,k),lim=+(cfg.credito||{})[k]||0,av=lim-debt;
+  const pi=payInfo(k,i),m=S[year][i],name=BANKN[k],open=+((m.copen||{})[k])||0,debt=cardEnding(year,i,k),lim=+(cfg.credito||{})[k]||0,av=lim-debt;
   return `<section class="card bcard" data-cid="${k}" style="--h:var(--h-${k})">${secHead(k,name,'<span class="cbadge">Crédito</span>',true)}<div class="cb sbody"${isFold(k)?' hidden':''}>
     <div class="cardtop"><div><div class="ms">Debes</div><b class="carddebt${debt>0?' neg':''}" id="cd-${k}">${fmtC(k,debt)}</b></div><div style="text-align:right"><div class="ms">Disponible</div><b class="cardav" id="ca-${k}">${fmtC(k,av)}</b></div></div>
     <div class="meter cardmeter" aria-hidden="true"><div id="cm-${k}" style="width:${lim>0?Math.min(100,Math.max(0,debt/lim*100)):0}%;background:var(--h-${k})"></div></div>
-    <div class="cardpd" id="cp-${k}">${payInfo(k,i).h}</div>
+    <div class="cardpd" id="cp-${k}">${pi.h}</div>
     <details class="cardcfg"${lim>0?'':' open'}><summary>Saldo anterior, línea, corte y pago</summary><div class="cardfields"><label class="fld">Saldo anterior<input type="number" step="10" data-copen="${k}" value="${open||''}" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior de ${name}"></label><label class="fld">Línea de crédito<input type="number" step="50" data-credito="${k}" value="${lim||''}" placeholder="0.00" inputmode="decimal" aria-label="Línea de crédito de ${name}"></label><label class="fld">Día de corte<input type="number" min="1" max="31" step="1" data-cortedia="${k}" value="${(cfg.corteDia||{})[k]||''}" placeholder="Ej. 20" inputmode="numeric" aria-label="Día de corte de ${name}"></label><label class="fld">Día de pago<input type="number" min="1" max="31" step="1" data-pagodia="${k}" value="${(cfg.pagoDia||{})[k]||''}" placeholder="Ej. 15" inputmode="numeric" aria-label="Día de pago de ${name}"></label></div></details>
-    <div class="ms">Consumos de este mes (suben tu deuda)</div>
-    ${mvList(m,k)}
+    ${consumosHTML(m,k,pi.ciclos)}
     <button type="button" class="b add" data-new="${k}">+ Agregar consumo</button>
     <button type="button" class="b p cardpay" data-act="pagar" data-card="${k}">Pagar ${name}</button>
   </div></section>`;

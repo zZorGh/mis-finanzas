@@ -19,8 +19,8 @@ const deuda=p=>p.evaluate(()=>(document.getElementById('cd-bbva')||{}).textConte
   // deuda total: saldo anterior 100 + 200 + 50 + 30 = 380; lo de después del corte (15-nov): 50; el periodo es 330
   T('la deuda total sigue siendo 380 (100 + 280)',/380\.00/.test(await deuda(p)));
   let t=await info(p);
-  T('el estado de cuenta dice el corte (15 de noviembre) y A pagar este periodo: 330',/Corte del 15 de noviembre/.test(t)&&/A pagar este periodo: S\/ 330\.00/.test(t));
-  T('lo consumido después del corte (50) se avisa como del siguiente periodo',/Desde el corte llevas S\/ 50\.00/.test(t)&&/siguiente periodo/.test(t));
+  T('la ficha «Por pagar» dice 330 y su corte (15 nov)',/Por pagar/.test(t)&&/S\/ 330\.00/.test(t)&&/Corte \| 15 nov|Corte 15 nov/.test(t));
+  T('lo consumido después del corte (50) va en la ficha «En curso»',/En curso[\s\S]*S\/ 50\.00/.test(t));
   T('la fecha de pago es el 22 de noviembre, en 3 días',/22 de noviembre/.test(t)&&/en 3 días/.test(t));
   T('aparece el aviso «Pagas BBVA en 3 días» con el monto del periodo (330), no el total',/Pagas BBVA en 3 días: debes S\/ 330\.00 del corte del 15 de noviembre/.test(await p.evaluate(()=>(document.querySelector('.avcard')||{innerText:''}).innerText)));
   // Pagar propone solo el periodo
@@ -38,20 +38,20 @@ const deuda=p=>p.evaluate(()=>(document.getElementById('cd-bbva')||{}).textConte
   T('la cuenta baja solo 330 (lo del periodo)',Math.abs((antes-desp)-330)<0.005);
   T('después de pagar la deuda queda en 50 (lo del siguiente periodo)',/50\.00/.test(await deuda(p))&&!/380\.00/.test(await deuda(p)));
   t=await info(p);
-  T('el periodo queda saldado («sin saldo por pagar») y se sigue avisando el consumo posterior',/sin saldo por pagar/.test(t)&&/Desde el corte llevas S\/ 50\.00/.test(t));
+  T('el periodo queda saldado («sin saldo por pagar») y se sigue viendo el consumo posterior',/Sin saldo por pagar/.test(t)&&/En curso[\s\S]*S\/ 50\.00/.test(t));
   T('ya no hay aviso de pago urgente',!/Pagas BBVA/.test(await p.evaluate(()=>(document.querySelector('.avcard')||{innerText:''}).innerText)));
   T('sin errores de JavaScript',p.errs.length===0);if(p.errs.length)console.log(p.errs);
   await p.context().close();
   // sin día de corte: todo como antes (propone la deuda completa)
   p=await nueva(b,{sinCorte:true});
-  T('sin día de corte no aparece estado de cuenta',!/Corte del/.test(await info(p)));
+  T('sin día de corte no aparece estado de cuenta',!/Por pagar|En curso/.test(await info(p)));
   await p.click('[data-act="pagar"][data-card="bbva"]');await p.waitForSelector('#sheet');await p.waitForTimeout(250);
   T('sin día de corte «Pagar» propone toda la deuda (380)',(await p.inputValue('#sa'))==='380.00');
   await p.context().close();
   // cruza de mes: corte 28; hoy 3 dic; periodo = 140 + 100 de nov... compras después del corte: 29-nov (40) y 1-dic (60)
   p=await nueva(b,{cruce:true,corte:28,pago:10,fecha:'2026-12-03T15:00:00-05:00',hash:'#diciembre'});
   t=await info(p);
-  T('cruzando de mes: deuda 200, después del corte 100 (29-nov y 1-dic), a pagar 100',/200\.00/.test(await deuda(p))&&/Corte del 28 de noviembre · A pagar este periodo: S\/ 100\.00/.test(t)&&/Desde el corte llevas S\/ 100\.00/.test(t));
+  T('cruzando de mes: deuda 200, después del corte 100 (29-nov y 1-dic), a pagar 100',/200\.00/.test(await deuda(p))&&/Por pagar[\s\S]*S\/ 100\.00[\s\S]*28 nov[\s\S]*En curso[\s\S]*S\/ 100\.00/.test(t));
   T('la fecha de pago es el 10 de diciembre',/10 de diciembre/.test(t));
   await p.context().close();
   // en otro mes solo se recuerdan los días
@@ -61,10 +61,10 @@ const deuda=p=>p.evaluate(()=>(document.getElementById('cd-bbva')||{}).textConte
   p=await nueva(b,{sinCorte:true});
   await p.evaluate(()=>{const d=document.querySelector('.cardcfg');if(d)d.open=true;});
   await p.fill('[data-cortedia="bbva"]','15');await p.dispatchEvent('[data-cortedia="bbva"]','change');await p.waitForTimeout(500);
-  T('escribir el día de corte lo guarda en la configuración y recalcula',(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).cfg.corteDia,K)||{}).bbva===15&&/Corte del 15 de noviembre/.test(await info(p)));
+  T('escribir el día de corte lo guarda en la configuración y recalcula',(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).cfg.corteDia,K)||{}).bbva===15&&/Corte[\s|]*15 nov/.test(await info(p)));
   await p.context().close();
   p=await nueva(b,{lang:'en'});t=await info(p);
-  T('en inglés se traduce',/Cut-off on Nov 15/.test(t)&&/Due this period: S\/ 330\.00/.test(t)&&/goes to the next period/.test(t)&&/You pay BBVA in 3 days: you owe S\/ 330\.00 from the/.test(await p.evaluate(()=>(document.querySelector('.avcard')||{innerText:''}).innerText)));await p.context().close();
+  T('en inglés se traduce',/Due[\s\S]*S\/ 330\.00/.test(t)&&/Cut-off[\s|]*Nov 15/.test(t)&&/Current[\s\S]*S\/ 50\.00/.test(t)&&/You pay BBVA in 3 days: you owe S\/ 330\.00 from the/.test(await p.evaluate(()=>(document.querySelector('.avcard')||{innerText:''}).innerText)));await p.context().close();
   p=await nueva(b,{w:390});t=await info(p);
   T('en celular el estado de cuenta no desborda',!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)));await p.context().close();
   console.log('Total '+(ok+bad)+' ok '+ok+' fallas '+bad);await b.close();process.exit(bad?1:0);

@@ -15,18 +15,20 @@ const datos=o=>{const S={};for(const y of ['2025','2026'])S[y]=Array.from({lengt
   await c.addInitScript(([d,k,l])=>{if(sessionStorage.getItem('qa'))return;sessionStorage.setItem('qa','1');localStorage.setItem(k+'-instalar','1');if(l)localStorage.setItem('cuadra-lang',l);localStorage.setItem(k,d);},[JSON.stringify({v:1,S:datos(o),cfg:{onb:1,ahoV:3,credito:{bbva:3000},corteDia:{bbva:20},pagoDia:{bbva:15}}}),K,o.lang||'']);
   const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(U+'#diciembre');await p.waitForSelector('#cp-bbva',{state:'attached'});await p.waitForTimeout(500);
   await p.evaluate(()=>document.querySelectorAll('details.ciclo').forEach(d=>d.open=true));return p;};
- const txt=async(p,n)=>p.evaluate(n=>{const e=document.querySelectorAll('#cp-bbva details.ciclo')[n];return e?e.textContent.replace(/\s+/g,' '):'';},n);
+ const txt=async(p,n)=>p.evaluate(n=>{const e=document.querySelectorAll('#cp-bbva .fich')[n];return e?e.textContent.replace(/\s+/g,' '):'';},n);
  const todo=p=>p.evaluate(()=>document.getElementById('cp-bbva').textContent.replace(/\s+/g,' '));
  for(const w of [390,1280]){const p=await abre({w});const a=await txt(p,0),c=await txt(p,1);
-  T(w+' el periodo cerrado va del 21 de octubre al 20 de noviembre',/Periodo del 21 de octubre al 20 de noviembre/.test(a),a);
-  T(w+' lista sus compras y no las de fuera',/25 oct.*Supermercado.*3 nov.*Zapatillas.*18 nov.*Gasolina/.test(a)&&!/Compra vieja|Farmacia|Cena/.test(a),a);
-  T(w+' lo que venía de antes sale aparte y el total es lo que toca pagar',/Saldo de antes \(menos tus pagos\)S\/ 50\.00/.test(a)&&/Total del periodoS\/ 690\.00/.test(a)&&/A pagar este periodo: S\/ 690\.00/.test(await todo(p)),a);
-  T(w+' el periodo en curso va del 21 de noviembre al 20 de diciembre y se paga el 15 de enero',/En curso: del 21 de noviembre al 20 de diciembre · se paga el 15 de enero/.test(c),c);
-  T(w+' con sus compras y su total',/Farmacia.*Cena/.test(c)&&/Total del periodoS\/ 185\.00/.test(c),c);
+  T(w+' ficha «Por pagar»: monto, fecha límite y cuenta regresiva',/Por pagar/.test(a)&&/en 7 días/.test(a)&&/S\/ 690\.00/.test(a)&&/Paga hasta el 15 de diciembre/.test(a),a);
+  T(w+' su periodo va del 21 oct al corte del 20 nov',/21 oct.*Corte 20 nov/.test(a),a);
+  T(w+' lista sus compras y no las de fuera',/Ver 3 compras.*25 oct.*Supermercado.*3 nov.*Zapatillas.*18 nov.*Gasolina/.test(a)&&!/Compra vieja|Farmacia|Cena/.test(a),a);
+  T(w+' lo de antes sale aparte y el total cuadra',/Saldo de antes \(menos tus pagos\)S\/ 50\.00/.test(a)&&/Total del periodoS\/ 690\.00/.test(a),a);
+  T(w+' ficha «En curso»: del 21 nov al 20 dic, se paga el 15 de enero',/En curso/.test(c)&&/corta en 12 días/.test(c)&&/Se paga el 15 de enero/.test(c)&&/21 nov.*Corte 20 dic/.test(c),c);
+  T(w+' con sus compras y su total',/Ver 2 compras.*Farmacia.*Cena/.test(c)&&/Total del periodoS\/ 185\.00/.test(c),c);
+  T(w+' ya no se repiten las frases de antes y los consumos del mes quedan plegados',!/A pagar este periodo|Desde el corte llevas/.test(await todo(p))&&await p.evaluate(()=>{const d=document.querySelector('[data-cid="bbva"] details.cmovs');return !!d&&!d.open&&/\(1\)/.test(d.querySelector('summary').textContent);}));
   T(w+' sin errores ni desborde',!p.errs.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.errs);await p.context().close();}
  {const p=await abre({pago:150});const a=await txt(p,0);T('un pago baja lo del periodo y sale como «Pagos y abonos»',/Pagos y abonos(-|−)?\s?S\/ ?(-|−)?100\.00|Pagos y abonos.{0,6}100\.00/.test(a)&&/Total del periodoS\/ 540\.00/.test(a),a);await p.context().close();}
  // El día del corte todavía es parte del periodo que cierra ese día
- {const p=await abre({fecha:'2026-12-20T12:00:00-05:00'});const a=await txt(p,0);T('el día del corte el periodo es del 21 de noviembre al 20 de diciembre',/del 21 de noviembre al 20 de diciembre/.test(a)&&/Farmacia.*Cena/.test(a),a);await p.context().close();}
+ {const p=await abre({fecha:'2026-12-20T12:00:00-05:00'});const a=await txt(p,0);T('el día del corte el periodo es del 21 de noviembre al 20 de diciembre',/21 nov.*Corte 20 dic/.test(a)&&/Farmacia.*Cena/.test(a),a);await p.context().close();}
  {const p=await abre({malo:'<img src=x onerror="window.__x=1">'});const a=await txt(p,0);T('el concepto se muestra como texto, no como HTML',/<img/.test(a)&&!(await p.evaluate(()=>window.__x)),a);await p.context().close();}
- {const p=await abre({lang:'en'});const a=await txt(p,0),c=await txt(p,1);T('inglés',/Period from .* to .*/.test(a)&&/Period total/.test(a)&&/Earlier balance/.test(a)&&/Current: from .* due on /.test(c)&&!/de noviembre|de octubre/.test(a+c),[a,c]);T('inglés sin errores',!p.errs.length,p.errs);await p.context().close();}
+ {const p=await abre({lang:'en'});const a=await txt(p,0),c=await txt(p,1);T('inglés',/in 7 days/.test(a)&&/Pay by Dec 15/.test(a)&&/See 3 purchases/.test(a)&&/Period total/.test(a)&&/Earlier balance/.test(a)&&/Cut-off Nov 20/.test(a)&&/Current/.test(c)&&/closes in 12 days/.test(c)&&/Due on Jan 15/.test(c)&&!/ de (noviembre|octubre|diciembre|enero)|compras|Corte/.test(a+c),[a,c]);T('inglés sin errores',!p.errs.length,p.errs);await p.context().close();}
  await b.close();console.log(`t161: ${ok} bien, ${bad} mal`);process.exit(bad?1:0);})().catch(e=>{console.log(e);process.exit(1)});
