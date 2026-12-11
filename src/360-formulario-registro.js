@@ -276,6 +276,8 @@ function syncSheet(){
       g('sfromlbl').textContent=ent.ax==='aj'?'¿Qué cuenta ajustas?':'Cuenta';
       const items=accs.map(a=>['aho:'+a.c,a.c+' · '+fmt(a.v),'--c-aho']);if(ent.ax!=='ret')items.push(['aho:+','+ Nueva cuenta','--c-aho']);
       g('sfrom').innerHTML=chipH(items,ent.from,'from',true);g('stow').hidden=true;
+      /* Al elegir una cuenta en dólares o euros, el monto arranca en esa moneda (se puede cambiar): si no, se mezclan soles con dólares */
+      if(ent.from&&ent.from!=='aho:+'&&ent.curDe!==ent.from){ent.curDe=ent.from;const ca=ahoOf(ent.yr,+ent.mo,ent.from.slice(4));if(ca){const pc=ahoPrinc(ca,ent.mo!==undefined?S[ent.yr][+ent.mo]:null);ent.cur=pc===curOf('aho')?'':pc;}}
     }}}
   const sdl=g('sdlbl');if(sdl){const pg=t==='pago';sdl.hidden=pg;sdl.style.display=pg?'none':'';/* el pago siempre se llama «Pago» y la tarjeta */sdl.firstChild.textContent=t==='aho'?((ent.ax==='mov'?ent.to:ent.from)==='aho:+'?'Nombre de la cuenta nueva':'Nota (opcional)'):'Concepto';}
   g('sbank').hidden=!card;g('sbank').innerHTML=chipH(BANCOS,ent.card,'b');
@@ -525,7 +527,7 @@ function saveSheet(more){
   {const sh2=document.getElementById('sheet'),md=sh2?(sh2.dataset.quick?'rapido':sh2.dataset.mode==='auto'?'auto':(sh2.dataset.wiz?'pasos':'completo')):'';track('reg_guardar',md+':'+t+(editing?':edicion':''));if(gasto&&!editing&&g('srec')&&g('srec').checked)track('atajo','crear');ent.saved=1;}
   save();
   msg+=(mo!==view||ent.yr!==year?' · '+MES[mo]:'')+hormAlert(hBefore,dv(m).hor,t==='hor'?'hor':'');
-  if(more&&!editing){g('sa').value='';g('sd').value='';g('smsg').value='';ent.multi=null;ent.d0=null;ent.ant=0;ent.vp=null;ent.cat='';ent.grp='';ent.src='';ent.g='';ent.from='';ent.to='';ent.split=null;ent.cst=null;ent.ckm=null;ent.catTocada=0;ent.clsManual=0;ent.srcTocada=0;if(g('sheet').dataset.quick)qkEntra();else syncSheet();g('sa').focus();}else closeSheet();
+  if(more&&!editing){g('sa').value='';g('sd').value='';g('smsg').value='';ent.multi=null;ent.d0=null;ent.ant=0;ent.vp=null;ent.cat='';ent.grp='';ent.src='';ent.g='';ent.from='';ent.curDe='';ent.to='';ent.split=null;ent.cst=null;ent.ckm=null;ent.catTocada=0;ent.clsManual=0;ent.srcTocada=0;if(g('sheet').dataset.quick)qkEntra();else syncSheet();g('sa').focus();}else closeSheet();
   render();toast(editing?('Movimiento actualizado · '+msg):msg,editing?null:u,!editing&&u&&u.r&&u.sec==='hor'&&u.r.t==='ant'&&typeof u.r.v!=='number');
 }
 function sheetClick(e){
@@ -719,7 +721,7 @@ function openEdit(s,i,mo,yr){
   else if(CARD_ALL.includes(s)){t='compra';card=s;}
   ent.t=t;if(card)ent.card=card;ent.cuo=(t==='compra'&&cuotaDe(r))||0;ent.cuoOtro=0;ent.ant=(s==='hor'&&r.t==='ant')?1:0;ent.vp=(s==='hor'&&typeof r.v==='number')?r.v:null;ent.cat=(s==='fij'||s==='hor')?GNOM[grupoDe(s,r)]:'';if(s==='fij'||s==='hor'){ent.k0=r.k||'';ent.catTocada=1;ent.grp=grupoDe(s,r);}ent.g=(s==='aho')?(r.k||''):'';ent.src=r.src||'';ent.cur=r.cur||'';ent.mo=mi;ent.yr=yr;ent.day=parseInt(r.f)||ent.day;ent.edit={yr:yr,mo:mi,s:s,i:i};
   const g=id=>document.getElementById(id);
-  if(s==='aho'){ent.ax=(+r.m<0)?'ret':'dep';ent.from='aho:'+(r.c||'').trim();}g('sa').value=(s==='aho'?Math.abs(+r.m):(+r.m))||'';if(t!=='pago')g('sd').value=(s==='aho')?'':(r.c||'');
+  if(s==='aho'){ent.ax=(+r.m<0)?'ret':'dep';ent.from='aho:'+(r.c||'').trim();ent.curDe=ent.from;}g('sa').value=(s==='aho'?Math.abs(+r.m):(+r.m))||'';if(t!=='pago')g('sd').value=(s==='aho')?'':(r.c||'');
   g('smo').value=mi;g('syr').value=yr;g('sday').value=ent.day;
   const h=document.querySelector('#sheet .sh-h b');if(h)h.textContent='Editar movimiento';{const shd=document.getElementById('sheet');if(shd)shd.setAttribute('aria-label','Editar movimiento');}
   const more=document.querySelector('#sheet [data-s="more"]');if(more){more.textContent='Eliminar';more.dataset.s='del-mov';more.classList.add('danger');}

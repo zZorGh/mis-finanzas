@@ -59,6 +59,7 @@ Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro d
 - `t164` compras en cuotas (formulario con cuotas; deuda con la compra entera; «Por pagar» y «En curso» solo con la cuota del periodo; bloque «Compras en cuotas»; celular; inglés)
 - `t165` aviso «¡Pago listo!» con check al pagar una tarjeta por completo (celular, inglés)
 - `t167` casilla «Pago al mes siguiente del corte» (corte 20 y pago 21: del mismo mes o del siguiente; se guarda; inglés)
+- `t168` cuenta de ahorro en dólares (el monto grande va en su moneda principal aunque tenga soles; depositar o ajustar arranca en esa moneda y se puede cambiar)
 - `t166` fichas-resumen de Ingresos, Gastos fijos y cotidianos (total, comparación con el mes pasado, reparto por grupo, plegada, inglés)
 
 **Cuentas, tarjetas, ahorro y reportes**
