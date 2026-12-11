@@ -29,6 +29,8 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
   await c.exposeFunction('__cu',async(s,v)=>{if(f.off)return J(sinRed);
    if(f.tarde){f.tarde=false;f.colgado=s;return new Promise(()=>{});}if(f.colgado){const x=f.colgado;f.colgado=null;await escribe(x);}if(f.pausa)await f.pausa;if(!nube.row||(nube.row.stamp||'')!==v)return J({data:[],error:null});return J((await escribe(s))?sinRed:{data:[{stamp:nube.row.stamp}],error:null});});
   await c.addInitScript(stub);
+  /* Estas pruebas miran el choque con la ventana «Resolver»: sin la base de la unión (ADR-048) no hay unión automática (la unión se prueba en t170) */
+  await c.addInitScript(()=>{const s0=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(/-base$/.test(k))return;return s0.call(this,k,v);};});
   await c.addInitScript(([d,k])=>{if(sessionStorage.getItem('__s'))return;sessionStorage.setItem('__s','1');if(d)localStorage.setItem(k,d);localStorage.setItem(k+'-instalar','1');},[local,K]);
   const p=await c.newPage();p.f=f;p.errs=[];abiertas.push(p);p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',x=>x.accept());
   await p.goto('http://127.0.0.1:8765/wrap-repo.html#noviembre');await p.waitForSelector('#app .card');await av(p,2000,4000);return p;};

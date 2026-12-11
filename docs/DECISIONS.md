@@ -466,3 +466,11 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Lo que queda:** los `style="…"` inyectables (riesgo mucho menor que el de scripts: sin `<style>` no hay selectores de atributo para extraer datos). Quitarlos exige pasar ~155 estilos a clases o variables CSS; no se hace sin un motivo nuevo.
 
 **Consecuencias:** un `<style>` nuevo o editado cambia su huella: correr `node dev/armar.js` (el gancho de commit no deja subir una vieja). Un `<style>` creado desde JavaScript queda bloqueado: usa clases o `el.style`.
+
+## ADR-048 · Unión por id en la app al chocar dos dispositivos, sin tabla de movimientos (11 dic. 2026)
+
+**Contexto:** el punto 8 de pendientes (tabla de movimientos con unión por id) exigía SQL, migración y cambio del respaldo. El dueño eligió la versión mínima: unir en el cliente con los ids de la fase 1 (ADR de 25 nov.), sin tocar Supabase.
+
+**Decisión:** la cuenta sigue guardada como un solo bloque con sello. Cada equipo guarda una *base*: lo último que subió o bajó (huella de cada fila, saldos de las cuentas, ajustes y disposición, con el sello de esa versión). Cuando otro dispositivo guardó antes, en vez de abrir «Resolver» se intenta una unión de tres vías (base, aquí, cuenta) dentro de un sobre estrecho; fuera de él todo queda como antes. Los saldos de una cuenta cambiada en los dos lados se unen por suma de diferencias (no se recalculan con tipos de cambio). Antes de aplicar se guarda una copia local propia.
+
+**Consecuencias:** quien usa celular y PC deja de ver «Resolver» en el caso común. El primer choque tras actualizar sigue preguntando (aún no hay base). El mismo gasto anotado en los dos equipos queda duplicado. Los datos que viajan y la política de privacidad no cambian (la base vive solo en el equipo y se borra al cerrar sesión). Si algún día se hace la tabla real (fase 2), la base y esta lógica se sustituyen.

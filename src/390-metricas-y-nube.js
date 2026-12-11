@@ -2,7 +2,7 @@
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.12.11.3';
+const TRACK_DEFAULT=true,APPV='2026.12.11.4';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
@@ -162,7 +162,7 @@ const fresco={busy:false,t:0,d:null,rev:0,uso:Date.now()};
 const quieto=()=>!!(backend&&backend.name==='sb'&&sync.ready&&!sync.busy&&(!sync.dirty||sync.autoOnly)&&sync.state!=='conflict'&&!authLocked&&!tabClash&&!ssT);
 const ocupado=()=>{const a=document.activeElement;return !!document.querySelector('[role="dialog"]:not(#instbar)')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&document.hasFocus());};
 function adoptaNube(d,aviso){
-  clearTimeout(sync.timer);applyRemote(d.reg.filter(Array.isArray),d.conf||[]);if(d.stamp)sync.stamp=d.stamp;
+  clearTimeout(sync.timer);applyRemote(d.reg.filter(Array.isArray),d.conf||[]);if(d.stamp)sync.stamp=d.stamp;if(backend&&backend.name==='sb')guardaBase(d.reg.filter(Array.isArray),d.conf||[],d.stamp);
   fresco.d=null;lastUndo=null;sync.dirty=false;sync.autoOnly=false;sync.tried=[];sync.again=false;persistSync();
   sync.state='saved';sync.at=Date.now();sync.msg='Datos cargados desde tu cuenta ('+d.reg.length+' movimientos).';render();updateChip();if(aviso)toast('Datos cargados desde tu cuenta');
 }
@@ -620,6 +620,7 @@ async function pushNow(force){
   const choque=()=>{
     if(sync.autoOnly&&sync.solos<2){sync.solos++;sync.dirty=false;sync.autoOnly=false;sync.again=false;sync.state='saved';sync.at=Date.now();persistSync();fresco.t=0;setTimeout(freshen,0);return;}
     sync.state='conflict';sync.msg='Tus datos cambiaron desde otro dispositivo. Toca «Resolver» para ver las diferencias y elegir.';
+    setTimeout(unirSolo,0);/* si no tocaron lo mismo, se unen solos (ADR-048) */
   };
   try{
     let base=null;
@@ -633,11 +634,12 @@ async function pushNow(force){
     else if(rows.length>2900)throw{code:'tool_error',message:'La pestaña Registro está llena (más de 2900 filas).'};
     const stamp='v'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
     sync.tried=(sync.tried||[]).concat(stamp).slice(-6);persistSync();
-    if(await backend.write(rows,[['cfg',JSON.stringify(cfg)],['layout',JSON.stringify(LAY)],['guardado',stamp]],base)===false){
+    const conf3=[['cfg',JSON.stringify(cfg)],['layout',JSON.stringify(LAY)],['guardado',stamp]];
+    if(await backend.write(rows,conf3,base)===false){
       /* Un intento anterior que se dio por perdido puede haber llegado justo ahora: no es otro dispositivo, se vuelve a subir */
       const llego=await backend.stamp();if(llego&&llego!==stamp&&sync.tried.indexOf(llego)>=0){sync.stamp=llego;sync.again=true;return;}
       choque();return;}
-    sync.stamp=stamp;sync.tried=[];sync.solos=0;sync.ready=true;sync.connected=true;sync.fails=0;clearTimeout(sync.retryT);const pend=(sync.rev||0)!==rev;sync.dirty=pend;if(!pend)sync.autoOnly=false;persistSync();
+    if(backend.name==='sb')guardaBase(rows,conf3,stamp);sync.unidos=0;sync.stamp=stamp;sync.tried=[];sync.solos=0;sync.ready=true;sync.connected=true;sync.fails=0;clearTimeout(sync.retryT);const pend=(sync.rev||0)!==rev;sync.dirty=pend;if(!pend)sync.autoOnly=false;persistSync();
     if(typeof HC!=='undefined')HC=null;
     if(pend){sync.again=true;}else{sync.state='saved';sync.at=Date.now();sync.msg='Guardado en tu cuenta ('+rows.length+' movimientos).';}
   }catch(e){sync.state='error';sync.msg=errMsg(e);scheduleRetry(e,()=>pushNow(false));}
@@ -655,7 +657,7 @@ async function loadFromSheet(auto){
     if(!rows.length){sync.ready=true;sync.msg='Tu cuenta estaba vacía: guardando tus datos…';await pushNow(true);render();toast('Tus datos se guardaron en tu cuenta');return;}
     /* Al abrir con sesión, si la cuenta tiene los mismos movimientos que ya se ven, no hace falta avisar */
     const igual=auto&&JSON.stringify(rows)===JSON.stringify(toRows(true));
-    applyRemote(rows,d.conf||[]);if(d.stamp)sync.stamp=d.stamp;fresco.d=null;
+    applyRemote(rows,d.conf||[]);if(d.stamp)sync.stamp=d.stamp;if(backend.name==='sb')guardaBase(rows,d.conf||[],d.stamp);fresco.d=null;
     sync.ready=true;sync.connected=true;sync.dirty=false;sync.autoOnly=false;sync.tried=[];persistSync();
     sync.state='saved';sync.at=Date.now();sync.msg='Datos cargados desde tu cuenta ('+rows.length+' movimientos).';
     render();if(!igual)toast('Datos cargados desde tu cuenta');fxAuto();

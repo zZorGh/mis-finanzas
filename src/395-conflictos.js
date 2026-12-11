@@ -1,14 +1,15 @@
 
 /* ---------- Conflictos reales: este equipo y la cuenta cambiaron cada uno por su lado ----------
    Se ven las diferencias, la persona elige un lado y lo descartado queda como copia en este equipo (no en el historial de la
-   cuenta: allí solo cabe una versión por día y tipo). No se juntan movimientos: habría que recalcular saldos. */
+   cuenta: allí solo cabe una versión por día y tipo). Si no se tocó lo mismo, antes de llegar aquí se une sola (396-union.js, ADR-048). */
 const DKEY=KEY+'-descartado';/* empieza con KEY: se borra al cerrar sesión */
 function copiasDesc(){try{const a=JSON.parse(localStorage.getItem(DKEY)||'[]');return Array.isArray(a)?a.filter(x=>isObj(x)&&isObj(x.S)&&isObj(x.cfg)):[];}catch(e){return [];}}
 /* Se guardan las 3 últimas; si no caben, al menos la nueva. false = no se pudo y no se descarta nada */
-function guardaCopia(x){const a=[x].concat(copiasDesc()).slice(0,3);while(a.length){try{localStorage.setItem(DKEY,JSON.stringify(a));return true;}catch(e){a.pop();}}return false;}
+function guardaCopia(x){const t=copiasDesc(),u=t.filter(q=>q.lado==='unir'),m=t.filter(q=>q.lado!=='unir');/* la copia de antes de una unión tiene su propio lugar: no desplaza las tres que eligió la persona */
+  const a=x.lado==='unir'?[x].concat(m.slice(0,3)):[x].concat(m).slice(0,3).concat(u);while(a.length){try{localStorage.setItem(DKEY,JSON.stringify(a));return true;}catch(e){a.pop();}}return false;}
 const copiaDe=(lado,s,c,l)=>({v:1,t:Date.now(),lado,S:s,cfg:c,LAY:l});
 const archivoCopia=x=>saveFile('mis-finanzas-copia-descartada-'+BK()+'.json',JSON.stringify({v:1,fecha:BK(),S:x.S,cfg:x.cfg,LAY:x.LAY},null,1));
-const LADOS={equipo:'Lo que había en este equipo',cuenta:'Lo que había en tu cuenta',antes:'Lo de antes de recuperar una copia'};
+const LADOS={equipo:'Lo que había en este equipo',cuenta:'Lo que había en tu cuenta',antes:'Lo de antes de recuperar una copia',unir:'Lo de este equipo antes de unir los cambios'};
 function copiasHtml(){
   const a=copiasDesc();if(!a.length)return '';
   return '<div class="dcop"><b>Copias de lo descartado</b>'+a.map((x,i)=>'<div class="dc1"><span class="ms"><span>'+(LADOS[x.lado]||LADOS.equipo)+'</span> · <span data-notr>'+esc(new Date(+x.t||0).toLocaleString(LANG==='en'?'en-US':'es-PE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'America/Lima'}))+'</span></span><span class="qa"><button class="b" type="button" data-dcopia="rec" data-i="'+i+'">Recuperar</button><button class="b" type="button" data-dcopia="des" data-i="'+i+'">Descargar</button></span></div>').join('')+'</div>';

@@ -1,4 +1,4 @@
-// t141: conflicto real entre dos equipos: aviso visible, comparación, elegir un lado y copia de lo descartado. Datos inventados.
+// t141 (sin unión automática: ver t170): conflicto real entre dos equipos: aviso visible, comparación, elegir un lado y copia de lo descartado. Datos inventados.
 const {chromium}=require('playwright');const fs=require('fs');
 const chart=fs.readFileSync(__dirname+'/node_modules/chart.js/dist/chart.umd.js','utf8');
 const demo=JSON.parse(fs.readFileSync(__dirname+'/demo.json','utf8'));const K='mis-finanzas-prototipo-v1';
@@ -27,6 +27,8 @@ const enNube=()=>nube.row?nube.row.registro.map(f=>f.find(v=>typeof v==='string'
   await c.exposeFunction('__cs',async s=>{if(f.off)return J(sinRed);return J((await escribe(s))?sinRed:{error:null});});
   await c.exposeFunction('__cu',async(s,v)=>{if(f.off)return J(sinRed);if(f.pausa)await f.pausa;if(!nube.row||(nube.row.stamp||'')!==v)return J({data:[],error:null});return J((await escribe(s))?sinRed:{data:[{stamp:nube.row.stamp}],error:null});});
   await c.addInitScript(stub);
+  /* Estas pruebas miran la ventana «Resolver»: sin la base de la unión (ADR-048) no hay unión automática y el choque sale como siempre */
+  await c.addInitScript(()=>{const s0=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(/-base$/.test(k))return;return s0.call(this,k,v);};});
   await c.addInitScript(([d,k,l])=>{if(sessionStorage.getItem('__s'))return;sessionStorage.setItem('__s','1');if(d)localStorage.setItem(k,d);if(l)localStorage.setItem('cuadra-lang',l);localStorage.setItem(k+'-instalar','1');},[local,K,lang]);
   const p=await c.newPage();p.f=f;p.errs=[];abiertas.push(p);p.on('pageerror',e=>p.errs.push(e.message));p.dlg=[];p.on('dialog',x=>{p.dlg.push(x.message());x.accept();});
   await p.goto('http://127.0.0.1:8765/wrap-repo.html#noviembre');await p.waitForSelector('#app .card');await av(p,2000,4000);return p;};
