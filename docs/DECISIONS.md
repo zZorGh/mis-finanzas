@@ -438,3 +438,19 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 
 **Consecuencias:** dato nuevo `cfg.pagoSig`; los dos textos nuevos están en `I18N_EN`; prueba `t167`. Las fechas del BCP siguen siendo aproximadas, porque el banco las mueve de mes en mes.
 
+
+## ADR-046 · Tarjetas con dos monedas: la deuda se lleva por moneda (11 dic. 2026)
+
+**Contexto:** cada tarjeta guardaba una sola deuda en soles y convertía todo a ese número. Un pago en dólares bajaba la deuda en soles, así que con un pago de más en dólares «Por pagar» salía más bajo de lo que pide el banco (pasó con una tarjeta real: faltaban unos S/ 350 por pagar).
+
+**Decisión (del dueño, «deuda real por moneda»):** el banco lleva cada moneda aparte, y la app también en lo que se paga: `cardEndingX` da el saldo por moneda (compras − pagos + saldo anterior), `cardStmt` calcula «Por pagar», «En curso» y cuotas por moneda (la de la tarjeta sale en `due/next/fut` como siempre; las otras, en `X`; los saldos a favor, en `favor`), y las fichas muestran `S/ … + $ …` con un botón de pago por moneda. Un pago en una moneda solo baja lo que se debe en ella; lo que sobra queda «a favor» y no compensa otra moneda. Un pago en una moneda en la que la tarjeta no tiene nada se convierte a la moneda de la tarjeta, como antes.
+
+**Lo que no cambia, a propósito:** la deuda «de un número» (`cardEnding`: «Debes», línea disponible, resumen, reportes, patrimonio) sigue sumada en la moneda de la tarjeta; ahí un saldo a favor en dólares sí compensa. Sin otra moneda, el resultado es idéntico al de antes.
+
+**Datos:** `m.copen[k]` sigue siendo un número (el saldo anterior en la moneda de la tarjeta); el de las otras monedas va aparte en `m.copenX[k][moneda]` (puede ser negativo = a favor), saneado en `saneMonth`, heredado junto a `copen` (`copiaDeuda`), exportado en `_Card` (`_x`) y editable en «Saldo anterior en dólares». Una pestaña con la versión anterior ignora `copenX` hasta recargar.
+
+**Migración:** los saldos anteriores escritos a mano antes de esto siguen siendo un solo total en soles; los heredados se recalculan solos por moneda. Si una tarjeta tenía deuda en dólares dentro de ese total, hay que escribir una vez el «Saldo anterior en dólares» y restarla del de soles.
+
+**Alternativas no hechas:** convertir cada pago a la moneda de la compra (el banco no lo hace); borrar la deuda de un número (la línea disponible la necesita); copiar `copenX` a `cfg.tarjetasD` (las tarjetas extra se recalculan al heredar).
+
+**Consecuencias:** prueba `t169`; textos nuevos en `I18N_EN`/`I18N_PAT`.

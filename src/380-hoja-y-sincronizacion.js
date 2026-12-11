@@ -25,7 +25,7 @@ const BANK0={bbva:'BBVA',bcp:'BCP',oh:'oh!'};
 /* ¿La tarjeta tiene algo que se perdería al quitarla? Consumos, saldo anterior, pagos o un recurrente. */
 function cardHas(k){
   const usa=r=>r&&r.card===k;
-  return (cfg.rec||[]).some(usa)||Object.keys(S).some(y=>(S[y]||[]).some(m=>(m[k]||[]).some(r=>(r.c||'').trim()||+r.m)||+((m.copen||{})[k])||['fij','hor'].some(s=>(m[s]||[]).some(usa))));
+  return (cfg.rec||[]).some(usa)||Object.keys(S).some(y=>(S[y]||[]).some(m=>(m[k]||[]).some(r=>(r.c||'').trim()||+r.m)||+((m.copen||{})[k])||Object.keys(((m.copenX||{})[k])||{}).length||['fij','hor'].some(s=>(m[s]||[]).some(usa))));
 }
 /* Copia de las tarjetas extra dentro de cfg: una pestaña con la versión anterior conserva cfg pero borra m.c4…; así nada se pierde. */
 function cardsMirror(){
@@ -71,7 +71,7 @@ function cardRm(k){
   if(!CARD_X.includes(k)||cardHas(k))return false;
   cfg.tarjetasX=(cfg.tarjetasX||[]).filter(x=>x.k!==k);
   [cfg.credito,cfg.corteDia,cfg.pagoDia,cfg.pagoSig].forEach(o=>{if(o)delete o[k];});
-  Object.keys(S).forEach(y=>(S[y]||[]).forEach(m=>{delete m[k];if(m.copen)delete m.copen[k];if(m.ch)delete m.ch[k];}));
+  Object.keys(S).forEach(y=>(S[y]||[]).forEach(m=>{delete m[k];if(m.copen)delete m.copen[k];if(m.copenX)delete m.copenX[k];if(m.ch)delete m.ch[k];}));
   Object.keys(LAY||{}).forEach(g=>{const l=LAY[g];if(l&&l.c)delete l.c[k];if(l&&Array.isArray(l.order))l.order=l.order.filter(i=>i!==k);});
   applyBanks();return true;
 }

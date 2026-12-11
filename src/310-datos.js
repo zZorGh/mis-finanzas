@@ -41,6 +41,8 @@ function saneMonth(m){
     if(m.tc.c!=null&&typeof m.tc.c!=='object')t.c=m.tc.c;
     if(Object.keys(t).length)o.tc=t;}
   if(isObj(m.copen)){const t={};CARD_ALL.forEach(k=>{const v=+m.copen[k];if(Number.isFinite(v))t[k]=v;});o.copen=t;}
+  /* Saldo anterior en otra moneda (ADR-046): copenX[tarjeta][moneda] = lo que ya se debía (o se tenía a favor, si es negativo) en esa moneda */
+  if(isObj(m.copenX)){const t={};CARD_ALL.forEach(k=>{const b=m.copenX[k];if(!isObj(b))return;const u={};['S/','$','€'].forEach(c=>{const v=+b[c];if(Number.isFinite(v)&&Math.abs(v)>=.005)u[c]=v;});if(Object.keys(u).length)t[k]=u;});if(Object.keys(t).length)o.copenX=t;}
   if(isObj(m.ch)){const t={};CARD_ALL.forEach(k=>{if(m.ch[k])t[k]=1;});if(Object.keys(t).length)o.ch=t;}
   if(m.az)o.az=1;
   if(m.ap)o.ap=1;

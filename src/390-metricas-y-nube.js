@@ -2,7 +2,7 @@
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.12.11.1';
+const TRACK_DEFAULT=true,APPV='2026.12.11.2';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
@@ -85,7 +85,7 @@ function toRows(wantX){
     if(m.aj&&m.aj.length)out.push(base.concat(['_Aj',JSON.stringify(m.aj),0,'','','','','','','','','']));
     if(m.mov&&m.mov.length)out.push(base.concat(['_Mov',JSON.stringify(m.mov),0,'','','','','','','','','']));
     /* Se sube aunque valga cero: «Saldo anterior 0» es un dato. _h: tarjetas cuyo saldo anterior es heredado */
-    if(m.copen&&Object.keys(m.copen).length)out.push(base.concat(['_Card',JSON.stringify(Object.assign({},m.copen,m.ch?{_h:Object.keys(m.ch).filter(k=>m.ch[k])}:{})),0,'','','','','','','','','']));
+    if((m.copen&&Object.keys(m.copen).length)||m.copenX)out.push(base.concat(['_Card',JSON.stringify(Object.assign({},m.copen,m.ch?{_h:Object.keys(m.ch).filter(k=>m.ch[k])}:{},m.copenX?{_x:m.copenX}:{})),0,'','','','','','','','','']));
     if(m.tc&&(+m.tc['$']||+m.tc['€']))out.push(base.concat(['_TC',JSON.stringify(m.tc),0,'','','','','','','','','']));
   }));
   return out;
@@ -101,7 +101,7 @@ function fromRows(rows){
     if(ap==='_Liq'){try{m.lb=JSON.parse(r[4]);}catch(e){}return;}
     if(ap==='_Cq'){try{const j=JSON.parse(r[4]);if(j&&j.f)m.cq={f:String(j.f)};}catch(e){}return;}
     if(ap==='_Aj'){try{const j=JSON.parse(r[4]);if(Array.isArray(j))m.aj=j;}catch(e){}return;}
-    if(ap==='_Card'){try{const j=JSON.parse(r[4]);if(Array.isArray(j._h)){m.ch={};j._h.forEach(k=>{m.ch[String(k)]=1;});}delete j._h;m.copen=j;}catch(e){}return;}
+    if(ap==='_Card'){try{const j=JSON.parse(r[4]);if(Array.isArray(j._h)){m.ch={};j._h.forEach(k=>{m.ch[String(k)]=1;});}delete j._h;if(isObj(j._x))m.copenX=j._x;delete j._x;m.copen=j;}catch(e){}return;}
     if(ap==='_TC'){try{m.tc=JSON.parse(r[4]);}catch(e){}return;}
     if(ap==='_Mov'){try{m.mov=JSON.parse(r[4]);}catch(e){}return;}
     if(ap==='Apuntes'){m.eur.push({a:num(r[8]),b:num(r[9]),d:num(r[10]),s:num(r[11]),p:num(r[12])});return;}

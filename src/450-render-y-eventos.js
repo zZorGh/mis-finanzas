@@ -113,6 +113,7 @@ app.addEventListener('input',e=>{
   if(d.ec!==undefined){cfg.eurCols[+d.ec]=t.value;save();return;}
   if(typeof view!=='number')return;
   const m=S[year][view];
+  if(d.copenx!==undefined){const p=String(d.copenx).split('|'),k=p[0],c=p[1];if(CARDS.includes(k)&&['S/','$','€'].includes(c)){if(m.ch)delete m.ch[k];const v=parseMonto(t.value);m.copenX=m.copenX||{};const b=m.copenX[k]=m.copenX[k]||{};if(v)b[c]=v;else delete b[c];if(!Object.keys(b).length)delete m.copenX[k];if(!Object.keys(m.copenX).length)delete m.copenX;save();refreshMonth(false);}return;}
   if(d.copen!==undefined){if(!m.copen)m.copen={};if(m.ch)delete m.ch[d.copen];m.copen[d.copen]=parseFloat(t.value)||0;save();refreshMonth(false);return;}
   if(d.nota){m.nota=t.value;save();return;}
   if(d.p!==undefined){const k=PM().k;if(!m.q)m.q=[50,30,20];m[k][+d.p]=parseFloat(t.value)||0;save();refreshMonth(false);return;}
@@ -125,7 +126,7 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.fold!==undefined){FOLD[d.fold]=!isFold(d.fold);try{localStorage.setItem(FOLDK,JSON.stringify(FOLD));}catch(x){}const c=b.closest('.bcard'),bd=c&&c.querySelector('.sbody');if(bd)bd.hidden=isFold(d.fold);b.setAttribute('aria-expanded',String(!isFold(d.fold)));return;}
   if(d.act==='new'){openSheet(true);return;}
-  if(d.act==='pagar'){openSheet();ent.t='pago';ent.card=d.card;const cc=curOf(d.card);if(cc!==curOf('fij'))ent.cur=cc;presetSrc();const st=stmtNow(d.card,year,view),dbt=st?st.due:cardEnding(year,view,d.card),sa=document.getElementById('sa');if(dbt>0&&sa)sa.value=dbt.toFixed(2);syncSheet();if(sa){sa.focus();try{sa.select();}catch(e){}}return;}
+  if(d.act==='pagar'){openSheet();ent.t='pago';ent.card=d.card;const c0=curOf(d.card),cc=(d.cur&&d.cur!==c0)?d.cur:c0;if(cc!==curOf('fij'))ent.cur=cc;presetSrc();const st=stmtNow(d.card,year,view),dbt=cc!==c0?(((st&&st.X)||{})[cc]||{due:0}).due:(st?st.due:cardEnding(year,view,d.card)),sa=document.getElementById('sa');if(dbt>0&&sa)sa.value=dbt.toFixed(2);syncSheet();if(sa){sa.focus();try{sa.select();}catch(e){}}return;}
   if(d.new!==undefined){const k=d.new,card=CARD_ALL.includes(k);openSheet(true);ent.t=card?'compra':k;ent.lock=ent.t;if(card)ent.card=k;presetSrc();syncSheet();return;}
   if(d.edit!==undefined){openEdit(d.edit,+d.i);return;}
   if(d.capedit!==undefined){const a=d.capedit.split(':');openEdit(a[0],+a[1]);return;}

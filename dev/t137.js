@@ -17,7 +17,7 @@ const datos=mod=>{const d=JSON.parse(JSON.stringify({v:1,S:demo.S,cfg:Object.ass
   await c.addInitScript(([d,n,k])=>{if(sessionStorage.getItem('__s'))return;sessionStorage.setItem('__s','1');if(d)localStorage.setItem(k,d);localStorage.setItem(k+'-instalar','1');if(n)sessionStorage.setItem('__nube',n);},[local,nube||null,K]);
   const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',x=>x.accept());await p.goto('http://127.0.0.1:8765/wrap-repo.html'+hash);await p.waitForSelector('#app .card');await avanza(p,2000);await avanza(p,4000);return p;};
  // Deuda con que cierra cada mes, calculada igual que la app: saldo anterior + consumos − pagos
- const deuda=(p,i,k,y)=>p.evaluate(([K,i,k,y])=>{const m=JSON.parse(localStorage.getItem(K)).S[y][i];const s=(m[k]||[]).reduce((a,r)=>a+(+r.m||0),0),pg=(m.fij||[]).filter(r=>r.card===k).reduce((a,r)=>a+(+r.m||0),0);return Math.round((((m.copen||{})[k]||0)+s-pg)*100)/100;},[K,i,k||'bbva',y||'2026']);
+ const deuda=(p,i,k,y)=>p.evaluate(([K,i,k,y])=>{const m=JSON.parse(localStorage.getItem(K)).S[y][i];const s=(m[k]||[]).reduce((a,r)=>a+(+r.m||0),0),pg=(m.fij||[]).filter(r=>r.card===k).reduce((a,r)=>a+(+r.m||0),0);/* la deuda en otra moneda va en copenX (ADR-046) */const ox=Object.values((m.copenX||{})[k]||{}).reduce((q,v)=>q+(+v||0),0);return Math.round((((m.copen||{})[k]||0)+ox+s-pg)*100)/100;},[K,i,k||'bbva',y||'2026']);
  const nube=p=>p.evaluate(()=>sessionStorage.getItem('__nube'));
  const recarga=async p=>{await avanza(p,4000);await p.reload();await p.waitForSelector('#app .card');await avanza(p,2000);await avanza(p,4000);};
  const guarda=async p=>{await p.click('#sheet .sact button.p');await avanza(p,1500);};

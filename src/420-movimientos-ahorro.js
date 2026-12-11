@@ -134,13 +134,13 @@ function avisosMes(i){
   (m.liq||[]).forEach(r=>{if(!sinS&&(r.c||'').trim()&&(+r.m||0)<-0.004)out.push({s:3,t:'«'+r.c.trim()+'» está en negativo ('+fmt(+r.m)+'). Cuadra tus cuentas o mueve dinero.'});});
   const lq=sumIn(m,'liq'),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   CARDS.forEach(k=>{
-    const pd=+((cfg.pagoDia||{})[k])||0,st=cardStmt(k),debt=st?st.due:cardEnding(year,i,k);if(!pd||!(debt>0))return;
+    const pd=+((cfg.pagoDia||{})[k])||0,st=cardStmt(k),xs=st?Object.keys(st.X||{}).filter(c=>st.X[c].due>.004):[],debt=st?st.due+xs.reduce((a,c)=>a+st.X[c].due*rateC(c,m)/rate(k,m),0):cardEnding(year,i,k),dtx=st?sumaMon(k,st.due,Object.fromEntries(xs.map(c=>[c,st.X[c].due]))):fmtC(k,debt);if(!pd||!(debt>0))return;
     if(st&&st.dueDate){const dl=st.dl;if(dl>5)return;const cuando=dl===0?'hoy':dl===1?'mañana':dl>0?'en '+dl+' días':'venció hace '+(-dl)+(dl===-1?' día':' días');
-      out.push({s:dl<=1?3:2,t:(dl<0?'El pago de '+BANKN[k]+' '+cuando+': debes '+fmtC(k,debt)+' del corte del '+fechaL(st.cut):'Pagas '+BANKN[k]+' '+cuando+': debes '+fmtC(k,debt)+' del corte del '+fechaL(st.cut))+(lq<debt?'; tu liquidez es '+fmt(lq)+', no alcanza.':'.')});return;}
+      out.push({s:dl<=1?3:2,t:(dl<0?'El pago de '+BANKN[k]+' '+cuando+': debes '+dtx+' del corte del '+fechaL(st.cut):'Pagas '+BANKN[k]+' '+cuando+': debes '+dtx+' del corte del '+fechaL(st.cut))+(lq<debt?'; tu liquidez es '+fmt(lq)+', no alcanza.':'.')});return;}
     let y=t0.getFullYear(),mo=t0.getMonth();if(t0.getDate()>Math.min(pd,new Date(y,mo+1,0).getDate())){mo++;if(mo>11){mo=0;y++;}}
     const fd=new Date(y,mo,Math.min(pd,new Date(y,mo+1,0).getDate())),dl=Math.round((fd-t0)/864e5);if(dl>5)return;
     const cuando=dl===0?'hoy':dl===1?'mañana':'en '+dl+' días';
-    out.push({s:dl<=1?3:2,t:'Pagas '+BANKN[k]+' '+cuando+': debes '+fmtC(k,debt)+(lq<debt?'; tu liquidez es '+fmt(lq)+', no alcanza.':'.')});});
+    out.push({s:dl<=1?3:2,t:'Pagas '+BANKN[k]+' '+cuando+': debes '+dtx+(lq<debt?'; tu liquidez es '+fmt(lq)+', no alcanza.':'.')});});
   if(D.ing>0&&d>=20&&cfg.meta>0){const pc=D.aho/D.ing*100;if(pc<cfg.meta)out.push({s:1,t:'Llevas ahorrado el '+Math.round(Math.max(0,pc))+'% de tu ingreso; tu meta es '+cfg.meta+'%. Faltan '+fmt(D.ing*cfg.meta/100-D.aho)+'.'});}
   return out.sort((a,b)=>b.s-a.s).slice(0,3);
 }

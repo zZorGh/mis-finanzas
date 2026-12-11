@@ -80,10 +80,12 @@ function shortHtml(si){
 function pagoMas(){
   const x=document.getElementById('spagox');if(!x)return;x.hidden=true;x.innerHTML='';
   if(!ent||ent.t!=='pago'||ent.edit)return;const st=stmtNow(ent.card,ent.yr,+ent.mo);if(!st)return;
-  const f=fechaL(st.cut);let h=st.due>0.004?'<span>Corte del '+f+': toca pagar '+fmtC(ent.card,st.due)+'.</span>':'<span>Corte del '+f+': ya no debes nada de este periodo.</span>';
-  if(st.next>0.004)h+=' <span>Lo de después del corte ('+fmtC(ent.card,st.next)+') va al siguiente periodo.</span>';
+  /* En la moneda en que se paga: la de la tarjeta, o una de las otras que tenga (ADR-046). En una moneda sin deuda en esta tarjeta no hay estado que mostrar. */
+  const cu=entCur(),c0=curOf(ent.card),sx=cu===c0?st:(st.X||{})[cu];if(!sx)return;
+  const mt=v=>cu+' '+num2(v),f=fechaL(st.cut);let h=sx.due>0.004?'<span>Corte del '+f+': toca pagar '+mt(sx.due)+'.</span>':'<span>Corte del '+f+': ya no debes nada de este periodo.</span>';
+  if(sx.next>0.004)h+=' <span>Lo de después del corte ('+mt(sx.next)+') va al siguiente periodo.</span>';
   const a=parseMonto((document.getElementById('sa')||{}).value);
-  if(entCur()===curOf(ent.card)&&a>st.due+0.004)h+=' <span class="err">Es más que lo del periodo: el resto adelanta el siguiente.</span>';
+  if(a>sx.due+0.004)h+=' <span class="err">Es más que lo del periodo: el resto adelanta el siguiente.</span>';
   x.innerHTML=h;x.hidden=false;
 }
 function negWarn(){
@@ -123,6 +125,27 @@ function revDed(m,r){const l=liqRef(m,r.src);if(l&&r._d!=null)l.m=Math.round(((+
 function reconcile(m,r,sec){if(!r.src)return;revDed(m,r);applyDed(m,r,sec);}
 function paymentsTo(m,k){let d=0;(m.fij||[]).forEach(r=>{if(r.card===k)d+=(+r.m||0)*rateC(rowCur('fij',r),m)/rate(k,m);});return d;}
 function cardDebt(m,k){return Math.round((sumIn(m,k)-paymentsTo(m,k))*100)/100;}
+/* Deuda por moneda (11 dic. 2026, ADR-046). El banco lleva la deuda de cada moneda aparte: un pago en dólares solo baja lo que se debe en dólares y lo que
+   sobra queda «a favor» en dólares. cardBuckets da el movimiento del mes por moneda (compras − pagos), sin saldo anterior. Un pago en una moneda en la que la
+   tarjeta no tiene nada (ni compras ni saldo anterior) se convierte a la moneda de la tarjeta, como siempre. */
+function cardBuckets(m,k){
+  const c0=curOf(k),o={},ox=((m.copenX||{})[k])||{};
+  (m[k]||[]).forEach(r=>{const c=rowCur(k,r);o[c]=(o[c]||0)+(+r.m||0);});
+  const buy=Object.assign({},o);
+  (m.fij||[]).forEach(r=>{if(r.card!==k)return;let c=rowCur('fij',r),v=+r.m||0;
+    if(c!==c0&&!(Math.abs(buy[c]||0)>.004||Math.abs(+ox[c]||0)>.004)){v=v*rateC(c,m)/rate(k,m);c=c0;}
+    o[c]=(o[c]||0)-v;});
+  return o;
+}
+/* Saldo al cierre del mes por moneda: {moneda: saldo}. Positivo = se debe; negativo = a favor. */
+function cardEndingX(y,i,k){
+  const m=S[y]&&S[y][i];if(!m)return {};
+  const o={},add=(c,v)=>{o[c]=(o[c]||0)+v;},b=cardBuckets(m,k),ox=((m.copenX||{})[k])||{};
+  Object.keys(b).forEach(c=>add(c,b[c]));Object.keys(ox).forEach(c=>add(c,+ox[c]||0));add(curOf(k),+((m.copen||{})[k])||0);
+  Object.keys(o).forEach(c=>{o[c]=Math.round(o[c]*100)/100;});
+  return o;
+}
+const hayDeudaX=X=>Object.keys(X).some(c=>Math.abs(X[c])>=.005);
 /* Compras en cuotas (sin interés, 9 dic. 2026): la fila guarda el TOTAL en m y el número de cuotas en cuo. La deuda cuenta la compra entera;
    al «Por pagar» solo entra la cuota de cada periodo (la primera, en el periodo de la compra). Un periodo se nombra por el año*12+mes en que cierra. */
 const cuotaDe=r=>{const n=Math.round(+(r&&r.cuo));return n>=2&&n<=60?n:0;};
@@ -135,12 +158,12 @@ function corteIdx(k){
 function cuotasPlanes(k,cutIdx,cd){
   const out=[],dim=(y,mo)=>new Date(y,mo+1,0).getDate(),cur=now.getFullYear()*12+now.getMonth();
   Object.keys(S).forEach(ys=>(S[ys]||[]).forEach((m,mo)=>(m[k]||[]).forEach(r=>{
-    const n=cuotaDe(r);if(!n)return;const tot=(+r.m||0)*rateC(rowCur(k,r),m)/rate(k,m);if(!(tot>0))return;
+    const n=cuotaDe(r);if(!n)return;const cu=rowCur(k,r),tot=(+r.m||0);if(!(tot>0))return;/* en la moneda de la compra (ADR-046) */
     const y=+ys,dt=dayDate(y,mo,r.f),mi=y*12+mo;let cm=mi;
     if(dt){cm=dt.getFullYear()*12+dt.getMonth();if(cd&&dt.getDate()>Math.min(cd,dim(dt.getFullYear(),dt.getMonth())))cm++;}
     else if(cd&&(mi===cutIdx||mi===cur))cm=cutIdx;
     const v=Math.round(tot/n*100)/100;
-    out.push({c:String(r.c||'').trim()||'Compra',tot,n,v,raw:cutIdx-cm+1,dt,monto:j=>j<1||j>n?0:(j===n?Math.round((tot-v*(n-1))*100)/100:v)});
+    out.push({c:String(r.c||'').trim()||'Compra',cu,tot,n,v,raw:cutIdx-cm+1,dt,monto:j=>j<1||j>n?0:(j===n?Math.round((tot-v*(n-1))*100)/100:v)});
   })));
   return out;
 }
@@ -149,7 +172,8 @@ function cuoTxt(){
   const n=Math.round(+ent.cuo||0),a=parseMonto((document.getElementById('sa')||{}).value||'');
   x.innerHTML=n>=2?(a>0?'<span>'+n+' cuotas de '+esc(entCur()+' '+num2(Math.round(a/n*100)/100))+'</span>. <span>Debes la compra entera; a pagar va solo la cuota de cada periodo.</span>':'<span>Escribe el total y la app reparte la cuota de cada periodo.</span>'):'';
 }
-function cardEnding(y,i,k){const m=S[y]&&S[y][i];if(!m)return 0;const open=+((m.copen||{})[k])||0;return Math.round((open+cardDebt(m,k))*100)/100;}
+/* La deuda «de un número» (línea disponible, resumen, reportes) sigue sumada en la moneda de la tarjeta: ahí un saldo a favor en dólares sí compensa soles. */
+function cardEnding(y,i,k){const m=S[y]&&S[y][i];if(!m)return 0;const open=+((m.copen||{})[k])||0,ox=((m.copenX||{})[k])||{};let openX=0;Object.keys(ox).forEach(c=>{openX+=(+ox[c]||0)*rateC(c,m)/rate(k,m);});return Math.round((open+openX+cardDebt(m,k))*100)/100;}
 /* Una cuenta quitada no se borra: los movimientos la nombran por posición (liq:N) y correr las demás los cruzaba. Queda
    oculta (h) y en cero; si algo le devuelve dinero, vuelve a verse. */
 const liqOculta=r=>!!(r&&r.h&&!+r.m);

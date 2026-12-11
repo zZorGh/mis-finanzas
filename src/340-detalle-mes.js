@@ -151,31 +151,38 @@ function cardStmt(k){
   /* Los dos periodos: el que cerró (después del corte anterior hasta el último) y el que está en curso (hasta el siguiente corte) */
   const prev=cutOf(cut.getFullYear(),cut.getMonth()-1),sig=cutOf(cut.getFullYear(),cut.getMonth()+1);
   const dia=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
-  const cerr=[],curso=[];let next=0;
+  const cerr=[],curso=[],c0=curOf(k),nx={},fu={};
   [[prev.getFullYear(),prev.getMonth()],[cut.getFullYear(),cut.getMonth()],[y0,mi]].filter((p,j,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===j).forEach(([y,mo])=>{
     const m=(S[String(y)]||[])[mo];if(!m)return;
-    (m[k]||[]).forEach(r=>{const dt=dayDate(y,mo,r.f),v=(+r.m||0)*rateC(rowCur(k,r),m)/rate(k,m);if(!v)return;
+    /* Cada fila va en su moneda (ADR-046): el estado de cuenta de cada moneda se lleva aparte, como en el banco */
+    (m[k]||[]).forEach(r=>{const dt=dayDate(y,mo,r.f),v=+r.m||0;if(!v)return;
       if(cuotaDe(r))return;/* las compras en cuotas se reparten abajo, por periodo */
-      const x={d:dt,c:String(r.c||'').trim(),v};
-      if(dt&&dt>cut){if(v>0){next+=v;curso.push(x);}}
+      const cu=rowCur(k,r),x={d:dt,c:String(r.c||'').trim(),v,cu};
+      if(dt&&dt>cut){if(v>0){nx[cu]=(nx[cu]||0)+v;curso.push(x);}}
       else if(dt?dt>prev:(y===y0&&mo===mi)||(y===cut.getFullYear()&&mo===cut.getMonth()))cerr.push(x);});});
   /* Compras en cuotas: a cada periodo le toca una sola cuota; lo que aún no llega a un estado de cuenta (fut) no se debe todavía */
-  const cutIdx=cut.getFullYear()*12+cut.getMonth();let fut=0;
+  const cutIdx=cut.getFullYear()*12+cut.getMonth();
   cuotasPlanes(k,cutIdx,cd).forEach(p=>{
     const j=p.raw,q=n=>'cuota '+n+' de '+p.n;
-    if(j>=1&&j<=p.n)cerr.push({d:j===1?p.dt:cut,c:p.c,q:q(j),v:p.monto(j)});
-    if(j+1>=1&&j+1<=p.n){const v=p.monto(j+1);next+=v;curso.push({d:(j+1===1&&p.dt)?p.dt:sig,c:p.c,q:q(j+1),v});}
-    const fact=j<1?0:j>=p.n?p.tot:p.v*j;fut+=Math.max(0,p.tot-fact-p.monto(j+1));});
+    if(j>=1&&j<=p.n)cerr.push({d:j===1?p.dt:cut,c:p.c,q:q(j),v:p.monto(j),cu:p.cu});
+    if(j+1>=1&&j+1<=p.n){const v=p.monto(j+1);nx[p.cu]=(nx[p.cu]||0)+v;curso.push({d:(j+1===1&&p.dt)?p.dt:sig,c:p.c,q:q(j+1),v,cu:p.cu});}
+    const fact=j<1?0:j>=p.n?p.tot:p.v*j;fu[p.cu]=(fu[p.cu]||0)+Math.max(0,p.tot-fact-p.monto(j+1));});
   /* Lo más nuevo arriba; lo que no tiene día, al final. Del mismo día, primero lo último anotado */
   const orden=(a,b)=>(b.d?+b.d:0)-(a.d?+a.d:0);cerr.reverse().sort(orden);curso.reverse().sort(orden);
-  const D=cardEnding(String(y0),mi,k),due=Math.max(0,Math.round((D-next-fut)*100)/100);
-  next=Math.round(Math.min(Math.max(0,next),Math.max(0,D-fut))*100)/100;fut=Math.round(Math.max(0,Math.min(fut,Math.max(0,D)))*100)/100;
+  /* Por moneda: lo que toca pagar, lo que va corriendo y lo que llega en cuotas. La moneda de la tarjeta sale en due/next/fut como siempre; las otras, en X. */
+  const DX=cardEndingX(String(y0),mi,k),per={},favor={};
+  [...new Set([c0,...Object.keys(DX),...Object.keys(nx),...Object.keys(fu)])].forEach(c=>{
+    const Dc=DX[c]||0,n0=nx[c]||0,f0=fu[c]||0,due=Math.max(0,Math.round((Dc-n0-f0)*100)/100);
+    const next=Math.round(Math.min(Math.max(0,n0),Math.max(0,Dc-f0))*100)/100,fut=Math.round(Math.max(0,Math.min(f0,Math.max(0,Dc)))*100)/100;
+    per[c]={due,next,fut};if(c!==c0&&Dc<-.004)favor[c]=-Dc;});
+  const X={};Object.keys(per).forEach(c=>{if(c!==c0&&(per[c].due>.004||per[c].next>.004||per[c].fut>.004))X[c]=per[c];});
+  const D=cardEnding(String(y0),mi,k),due=per[c0].due,next=per[c0].next,fut=per[c0].fut;
   const pd=+((cfg.pagoDia||{})[k])||0,psig=!!(cfg.pagoSig||{})[k];
   /* La fecha de pago de un corte es el primer día de pago después de él; con «mes siguiente» (pagoSig) siempre cae el mes que sigue al corte */
   const pagoDe=c=>{if(!pd)return null;let f=new Date(c.getFullYear(),c.getMonth(),Math.min(pd,dim(c.getFullYear(),c.getMonth())));
     if(f<=c||psig){const p=new Date(c.getFullYear(),c.getMonth()+1,1);f=new Date(p.getFullYear(),p.getMonth(),Math.min(pd,dim(p.getFullYear(),p.getMonth())));}return f;};
   const dueDate=pagoDe(cut),dl=dueDate?Math.round((dueDate-t0)/864e5):null;
-  return{cut,due,next,fut,debt:D,dueDate,dl,per:{ini:dia(prev),fin:cut,filas:cerr},curso:{ini:dia(cut),fin:sig,filas:curso,pago:pagoDe(sig)}};
+  return{cut,due,next,fut,X,favor,debt:D,dueDate,dl,per:{ini:dia(prev),fin:cut,filas:cerr},curso:{ini:dia(cut),fin:sig,filas:curso,pago:pagoDe(sig)}};
 }
 /* Detalle de un periodo: sus compras y, si hace falta, una línea con la diferencia para que sume lo que se muestra.
    Lo abierto se recuerda al redibujar la tarjeta. */
@@ -183,15 +190,25 @@ const abiertos=new Set();
 document.addEventListener('toggle',e=>{const d=e.target,k=d&&d.dataset?d.dataset.abre:'';if(k){if(d.open)abiertos.add(k);else abiertos.delete(k);}},true);
 const abre=id=>' data-abre="'+id+'"'+(abiertos.has(id)?' open':'');
 const corta=d=>d.getDate()+' '+ABR[d.getMonth()].toLowerCase();
-function cicloHTML(k,id,filas,total){
-  const dif=Math.round((total-filas.reduce((a,x)=>a+x.v,0))*100)/100;
-  if(!filas.length&&Math.abs(dif)<.005)return '';
-  const li=(f,c,v,cls)=>'<li'+(cls?' class="'+cls+'"':'')+'><span class="cf">'+f+'</span>'+c+'<b data-notr>'+esc(fmtC(k,v))+'</b></li>';
+/* Texto de un monto en su moneda: la de la tarjeta (fmtC) o la que traiga la fila (ADR-046) */
+const monC=(k,c,v)=>(c||curOf(k))+' '+num2(v);
+/* «S/ 2,220.97 + $ 100.00»: la moneda de la tarjeta y, si las hay, las otras con deuda en este periodo (x = {moneda: monto}) */
+function sumaMon(k,v,x){
+  const cs=Object.keys(x||{}).filter(c=>x[c]>.004);
+  if(!cs.length)return fmtC(k,v);
+  return (v>.004?fmtC(k,v)+' + ':'')+cs.map(c=>monC(k,c,x[c])).join(' + ');
+}
+function cicloHTML(k,id,filas,total,totX){
+  const c0=curOf(k),tot={};tot[c0]=total;Object.keys(totX||{}).forEach(c=>{tot[c]=totX[c];});
+  filas.forEach(x=>{const c=x.cu||c0;if(!(c in tot))tot[c]=0;});
+  const difs=Object.keys(tot).map(c=>({c,v:Math.round((tot[c]-filas.filter(x=>(x.cu||c0)===c).reduce((a,x)=>a+x.v,0))*100)/100})).filter(d=>Math.abs(d.v)>=.005);
+  if(!filas.length&&!difs.length)return '';
+  const li=(f,c,v,cls,cu)=>'<li'+(cls?' class="'+cls+'"':'')+'><span class="cf">'+f+'</span>'+c+'<b data-notr>'+esc(monC(k,cu,v))+'</b></li>';
   const n=filas.filter(x=>x.v>0).length;
   return '<details class="ciclo"'+abre(k+'-'+id)+'><summary>'+(n>1?'Ver '+n+' compras':n===1?'Ver 1 compra':'Ver detalle')+'</summary><ul>'
-    +filas.map(x=>li(x.d?corta(x.d):'—',x.c?'<span class="cc"><span data-notr>'+esc(x.c)+'</span>'+(x.q?' · <span>'+x.q+'</span>':'')+'</span>':'<span class="cc">Sin concepto</span>',x.v)).join('')
-    +(Math.abs(dif)>=.005?li('',dif>0?'<span class="cc">Saldo de antes (menos tus pagos)</span>':'<span class="cc">Pagos y abonos</span>',dif,'cdif'):'')
-    +'<li class="ctot"><span class="cf"></span><span class="cc">Total del periodo</span><b data-notr>'+esc(fmtC(k,total))+'</b></li></ul></details>';
+    +filas.map(x=>li(x.d?corta(x.d):'—',x.c?'<span class="cc"><span data-notr>'+esc(x.c)+'</span>'+(x.q?' · <span>'+x.q+'</span>':'')+'</span>':'<span class="cc">Sin concepto</span>',x.v,'',x.cu)).join('')
+    +difs.map(d=>li('',d.v>0?'<span class="cc">Saldo de antes (menos tus pagos)</span>':'<span class="cc">Pagos y abonos</span>',d.v,'cdif',d.c)).join('')
+    +'<li class="ctot"><span class="cf"></span><span class="cc">Total del periodo</span><b data-notr>'+esc(sumaMon(k,total,totX))+'</b></li></ul></details>';
 }
 /* Las dos fichas de la tarjeta: lo que toca pagar (periodo cerrado) y lo que va corriendo (periodo en curso) */
 /* Tras pagar la tarjeta por completo, la ficha muestra un instante «¡Pago listo!» (sin ruedita: anotar un pago no tiene espera) */
@@ -199,22 +216,25 @@ let pagoOk=null;
 const HECHO='<div class="fi-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg><span>¡Pago listo!</span></div>';
 function fichaHTML(k,o){
   return '<div class="fich '+o.cls+'"><div class="fi-h"><b class="fi-k">'+o.titulo+'</b>'+(o.cls.indexOf('fi-pagar')>=0?qh('corte'):'')+''+(o.chip?'<span class="fi-chip">'+o.chip+'</span>':'')+'</div>'
-    +'<b class="fi-m" data-notr>'+esc(fmtC(k,o.monto))+'</b>'+(o.sub?'<div class="fi-s">'+o.sub+'</div>':'')
+    +'<b class="fi-m" data-notr>'+esc(o.x&&Object.keys(o.x).some(c=>o.x[c]>.004)&&!(o.monto>.004)?sumaMon(k,0,o.x):fmtC(k,o.monto))+'</b>'+((o.x&&o.monto>.004&&Object.keys(o.x).some(c=>o.x[c]>.004))?'<div class="fi-x" data-notr>+ '+esc(sumaMon(k,0,o.x))+'</div>':'')+(o.sub?'<div class="fi-s">'+o.sub+'</div>':'')
     +'<div class="fi-bar" aria-hidden="true"><i style="width:'+o.pct+'%"></i></div>'
     +'<div class="fi-f"><span><span class="sr">Periodo desde </span><span>'+corta(o.ini)+'</span></span><span><span>Corte</span> <span>'+corta(o.fin)+'</span></span></div>'
-    +cicloHTML(k,o.id,o.filas,o.monto)
-    +(o.pagar?'<button type="button" class="b p fi-pay" data-act="pagar" data-card="'+k+'">Pagar '+esc(fmtC(k,o.monto))+'</button>':(o.ok?(Date.now()-pagoOk.t<700?HECHO:HECHO.replace('fi-done','fi-done ya')):''))+'</div>';
+    +cicloHTML(k,o.id,o.filas,o.monto,o.x)
+    +(o.pagar&&o.monto>.004?'<button type="button" class="b p fi-pay" data-act="pagar" data-card="'+k+'">Pagar '+esc(fmtC(k,o.monto))+'</button>':'')
+    +(o.pagar?Object.keys(o.pagarX||{}).map(c=>'<button type="button" class="b p fi-pay" data-act="pagar" data-card="'+k+'" data-cur="'+esc(c)+'">Pagar '+esc(monC(k,c,o.pagarX[c]))+'</button>').join(''):'')
+    +(!o.pagar&&o.ok?(Date.now()-pagoOk.t<700?HECHO:HECHO.replace('fi-done','fi-done ya')):'')+'</div>';
 }
 function fichasHTML(k,st){
-  const hay=st.due>0.004,dl=st.dl,t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const xd=Object.keys(st.X||{}).filter(c=>st.X[c].due>.004),hay=st.due>0.004||xd.length>0,dl=st.dl,t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const cuando=dl===0?'hoy':dl===1?'mañana':dl>0?'en '+dl+' días':dl===-1?'venció hace 1 día':'venció hace '+(-dl)+' días';
   const faltan=Math.round((st.curso.fin-t0)/864e5),largo=Math.round((st.curso.fin-st.curso.ini)/864e5)+1;
   return fichaHTML(k,{id:'p',cls:'fi-pagar'+(!hay?' ok':st.dueDate&&dl<=5?' urg':''),titulo:'Por pagar',pagar:hay,ok:!hay&&!!pagoOk&&pagoOk.k===k&&pagoOk.yr===String(year)&&pagoOk.mo===+view&&Date.now()-pagoOk.t<10000,
-      chip:!hay?'Al día':st.dueDate?cuando:'',monto:st.due,
+      chip:!hay?'Al día':st.dueDate?cuando:'',monto:st.due,x:Object.fromEntries(xd.map(c=>[c,st.X[c].due])),pagarX:Object.fromEntries(xd.map(c=>[c,st.X[c].due])),
       sub:!hay?'Sin saldo por pagar':st.dueDate?'Paga hasta el '+fechaL(st.dueDate):'',pct:100,ini:st.per.ini,fin:st.per.fin,filas:st.per.filas})
-    +fichaHTML(k,{id:'c',cls:'fi-curso',titulo:'En curso',chip:faltan<=0?'corta hoy':faltan===1?'corta mañana':'corta en '+faltan+' días',monto:st.next,
+    +fichaHTML(k,{id:'c',cls:'fi-curso',titulo:'En curso',chip:faltan<=0?'corta hoy':faltan===1?'corta mañana':'corta en '+faltan+' días',monto:st.next,x:Object.fromEntries(Object.keys(st.X||{}).filter(c=>st.X[c].next>.004).map(c=>[c,st.X[c].next])),
       sub:st.curso.pago?'Se paga el '+fechaL(st.curso.pago):'',pct:Math.max(0,Math.min(100,Math.round((largo-faltan)/largo*100))),ini:st.curso.ini,fin:st.curso.fin,filas:st.curso.filas})
-    +(st.fut>0.004?'<div class="fi-fut"><span>Más adelante, en cuotas</span> <b data-notr>'+esc(fmtC(k,st.fut))+'</b></div>':'');
+    +(st.fut>0.004||Object.keys(st.X||{}).some(c=>st.X[c].fut>.004)?'<div class="fi-fut"><span>Más adelante, en cuotas</span> <b data-notr>'+esc(sumaMon(k,st.fut,Object.fromEntries(Object.keys(st.X||{}).map(c=>[c,st.X[c].fut]))))+'</b></div>':'')
+    +(Object.keys(st.favor||{}).length?'<div class="fi-fav"><span>A favor</span> <b data-notr>'+esc(Object.keys(st.favor).map(c=>monC(k,c,st.favor[c])).join(' + '))+'</b> <span>No baja lo que debes en otra moneda.</span></div>':'');
 }
 /* Compras en cuotas que siguen vigentes: qué cuota va, cuánto es cada una y cuánto falta */
 function cuotasHTML(k){
@@ -223,8 +243,8 @@ function cuotasHTML(k){
   return '<div class="cuo"><div class="cuo-h"><b>Compras en cuotas</b></div><ul>'+pl.map(p=>{
     const j=Math.max(0,Math.min(p.raw,p.n)),pag=j<1?0:j>=p.n?p.tot:p.v*j,falta=Math.max(0,Math.round((p.tot-pag)*100)/100),quedan=p.n-j;
     const est=j<1?'Empieza en tu próximo estado de cuenta':j>=p.n?'Última cuota':'Cuota '+j+' de '+p.n;
-    return '<li><div class="cuo-r"><span class="cuo-n" data-notr>'+esc(p.c)+'</span><span><b data-notr>'+esc(fmtC(k,p.v))+'</b> <span>al mes</span></span></div>'
-      +'<div class="cuo-s"><span>'+est+'</span>'+(quedan>0?' · <span>'+(quedan===1?'Te falta '+esc(fmtC(k,falta))+' (1 cuota)':'Te faltan '+esc(fmtC(k,falta))+' ('+quedan+' cuotas)')+'</span>':'')+'</div>'
+    return '<li><div class="cuo-r"><span class="cuo-n" data-notr>'+esc(p.c)+'</span><span><b data-notr>'+esc(monC(k,p.cu,p.v))+'</b> <span>al mes</span></span></div>'
+      +'<div class="cuo-s"><span>'+est+'</span>'+(quedan>0?' · <span>'+(quedan===1?'Te falta '+esc(monC(k,p.cu,falta))+' (1 cuota)':'Te faltan '+esc(monC(k,p.cu,falta))+' ('+quedan+' cuotas)')+'</span>':'')+'</div>'
       +'<div class="fi-bar" aria-hidden="true"><i style="width:'+Math.round(j/p.n*100)+'%"></i></div></li>';}).join('')+'</ul></div>';
 }
 const stmtNow=(k,y,i)=>(String(y)===String(now.getFullYear())&&+i===now.getMonth())?cardStmt(k):null;
@@ -255,13 +275,28 @@ function consumosHTML(m,k,plegar){
   if(!plegar||!n)return '<div class="ms">Consumos de este mes (suben tu deuda)</div>'+mvList(m,k);
   return '<details class="cmovs"'+abre(k+'-m')+'><summary>Ver y editar los consumos de este mes ('+n+')</summary>'+mvList(m,k)+'</details>';
 }
+/* «Por moneda»: solo cuando la tarjeta tiene algo en otra moneda. Un saldo a favor en dólares no baja lo que se debe en soles. */
+function cardMon(y,i,k){
+  const X=cardEndingX(y,i,k),c0=curOf(k),cs=Object.keys(X).filter(c=>c!==c0&&Math.abs(X[c])>=.005);
+  if(!cs.length)return '';
+  const deb=[c0].concat(cs.filter(c=>X[c]>0)).map(c=>monC(k,c,Math.max(0,X[c]||0)));
+  const fav=cs.filter(c=>X[c]<0).map(c=>monC(k,c,-X[c]));
+  return '<span>Por moneda:</span> <b data-notr>'+esc(deb.join(' + '))+'</b>'+(fav.length?' · <span>a favor</span> <b data-notr>'+esc(fav.join(' + '))+'</b>':'');
+}
+/* Saldo anterior en otra moneda: dólares siempre a la mano; euros (u otra) solo si ya hay algo */
+function openXHtml(m,k,name){
+  const ox=((m.copenX||{})[k])||{},c0=curOf(k),cs=['$','€','S/'].filter(c=>c!==c0&&(c==='$'||ox[c]!=null));
+  const nm={'$':'dólares','€':'euros','S/':'soles'};
+  return cs.map(c=>'<label class="fld">Saldo anterior en '+nm[c]+'<input type="number" step="10" data-copenx="'+k+'|'+c+'" value="'+(ox[c]||'')+'" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior en '+nm[c]+' de '+esc(name)+'"></label>').join('');
+}
 function cardSec(i,k){
   const pi=payInfo(k,i),m=S[year][i],name=BANKN[k],open=+((m.copen||{})[k])||0,debt=cardEnding(year,i,k),lim=+(cfg.credito||{})[k]||0,av=lim-debt;
   return `<section class="card bcard" data-cid="${k}" style="--h:var(--h-${k})">${secHead(k,name,'<span class="cbadge">Crédito</span>',true)}<div class="cb sbody"${isFold(k)?' hidden':''}>
     <div class="cardtop"><div><div class="ms">Debes</div><b class="carddebt${debt>0?' neg':''}" id="cd-${k}">${fmtC(k,debt)}</b></div><div style="text-align:right"><div class="ms">Disponible ${qh('linea')}</div><b class="cardav" id="ca-${k}">${fmtC(k,av)}</b></div></div>
     <div class="meter cardmeter" aria-hidden="true"><div id="cm-${k}" style="width:${lim>0?Math.min(100,Math.max(0,debt/lim*100)):0}%;background:var(--h-${k})"></div></div>
+    <div class="ms cardx" id="cx-${k}">${cardMon(year,i,k)}</div>
     <div class="cardpd" id="cp-${k}">${pi.h}</div>
-    <details class="cardcfg"${lim>0?'':' open'}><summary>Saldo anterior, línea, corte y pago</summary><div class="cardfields"><label class="fld">Saldo anterior<input type="number" step="10" data-copen="${k}" value="${open||''}" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior de ${name}"></label><label class="fld">Línea de crédito<input type="number" step="50" data-credito="${k}" value="${lim||''}" placeholder="0.00" inputmode="decimal" aria-label="Línea de crédito de ${name}"></label><label class="fld">Día de corte<input type="number" min="1" max="31" step="1" data-cortedia="${k}" value="${(cfg.corteDia||{})[k]||''}" placeholder="Ej. 20" inputmode="numeric" aria-label="Día de corte de ${name}"></label><label class="fld">Día de pago<input type="number" min="1" max="31" step="1" data-pagodia="${k}" value="${(cfg.pagoDia||{})[k]||''}" placeholder="Ej. 15" inputmode="numeric" aria-label="Día de pago de ${name}"></label><label class="chk cpsig"><input type="checkbox" data-pagosig="${k}"${(cfg.pagoSig||{})[k]?' checked':''}> Pago al mes siguiente del corte</label><div class="ms cpsig">Márcalo si tu día de pago es mayor que el de corte, pero el banco te cobra el mes siguiente.</div></div><div class="ms cper" id="cper-${k}">${perTexto(k)}</div></details>
+    <details class="cardcfg"${lim>0?'':' open'}><summary>Saldo anterior, línea, corte y pago</summary><div class="cardfields"><label class="fld">Saldo anterior<input type="number" step="10" data-copen="${k}" value="${open||''}" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior de ${name}"></label>${openXHtml(m,k,name)}<label class="fld">Línea de crédito<input type="number" step="50" data-credito="${k}" value="${lim||''}" placeholder="0.00" inputmode="decimal" aria-label="Línea de crédito de ${name}"></label><label class="fld">Día de corte<input type="number" min="1" max="31" step="1" data-cortedia="${k}" value="${(cfg.corteDia||{})[k]||''}" placeholder="Ej. 20" inputmode="numeric" aria-label="Día de corte de ${name}"></label><label class="fld">Día de pago<input type="number" min="1" max="31" step="1" data-pagodia="${k}" value="${(cfg.pagoDia||{})[k]||''}" placeholder="Ej. 15" inputmode="numeric" aria-label="Día de pago de ${name}"></label><label class="chk cpsig"><input type="checkbox" data-pagosig="${k}"${(cfg.pagoSig||{})[k]?' checked':''}> Pago al mes siguiente del corte</label><div class="ms cpsig">Márcalo si tu día de pago es mayor que el de corte, pero el banco te cobra el mes siguiente.</div></div><div class="ms cper" id="cper-${k}">${perTexto(k)}</div></details>
     ${consumosHTML(m,k,pi.ciclos)}
     <button type="button" class="b add" data-new="${k}">+ Agregar consumo</button>
     <button type="button" class="b p cardpay" data-act="pagar" data-card="${k}">Pagar ${name}</button>
@@ -454,10 +489,18 @@ function liqAlDia(){
    noviembre de 2026 no se rellenan (decisiones del dueño del 28 nov. 2026). */
 const DEUDA_DESDE=["2026",10];
 const usaTarj=(m,k)=>(m[k]||[]).some(r=>+r.m);
-function hereda(m,k,v){(m.copen=m.copen||{})[k]=v;(m.ch=m.ch||{})[k]=1;}
+/* Lo que se hereda va por moneda (ADR-046): el saldo en la moneda de la tarjeta a copen y el de las otras a copenX. La suma de todo no cambia. */
+function copiaDeuda(m,k,py,pi){
+  const X=cardEndingX(py,pi,k),c0=curOf(k),ox={};
+  Object.keys(X).forEach(c=>{if(c!==c0&&Math.abs(X[c])>=.005)ox[c]=X[c];});
+  (m.copen=m.copen||{})[k]=Math.round((X[c0]||0)*100)/100;
+  const t=m.copenX||{};if(Object.keys(ox).length)t[k]=ox;else delete t[k];
+  if(Object.keys(t).length)m.copenX=t;else delete m.copenX;
+}
+function hereda(m,k,py,pi){copiaDeuda(m,k,py,pi);(m.ch=m.ch||{})[k]=1;}
 function deudaSync(){
   try{const ms=liqMeses();for(let j=1;j<ms.length;j++){const m=ms[j].m;if(!m.ch)continue;const p=ms[j-1];
-    CARDS.forEach(k=>{if(m.ch[k])(m.copen=m.copen||{})[k]=cardEnding(p.y,p.i,k);});}}catch(e){}
+    CARDS.forEach(k=>{if(m.ch[k])copiaDeuda(m,k,p.y,p.i);});}}catch(e){}
 }
 /* Hereda hasta el mes en curso, también los meses saltados. Devuelve lo que trajo al mes en curso. */
 function deudaCarry(){
@@ -468,7 +511,7 @@ function deudaCarry(){
     CARDS.forEach(k=>{
       let ini=ms.findIndex(x=>usaTarj(x.m,k)||(x.m.copen&&x.m.copen[k]!=null));if(ini<0)return;/* tarjeta sin historia */
       for(let j=Math.max(d,ini+1);j<=t;j++){const m=ms[j].m;if(m.tot||(m.copen&&m.copen[k]!=null))continue;
-        const pe=cardEnding(ms[j-1].y,ms[j-1].i,k);hereda(m,k,pe);cambio=true;if(j===t&&Math.abs(pe)>=.005)got.push(BANKN[k]+" "+fmtC(k,pe));}
+        const pe=cardEnding(ms[j-1].y,ms[j-1].i,k);hereda(m,k,ms[j-1].y,ms[j-1].i);cambio=true;if(j===t&&Math.abs(pe)>=.005)got.push(BANKN[k]+" "+fmtC(k,pe));}
     });
     return cambio?got:null;}catch(e){return null;}
 }
@@ -590,7 +633,7 @@ function refreshMonth1(anim){
   {const p=ahoPos(m);if(p)set('t-inv',fmt(Math.round(invAccts(p[0],p[1]).reduce((a,x)=>a+x.v,0)*100)/100));}
   ['ing','liq','fij','hor'].forEach(s=>{const v=sumIn(m,s);const fx={};(m[s]||[]).forEach(r=>{if(r.cur&&r.cur!==curOf(s)&&+r.m)fx[r.cur]=(fx[r.cur]||0)+(+r.m);});const inc=Object.keys(fx).map(c=>c+' '+num2(fx[c])).join(' y ');set('t-'+s,fmtC(s,v)+(curOf(s)!=='S/'?' ≈ '+fmt(solesOf(m,s)):'')+(inc?' · incluye '+inc:''));});
   ['ing','fij','hor'].forEach(s=>{const e=document.getElementById('mvs-'+s);if(e)e.innerHTML=fichaMesInner(m,s);});
-  CARDS.forEach(k=>{const debt=cardEnding(year,view,k),lim=+(cfg.credito||{})[k]||0,cd=document.getElementById('cd-'+k);set('cd-'+k,fmtC(k,debt));set('ca-'+k,fmtC(k,lim-debt));const cm=document.getElementById('cm-'+k);if(cm)cm.style.width=(lim>0?Math.min(100,Math.max(0,debt/lim*100)):0)+'%';if(cd)cd.classList.toggle('neg',debt>0);const cx=document.getElementById('cper-'+k);if(cx)cx.innerHTML=perTexto(k);const cp=document.getElementById('cp-'+k);if(cp)cp.innerHTML=payInfo(k,view).h;});
+  CARDS.forEach(k=>{const debt=cardEnding(year,view,k),lim=+(cfg.credito||{})[k]||0,cd=document.getElementById('cd-'+k);set('cd-'+k,fmtC(k,debt));set('ca-'+k,fmtC(k,lim-debt));const cm=document.getElementById('cm-'+k);if(cm)cm.style.width=(lim>0?Math.min(100,Math.max(0,debt/lim*100)):0)+'%';if(cd)cd.classList.toggle('neg',debt>0);const cx=document.getElementById('cper-'+k);if(cx)cx.innerHTML=perTexto(k);const cmx=document.getElementById('cx-'+k);if(cmx)cmx.innerHTML=cardMon(year,view,k);const cp=document.getElementById('cp-'+k);if(cp)cp.innerHTML=payInfo(k,view).h;});
   {const dg=document.getElementById('dgbox');if(dg)dg.innerHTML=dgInner(m);}
   {const c=document.getElementById('ciebox');if(c)c.innerHTML=cierreInner(view);}
   {const is=document.getElementById('ingsum');if(is)is.innerHTML=ingSumInner(m);}

@@ -60,6 +60,7 @@ Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro d
 - `t165` aviso «¡Pago listo!» con check al pagar una tarjeta por completo (celular, inglés)
 - `t167` casilla «Pago al mes siguiente del corte» (corte 20 y pago 21: del mismo mes o del siguiente; se guarda; inglés)
 - `t168` cuenta de ahorro en dólares (el monto grande va en su moneda principal aunque tenga soles; depositar o ajustar arranca en esa moneda y se puede cambiar)
+- `t169` tarjeta con dos monedas (Por pagar por moneda, botón de pago en dólares, «a favor», saldo anterior en dólares, datos manipulados)
 - `t166` fichas-resumen de Ingresos, Gastos fijos y cotidianos (total, comparación con el mes pasado, reparto por grupo, plegada, inglés)
 
 **Cuentas, tarjetas, ahorro y reportes**
