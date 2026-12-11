@@ -16,7 +16,7 @@ if(!piezas.length){console.error('✘ src/ está vacía.');process.exit(1);}
 let armado=piezas.map(f=>leer('src/'+f)).join('');
 // Huellas de la CSP (dev/csp.js): viven en la pieza de la cabecera; si los scripts cambiaron, se actualiza esa pieza y se vuelve a unir.
 const csp=require('./csp.js'),CAB=piezas.find(f=>leer('src/'+f).includes('http-equiv="Content-Security-Policy"'));
-if(!indice&&!process.argv.includes('--comprobar')&&CAB){const hs=csp.huellas(armado),t=leer('src/'+CAB),n=csp.conHuellas(t,hs);
+if(!indice&&!process.argv.includes('--comprobar')&&CAB){const hs=csp.huellas(armado),ss=csp.huellasEstilo(armado),t=leer('src/'+CAB),n=csp.conHuellas(t,hs,ss);
   if(n!==t){fs.writeFileSync(path.join(SRC,CAB),n);armado=piezas.map(f=>leer('src/'+f)).join('');console.log('✔ huellas de la CSP al día en src/'+CAB);}
   for(const f of ['inicio/index.html','legal.html']){const h=leer(f),x=csp.fijar(h);if(x!==h){fs.writeFileSync(path.join(ROOT,f),x);console.log('✔ huellas de la CSP al día en '+f);}}}
 if(armado.includes('\r')){console.error('✘ Alguna pieza tiene finales de línea CRLF; el proyecto usa LF.');process.exit(1);}

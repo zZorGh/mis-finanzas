@@ -454,3 +454,15 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Alternativas no hechas:** convertir cada pago a la moneda de la compra (el banco no lo hace); borrar la deuda de un número (la línea disponible la necesita); copiar `copenX` a `cfg.tarjetasD` (las tarjetas extra se recalculan al heredar).
 
 **Consecuencias:** prueba `t169`; textos nuevos en `I18N_EN`/`I18N_PAT`.
+
+## ADR-047 · Bloques <style> sin 'unsafe-inline': huellas en style-src-elem; la minificación no se hace (11 dic. 2026)
+
+**Contexto:** ADR-036 quitó `unsafe-inline` de los scripts y dejó pendiente `style-src`, junto con «compilar y minificar», para después de la beta. El dueño pidió tratarlo ahora.
+
+**Decisión (del dueño, «bloques <style> + minificar», con un cambio de rumbo por lo medido):** las CSP de las tres páginas llevan `style-src-elem 'self' 'sha256-…' https://fonts.googleapis.com` con la huella de cada bloque `<style>` (las calcula `dev/csp.js`, igual que las de los scripts; `armar.js` las mantiene y `revisar` falla si no corresponden) y `style-src-attr 'unsafe-inline'`: los `style="…"` siguen permitidos (89 fijos y unos 66 armados desde JavaScript). Un `<style>` inyectado ya no se aplica; la prueba es `t156`. `style-src` conserva `unsafe-inline` solo como respaldo para navegadores viejos que no entienden los dos nuevos.
+
+**Minificar: se midió y no se hace.** Con esbuild, `index.html` baja de 711 KB a 612 KB (sin comprimir) y de **227 KB a 194 KB con gzip, que es lo que viaja por la red** (−15 %; solo quitando espacios, −11 %). A cambio: el sitio publicado deja de ser legible, las pruebas que leen el código por nombre (`t92`, `t123`…) se rompen o exigen no renombrar, los errores reportados pierden su línea, y cada cambio de huella se mueve. No compensa para 33 KB por visita con caché; se reabre si el peso pasa a importar (p. ej. con Cloudflare, que ya comprime con brotli).
+
+**Lo que queda:** los `style="…"` inyectables (riesgo mucho menor que el de scripts: sin `<style>` no hay selectores de atributo para extraer datos). Quitarlos exige pasar ~155 estilos a clases o variables CSS; no se hace sin un motivo nuevo.
+
+**Consecuencias:** un `<style>` nuevo o editado cambia su huella: correr `node dev/armar.js` (el gancho de commit no deja subir una vieja). Un `<style>` creado desde JavaScript queda bloqueado: usa clases o `el.style`.

@@ -12,7 +12,7 @@ const BORRA='[data-del],[data-capdel],[data-act="adel"],[data-act="idel"],[data-
   await c.route('**/*',r=>{const u=r.request().url();if(u.startsWith('http://127.0.0.1:8765'))return r.continue();if(u.includes('hart'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:chart});return r.abort();});
   await c.addInitScript(([d,k,s])=>{localStorage.setItem(k,d);localStorage.setItem(k+'-instalar','1');localStorage.setItem(k+'-skin',s);localStorage.setItem(k+'-src','liq:0');},[JSON.stringify({v:1,S:demo.S,cfg:Object.assign({},demo.cfg,{onb:1,ahoV:3})}),K,skin]);
   const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto('http://127.0.0.1:8765/wrap-repo.html#noviembre');await p.waitForSelector('#app .card');
-  await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'});return p;};
+  /* CSSOM, no <style>: la CSP real (ADR-047) bloquea bloques sin huella */await p.evaluate(()=>{const h=new CSSStyleSheet();h.replaceSync('*,*::before,*::after{transition:none!important;animation:none!important}');document.adoptedStyleSheets=[...document.adoptedStyleSheets,h];});return p;};
  // Marca una muestra de controles visibles (uno de cada clase) y los recorre con el cursor
  const marca=(p,raiz)=>p.evaluate(([raiz,exc,borra])=>{document.querySelectorAll('[data-h]').forEach(e=>e.removeAttribute('data-h'));
    const vistos={},r=[];let n=0;

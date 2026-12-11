@@ -1,4 +1,4 @@
-// t156: CSP sin 'unsafe-inline' en scripts (4 dic. 2026). Recorre pantallas, ventanas y botones con la CSP real (wrap-repo la lleva
+// t156: CSP sin 'unsafe-inline' en scripts (4 dic. 2026) ni en bloques <style> (ADR-047). Recorre pantallas, ventanas y botones con la CSP real (wrap-repo la lleva
 // en la cabecera) y falla si la app viola su propia política; un script inyectado en la página ya no se ejecuta. Datos inventados.
 const {chromium}=require('playwright');const fs=require('fs');const csp=require('./csp.js');
 const chart=fs.readFileSync(__dirname+'/node_modules/chart.js/dist/chart.umd.js','utf8');
@@ -28,6 +28,11 @@ for(const f of ['../index.html','../inicio/index.html','../legal.html','wrap-rep
   const inj=await p.evaluate(async()=>{window.__inl=0;const s=document.createElement('script');s.textContent='window.__inl=1';document.body.appendChild(s);
    const d=document.createElement('div');d.innerHTML='<img src="data:," onerror="window.__inl=2">';document.body.appendChild(d);await new Promise(r=>setTimeout(r,300));return{v:window.__inl,n:window.__csp.length};});
   T(w+' un script o un onerror inyectado no corre',inj.v===0&&inj.n>=1,inj);
+  // Un bloque <style> inyectado no se aplica (style-src-elem con huellas, ADR-047); un style="…" sí, porque la app los arma por cientos
+  const est=await p.evaluate(async()=>{const d=document.createElement('div');d.id='__e';d.textContent='x';document.body.appendChild(d);
+   const h=document.createElement('div');h.innerHTML='<style>#__e{width:123px!important}</style><i id="__a" style="width:77px;display:block">y</i>';document.body.appendChild(h);
+   await new Promise(r=>setTimeout(r,200));return{blq:getComputedStyle(d).width==='123px',attr:getComputedStyle(document.getElementById('__a')).width==='77px'};});
+  T(w+' un <style> inyectado no se aplica',!est.blq,est);T(w+' un style="…" sigue funcionando',est.attr,est);
   T(w+' sin errores de JavaScript',!p.errs.length,[...new Set(p.errs)].slice(0,4));await c.close();}
  console.log(`t156: ${ok} bien, ${bad} mal`);await b.close();process.exit(bad?1:0);
 })().catch(e=>{console.log('ERR',e);process.exit(1);});
