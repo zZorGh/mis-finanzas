@@ -474,3 +474,11 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Decisión:** la cuenta sigue guardada como un solo bloque con sello. Cada equipo guarda una *base*: lo último que subió o bajó (huella de cada fila, saldos de las cuentas, ajustes y disposición, con el sello de esa versión). Cuando otro dispositivo guardó antes, en vez de abrir «Resolver» se intenta una unión de tres vías (base, aquí, cuenta) dentro de un sobre estrecho; fuera de él todo queda como antes. Los saldos de una cuenta cambiada en los dos lados se unen por suma de diferencias (no se recalculan con tipos de cambio). Antes de aplicar se guarda una copia local propia.
 
 **Consecuencias:** quien usa celular y PC deja de ver «Resolver» en el caso común. El primer choque tras actualizar sigue preguntando (aún no hay base). El mismo gasto anotado en los dos equipos queda duplicado. Los datos que viajan y la política de privacidad no cambian (la base vive solo en el equipo y se borra al cerrar sesión). Si algún día se hace la tabla real (fase 2), la base y esta lógica se sustituyen.
+
+## ADR-049 · Ajustes menores tras la revisión de seguridad (12 dic. 2026)
+
+**Contexto:** revisión de solo lectura del 12 dic. (RLS, permisos, funciones, funciones edge, CodeQL, dependencias). Sin fallos graves; cuatro ajustes menores, aprobados por el dueño.
+
+**Decisión:** (1) `recordatorio_quitar` exige también el segundo paso (`private.mfa_ok()`), como `recordatorio_guardar` y `delete_my_account`; (2) `historial_validar` (función de disparador) pierde `EXECUTE` para `public`, `anon` y `authenticated`; ambos en `supabase/ajustes-seguridad.sql`, probados antes en `misoles-pruebas`; (3) el código de moneda que se pinta en el aviso del pago de tarjeta pasa por `esc()` (dos alertas de CodeQL `js/xss-through-dom`; la otra, en `cper-`, solo concatena números ya convertidos con `+`, falso positivo); (4) las funciones `tipo-cambio` y `recordatorios` siguen con `verify_jwt:false` y CORS `*` **a propósito**: una devuelve un dato público de SUNAT (caché de 15 min) y la otra la clave pública VAPID; su POST exige el secreto `x-cron`, comparado en tiempo constante.
+
+**Sin confirmar (del dueño):** límites de intentos de acceso y captcha en el panel de Auth de Supabase.

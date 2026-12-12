@@ -82,7 +82,7 @@ function pagoMas(){
   if(!ent||ent.t!=='pago'||ent.edit)return;const st=stmtNow(ent.card,ent.yr,+ent.mo);if(!st)return;
   /* En la moneda en que se paga: la de la tarjeta, o una de las otras que tenga (ADR-046). En una moneda sin deuda en esta tarjeta no hay estado que mostrar. */
   const cu=entCur(),c0=curOf(ent.card),sx=cu===c0?st:(st.X||{})[cu];if(!sx)return;
-  const mt=v=>cu+' '+num2(v),f=fechaL(st.cut);let h=sx.due>0.004?'<span>Corte del '+f+': toca pagar '+mt(sx.due)+'.</span>':'<span>Corte del '+f+': ya no debes nada de este periodo.</span>';
+  const mt=v=>esc(cu)+' '+num2(v),f=fechaL(st.cut);let h=sx.due>0.004?'<span>Corte del '+f+': toca pagar '+mt(sx.due)+'.</span>':'<span>Corte del '+f+': ya no debes nada de este periodo.</span>';
   if(sx.next>0.004)h+=' <span>Lo de después del corte ('+mt(sx.next)+') va al siguiente periodo.</span>';
   const a=parseMonto((document.getElementById('sa')||{}).value);
   if(a>sx.due+0.004)h+=' <span class="err">Es más que lo del periodo: el resto adelanta el siguiente.</span>';
