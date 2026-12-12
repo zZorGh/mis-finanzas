@@ -70,7 +70,7 @@ function render1(){
   updateChip();
   applyLayout();
   if(pf){const el=document.getElementById(pf[0]+'-'+pf[1]+'-'+pf[2]);pf=null;if(el)el.focus();}
-  if(view==='resumen')drawResumen();else if(typeof view==='number')refreshMonth(true);
+  if(view==='resumen')drawResumen();else if(typeof view==='number'){refreshMonth(true);tiraMes();}
   {const fh=histV!=='ajustes';histV=view;if(document.getElementById('hist'))loadHist(fh);}
   const cur=document.querySelector('.tab[aria-current]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({inline:'center',block:'nearest'});
   anunciarVista();

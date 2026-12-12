@@ -19,12 +19,12 @@ button.primary,.btn-p,.sheet .save,[data-s="save"],#fab{border-radius:3px;box-sh
 .tab{border-radius:3px}
 /* tira de sumadora: panel "Dónde está tu dinero". En claro es un papel blanco cálido y en oscuro un papel oscuro
    (elegidos por el dueño el 27 nov. 2026, sin tono verde). Los colores salen de estas variables. */
-.liq{--hoja:#E9E7E2;--hoja-t:#161616;--hoja-s:#4A4A48;--hoja-l:rgba(0,0,0,.22);--hoja-c:#F6F5F2;--hoja-b:#C6C3BC}
+.liq,.tnum{--hoja:#E9E7E2;--hoja-t:#161616;--hoja-s:#4A4A48;--hoja-l:rgba(0,0,0,.22);--hoja-c:#F6F5F2;--hoja-b:#C6C3BC}
 @media (prefers-color-scheme:dark){
-:root:not([data-theme="light"]) .liq{--hoja:#202422;--hoja-t:#F2F4F3;--hoja-s:#A9B2AD;--hoja-l:rgba(255,255,255,.22);--hoja-c:#2B302D;--hoja-b:#59615D}
+:root:not([data-theme="light"]) .liq,:root:not([data-theme="light"]) .tnum{--hoja:#202422;--hoja-t:#F2F4F3;--hoja-s:#A9B2AD;--hoja-l:rgba(255,255,255,.22);--hoja-c:#2B302D;--hoja-b:#59615D}
 :root:not([data-theme="light"]) .liq b.neg{color:#FFB4A8!important}
 }
-:root[data-theme="dark"] .liq{--hoja:#202422;--hoja-t:#F2F4F3;--hoja-s:#A9B2AD;--hoja-l:rgba(255,255,255,.22);--hoja-c:#2B302D;--hoja-b:#59615D}
+:root[data-theme="dark"] .liq,:root[data-theme="dark"] .tnum{--hoja:#202422;--hoja-t:#F2F4F3;--hoja-s:#A9B2AD;--hoja-l:rgba(255,255,255,.22);--hoja-c:#2B302D;--hoja-b:#59615D}
 :root[data-theme="dark"] .liq b.neg{color:#FFB4A8!important}
 .liq{background:var(--hoja)!important;color:var(--hoja-t);border:0!important;border-radius:0!important;padding:18px 16px 26px;box-shadow:0 12px 26px -16px rgba(0,0,0,.6);
  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 51% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 51% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat}
@@ -69,3 +69,38 @@ button.primary,.btn-p,.sheet .save,[data-s="save"],#fab{border-radius:3px;box-sh
 .authbox .b.p{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--sh-duro,var(--ink))}
 .authbox .b.p:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh-duro,var(--ink))}
 .authbox h2{letter-spacing:-.03em}
+/* «La tira» (12 dic. 2026, ADR-050): en el celular el total y las cuentas van en una sola tira de papel que sale de una ranura. */
+.tnum{position:relative}
+.tnum>.odo{position:absolute}
+.tira-linea{display:flex;justify-content:space-between;gap:10px;font:500 14px/1.3 var(--font-num);color:#A5321F;padding:9px 6px;margin:0 -6px;overflow:hidden;background:rgba(242,163,58,.22);border-bottom:1px dashed var(--hoja-l)}
+.tira-linea span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tira-linea b{white-space:nowrap;font-weight:600}
+.tira-sello{position:absolute;right:14px;top:8px;padding:4px 9px;border:2.5px solid #155C36;color:#155C36;border-radius:3px;font:700 13px var(--font-num);letter-spacing:.1em;text-transform:uppercase;transform:rotate(-8deg);pointer-events:none}
+.liq{position:relative}
+@media (min-width:900px){.liq>.tira-sello{top:auto;bottom:24px;right:auto;left:42%}}
+:root[data-theme="dark"] .tira-linea{color:#FFB4A8}
+:root[data-theme="dark"] .tira-sello{color:#8FDDAE;border-color:#8FDDAE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tira-linea{color:#FFB4A8}:root:not([data-theme="light"]) .tira-sello{color:#8FDDAE;border-color:#8FDDAE}}
+.odo{display:flex;white-space:pre;overflow:hidden;pointer-events:none}
+.odo i{display:block;font-style:normal}
+.odo .col{display:flex;flex-direction:column;transition:transform .9s cubic-bezier(.2,.85,.25,1)}
+@media (max-width:899px){
+ .hero.with-liq{display:flex;flex-direction:column;gap:0}
+ .hero.with-liq>.hero-main{display:contents}
+ .hero.with-liq .hero-top{order:0;margin-bottom:14px}
+ .hero.with-liq .tnum{order:2;background:var(--hoja);margin:0 6px;padding:18px 16px 10px}
+ .hero.with-liq .tnum::before{content:"";position:absolute;left:-8px;right:-8px;top:-6px;height:11px;border-radius:8px;background:#060B09;box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.14)}
+ .hero.with-liq .tnum .hero-l,.hero.with-liq .tnum .hero-s{color:var(--hoja-s)!important;opacity:1}
+ .hero.with-liq .tnum .hero-s{display:none}
+ .hero.with-liq .tnum .hero-v{color:var(--hoja-t)!important;border-bottom:0;padding-bottom:0;display:block;font-size:44px;letter-spacing:-.035em}
+ .hero.with-liq .tnum .hero-v.neg{color:var(--bad)!important}
+ .hero.with-liq .tnum button{color:var(--hoja-t)!important;border-color:var(--hoja-s)!important}
+ .hero.with-liq>.liq{order:3;margin:0 6px 18px;padding-top:12px;border-top:1px dashed var(--hoja-l)!important}
+ .hero.with-liq>.liq:has(.liq-list) .liq-t{display:none}
+ .hero.with-liq .hsal{order:1;margin-bottom:18px}
+ .hero.with-liq .hbud{order:4}
+ .hero.with-liq .hbar{order:5;margin-top:12px}
+ .hero.with-liq .hleg{order:6;margin-top:10px}
+ .hero.with-liq .acts{order:7;margin-top:14px}
+ :root[data-theme="dark"] .hero.with-liq .tnum .hero-v.neg{color:#FFB4A8!important}
+}

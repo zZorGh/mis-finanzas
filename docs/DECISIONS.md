@@ -482,3 +482,11 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Decisión:** (1) `recordatorio_quitar` exige también el segundo paso (`private.mfa_ok()`), como `recordatorio_guardar` y `delete_my_account`; (2) `historial_validar` (función de disparador) pierde `EXECUTE` para `public`, `anon` y `authenticated`; ambos en `supabase/ajustes-seguridad.sql`, probados antes en `misoles-pruebas`; (3) el código de moneda que se pinta en el aviso del pago de tarjeta pasa por `esc()` (dos alertas de CodeQL `js/xss-through-dom`; la otra, en `cper-`, solo concatena números ya convertidos con `+`, falso positivo); (4) las funciones `tipo-cambio` y `recordatorios` siguen con `verify_jwt:false` y CORS `*` **a propósito**: una devuelve un dato público de SUNAT (caché de 15 min) y la otra la clave pública VAPID; su POST exige el secreto `x-cron`, comparado en tiempo constante.
 
 **Sin confirmar (del dueño):** límites de intentos de acceso y captcha en el panel de Auth de Supabase.
+
+## ADR-050 · «La tira»: el mes en celular es una tira de sumadora (12 dic. 2026)
+
+**Contexto:** el dueño pidió que la app se vea mucho mejor, mirando apps de referencia. En el celular las cuentas (Yape, Plin, efectivo) quedaban bajo el pliegue. Probó un prototipo y aprobó implementarlo.
+
+**Decisión:** solo en el estilo Cuadre y sin framework ni librerías. En celular, el total y las cuentas forman una sola tira de papel que sale de una ranura, antes del presupuesto (solo CSS: `order`). En cualquier tamaño: la tira se imprime una vez por sesión, el total rueda cuando cambia y un gasto anotado desde una cuenta sale impreso con el sello «Anotado» y una vibración corta. `#hL` tiene siempre el valor final; el contador es una capa encima que se retira sola. Con «reducir movimiento» no hay nada de esto.
+
+**Consecuencias:** `dev/entorno-pruebas.js` fija `reducedMotion: reduce` para que las pruebas sean estables; `t171` lo activa. La línea impresa no se guarda: desaparece al volver a pintar. Escalón y Original no cambian. Se descartó crear un cuarto estilo.

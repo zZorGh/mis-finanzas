@@ -4,7 +4,8 @@
 const {chromium}=require('playwright');
 
 const HOY=new Date('2026-11-22T12:00:00-05:00');
-const BASE={locale:'es-PE',timezoneId:'America/Lima'};
+// reducedMotion: las animaciones de adorno no deben volver inestables las pruebas; la que las mira lo cambia.
+const BASE={locale:'es-PE',timezoneId:'America/Lima',reducedMotion:'reduce'};
 const conBase=opciones=>Object.assign({},BASE,opciones);
 
 const lanzar=chromium.launch.bind(chromium);

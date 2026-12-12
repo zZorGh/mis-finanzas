@@ -62,6 +62,7 @@ Las librerías del CDN llevan `integrity` (en los `<script>` y en `SRI` dentro d
 - `t168` cuenta de ahorro en dólares (el monto grande va en su moneda principal aunque tenga soles; depositar o ajustar arranca en esa moneda y se puede cambiar)
 - `t169` tarjeta con dos monedas (Por pagar por moneda, botón de pago en dólares, «a favor», saldo anterior en dólares, datos manipulados)
 - `t170` unión por id al guardar con otro dispositivo: cada uno anotó algo distinto, ediciones de filas distintas, borrar una y anotar otra (se unen solos, con saldo y copia previa); misma fila editada distinto, borrada vs editada y equipo sin base (siguen en «Resolver»)
+- `t171` «La tira» (ADR-050): orden en celular, total final inmediato, línea y sello al anotar, nada con «reducir movimiento» ni en Escalón
 - `t166` fichas-resumen de Ingresos, Gastos fijos y cotidianos (total, comparación con el mes pasado, reparto por grupo, plegada, inglés)
 
 **Cuentas, tarjetas, ahorro y reportes**
