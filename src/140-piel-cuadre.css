@@ -97,6 +97,7 @@ button.primary,.btn-p,.sheet .save,[data-s="save"],#fab{border-radius:3px;box-sh
  .hero.with-liq .tnum button{color:var(--hoja-t)!important;border-color:var(--hoja-s)!important}
  .hero.with-liq>.liq{order:3;margin:0 6px 18px;padding-top:12px;border-top:1px dashed var(--hoja-l)!important}
  .hero.with-liq>.liq:has(.liq-list) .liq-t{display:none}
+ .hero.with-liq .liq-bt{flex:none;white-space:nowrap}
  .hero.with-liq .hsal{order:1;margin-bottom:18px}
  .hero.with-liq .hbud{order:4}
  .hero.with-liq .hbar{order:5;margin-top:12px}

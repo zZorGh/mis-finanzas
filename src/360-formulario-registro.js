@@ -269,10 +269,10 @@ function autoCls(name){
 }
 /* Aviso con «Deshacer»: dura 10 s (6 s si no tiene «Deshacer»), se detiene mientras lo señalas o tienes el foco
    en él, y se puede deshacer con Ctrl+Z (⌘Z) sin buscar el botón. */
-function toast(msg,u,q){
+function toast(msg,u,q,arriba){
   const t=document.getElementById('toast');if(!t)return;
   t.innerHTML='<span></span>'+(q?'<span class="tq">¿Valió la pena? <button type="button" data-vpq="1">Sí</button> <button type="button" data-vpq="0">No</button></span>':'')+(u?'<button type="button" data-undo="1" title="Ctrl+Z">Deshacer</button>':'');
-  t.classList.toggle('tqq',!!q);  t.firstChild.textContent=msg;t.hidden=false;lastUndo=u||null;
+  t.classList.toggle('tqq',!!q);t.classList.toggle('arriba',!!arriba);  t.firstChild.textContent=msg;t.hidden=false;lastUndo=u||null;
   armToast(q?12000:u?10000:6000);
 }
 function armToast(ms){clearTimeout(toastT);toastT=setTimeout(()=>{const t=document.getElementById('toast');if(t)t.hidden=true;lastUndo=null;},ms);}

@@ -144,6 +144,8 @@ h1{letter-spacing:-.03em}
 .fab.oculto{transform:translateY(calc(100% + 40px));pointer-events:none}
 /* El aviso usa el ancho que necesita (antes se apretaba a la mitad de la pantalla) */
 .toast{width:max-content}
+/* Los avisos que salen solos al abrir van arriba en el celular: abajo tapaban las cuentas (12 dic. 2026) */
+@media (max-width:899px){.toast.arriba{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}}
 .sh.solid .cbadge{color:#fff;border-color:rgba(255,255,255,.75)}
 .mwrap{position:relative;display:block;min-width:0}.mwrap input{padding-left:24px!important;width:100%}.curb{position:absolute;left:8px;top:50%;transform:translateY(-50%);font:600 11px var(--mono,ui-monospace,monospace);color:var(--accent);pointer-events:none}.curbtn{font:inherit;color:inherit;background:var(--surface-2,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 8px;cursor:pointer}.curbtn:disabled{cursor:default;opacity:.8}.ahonote{margin:8px 15px;padding:8px 10px;border-radius:8px;background:var(--surface-2,rgba(0,0,0,.04))}.ahoflow{margin:6px 15px}.movl{margin:10px 15px;display:grid;gap:4px}.movi{display:grid;grid-template-columns:64px 1fr auto;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid var(--line)}.ahm{display:grid;gap:6px;margin:6px 0 10px}
 .tcm .cb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}.tcm .cb>.ttl{margin:0}.tcm .cb>.ms{flex:1 0 100%;margin:0}.tcm-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:4px 0}.tcm-row label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:120px;flex:0 1 160px}.tc-date{margin:-2px 0 10px}

@@ -14,10 +14,12 @@ const datos=()=>{const S={};for(const y of ['2025','2026'])S[y]=Array.from({leng
  for(const w of [390,1366]){
   const p=await abre(w);
   T(w+' al abrir sale el aviso de la deuda traída',/Traje del mes anterior/.test(await visible(p)),await visible(p));
+  if(w<900)T(w+' el aviso automático va arriba y no tapa las cuentas',await p.evaluate(()=>{const t=document.getElementById('toast').getBoundingClientRect(),l=document.querySelector('.liq-list').getBoundingClientRect();return t.top<80&&t.bottom<=l.top;}));
   await nuevo(p);await p.waitForSelector('#sheet');await p.waitForTimeout(250);
   T(w+' al abrir el registro, el aviso informativo se cierra',await visible(p)==='',await visible(p));
   await p.fill('#sa','12');await p.fill('#sd','Taxi');await p.locator('#sheet [data-src="liq:0"]:visible').first().click();await p.locator('#sheet [data-s=save]:visible').click();await p.waitForTimeout(400);
   T(w+' guardar muestra «Deshacer»',/Deshacer/.test(await visible(p)),await visible(p));
+  if(w<900)T(w+' el de «Deshacer» sigue abajo, a la mano',await p.evaluate(()=>document.getElementById('toast').getBoundingClientRect().top>422));
   await nuevo(p);await p.waitForSelector('#sheet');await p.waitForTimeout(250);
   T(w+' con «Deshacer» el aviso se queda al abrir otra ventana',/Deshacer/.test(await visible(p)),await visible(p));
   await p.keyboard.press('Escape');await p.waitForTimeout(200);

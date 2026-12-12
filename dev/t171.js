@@ -18,7 +18,9 @@ let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FALLA',n));};
   const p=await abre('no-preference','cuadre',w);
   await p.waitForTimeout(2500);
   if(w<900){const t=await caja(p,'.tnum'),l=await caja(p,'.hero .liq'),h=await caja(p,'.hbud');
-   T('celular: las cuentas van justo bajo el total y antes del presupuesto',Math.abs(l.top-t.bottom)<2&&h.top>l.bottom-1);}
+   T('celular: las cuentas van justo bajo el total y antes del presupuesto',Math.abs(l.top-t.bottom)<2&&h.top>l.bottom-1);
+   for(const a of [375,360]){await p.setViewportSize({width:a,height:844});T(a+': «Cuadrar» y «Editar» van en una fila',await p.evaluate(()=>{const b=[...document.querySelectorAll('.hero .liq-bt button')];return b.length===2&&Math.abs(b[0].getBoundingClientRect().top-b[1].getBoundingClientRect().top)<2&&document.documentElement.scrollWidth<=innerWidth;}));}
+   await p.setViewportSize({width:w,height:844});}
   T(w+': el contador se retira y el total queda visible',await p.locator('.odo').count()===0&&await p.locator('#hL').evaluate(e=>getComputedStyle(e).opacity)==='1');
   const antes=await total(p);await gasta(p);await p.waitForTimeout(150);
   T(w+': el total final está de inmediato',(await total(p))!==antes&&/760\.00/.test(await total(p)));
