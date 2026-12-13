@@ -74,6 +74,13 @@ cd dev && npm run lint
 `cd dev && npm run verificar` runs everything (about 5 to 6 minutes) and writes the seal that the pre-push hook requires. Do
 not edit the app while it runs.
 
+## What to check in phone views
+
+- Use `open ?tabs=on#noviembre` at **360 and 375** wide, not only 390: buttons wrapped there while 390 looked fine.
+- Look at the first screen right after load: automatic notices must not cover accounts or totals.
+- The driver runs with animations on (tests use `reducedMotion`): `wait 2500` before `ss`, or you capture «La tira»
+  half printed. To see its stamp, save an expense from a `liq:` account and `wait 2500`.
+
 ## Run (human path)
 
 `cd dev && npm run serve`, then build the wrapper with `npm run wrap` and open http://127.0.0.1:8765/wrap-repo.html in a

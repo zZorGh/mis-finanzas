@@ -5,6 +5,10 @@ Lista completa de pendientes, con el historial del plan de mejoras del 16 nov. 2
 ## Pendiente (de más a menos valor)
 0. **Del dueño, después del rediseño (nov. 2026):** reservar `misoles.pe (verificar disponibilidad; el nombre cambió a MiS²oles)`; registrar «MiS²oles» en Indecopi (mejor marca mixta); mandar invitaciones con `…/mis-finanzas/#crear` y marcar `aprobado` en `lista_espera`.
 1. Beta con 5–10 personas; mensaje de invitación con el link de `/inicio/`.
+   - **Antes de invitar (bloquea la beta):** conectar un SMTP propio en Supabase (Authentication → Emails → SMTP Settings). El correo integrado solo entrega a miembros del equipo, así que un tester no recibiría la confirmación de su cuenta. Puede pedir dominio propio (reservar misoles.pe primero); la cuenta y la clave las maneja el dueño; actualizar la política (ES/EN) con el proveedor y probar con un correo ajeno al equipo.
+   - **Facilidad de uso (sin probar):** ver a 3–5 personas nuevas usarla sin explicarles nada («anota 18 soles de taxi con Yape», «¿cuánta plata tienes?»). La pantalla del mes en celular tiene mucho junto.
+   - Límites de intentos de acceso: revisados el 13 dic. 2026, bien para la beta. Captcha: no activarlo sin que la app envíe el token.
+   - «La tira» (ADR-050): el dueño la probó en su celular (13 dic. 2026).
 2. Protección nativa de contraseñas filtradas: requiere plan Pro de Supabase; mientras tanto la app hace la revisión gratuita (ver «Contraseñas filtradas»).
 3. ~~Importar movimientos del banco (CSV/Excel)~~ hecho (22 nov. 2026); falta probarlo con archivos reales de cada banco. Candidata a función de pago.
 4. Modelo de cobro (Yape/tarjeta/Stripe, a decidir) y límites freemium.

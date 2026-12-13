@@ -481,7 +481,7 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 
 **Decisión:** (1) `recordatorio_quitar` exige también el segundo paso (`private.mfa_ok()`), como `recordatorio_guardar` y `delete_my_account`; (2) `historial_validar` (función de disparador) pierde `EXECUTE` para `public`, `anon` y `authenticated`; ambos en `supabase/ajustes-seguridad.sql`, probados antes en `misoles-pruebas`; (3) el código de moneda que se pinta en el aviso del pago de tarjeta pasa por `esc()` (dos alertas de CodeQL `js/xss-through-dom`; la otra, en `cper-`, solo concatena números ya convertidos con `+`, falso positivo); (4) las funciones `tipo-cambio` y `recordatorios` siguen con `verify_jwt:false` y CORS `*` **a propósito**: una devuelve un dato público de SUNAT (caché de 15 min) y la otra la clave pública VAPID; su POST exige el secreto `x-cron`, comparado en tiempo constante.
 
-**Sin confirmar (del dueño):** límites de intentos de acceso y captcha en el panel de Auth de Supabase.
+**Revisado después (13 dic. 2026):** límites de intentos de acceso correctos para la beta; el captcha no debe activarse sin que la app envíe su token. De esa revisión salió que hace falta un SMTP propio antes de invitar testers (`docs/PENDIENTES.md`, punto 1).
 
 ## ADR-050 · «La tira»: el mes en celular es una tira de sumadora (12 dic. 2026)
 

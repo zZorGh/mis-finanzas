@@ -48,6 +48,8 @@ El detalle de cada función (cómo funciona, decisiones del dueño, prueba) est�
 ## Supabase
 Tablas `estado` y `estado_historial` (RLS por usuario), RPC `delete_my_account()` (SECURITY DEFINER a propósito; el aviso del linter es esperado), `eventos` (métricas anónimas: insert anónimo con freno, sin lectura pública; ver «Métricas»), y `lista_espera` (insert anónimo, nadie puede leerla con la clave pública; los correos se ven en el Table Editor). SQL en `supabase/` (`rls-rapido.sql` ya aplicado en nov. 2026: políticas de `estado` con `(select auth.uid())` y solo para `authenticated`; los índices ya cubren todas las consultas de la app, porque todo se busca por `user_id` y fecha). **Permisos mínimos** (aplicados el 18 nov. 2026, `supabase/permisos-minimos.sql`, migración `permisos_minimos`): `anon` solo inserta en `eventos` y `lista_espera`; `authenticated` solo lo que usa la app (`estado` select/insert/update/delete; `estado_historial` select/insert/update). Si una tabla nueva o una operación nueva falla con «permission denied», falta dar el permiso a propósito. El gancho de la regla de oro bloquea cualquier archivo que nombre literalmente el rol de servicio, también en comentarios. «Leaked password protection» requiere plan Pro (ver «Contraseñas filtradas»). **Ajustes de la revisión de seguridad** (12 dic. 2026, `supabase/ajustes-seguridad.sql`, migración `ajustes_seguridad`, aplicado en pruebas y producción): `recordatorio_quitar` exige el segundo paso y `historial_validar` ya no es ejecutable desde fuera (ADR-049).
 
+**Correo de acceso (revisado el 13 dic. 2026):** producción usa el correo integrado de Supabase, que solo entrega a miembros del equipo y con muy pocos envíos por hora, y «Confirm email» está encendido: **antes de invitar testers hay que conectar un SMTP propio** (las claves las escribe el dueño) y añadir ese proveedor a `legal.html`. **No actives el captcha** sin que la app envíe antes su token (`signUp`/`signInWithPassword`): nadie podría entrar.
+
 ## Idioma (ES/EN)
 El idioma vive en `localStorage['cuadra-lang']` (por defecto `es`). La app traduce el DOM en el cliente: busca `I18N_EN` (mapa exacto), `I18N_PAT` (plantillas con `{}`, `{d}` dígitos, `{m}` dinero) y `trS()`. **Todo texto nuevo visible hay que agregarlo al diccionario**, o en inglés se verá en español. Los datos que escribe el usuario no se traducen. Los reportes PDF/Excel también salen en inglés (ver «Segundo plano»).
 
@@ -94,8 +96,8 @@ Ver `dev/README.md`. Resumen: `cd dev && npm install && npx playwright install c
 - Su meta financiera n.º 1 es el fondo de emergencia (la app lo muestra en escalones).
 
 ## Pendiente (resumen; detalle en `docs/PENDIENTES.md`)
-1. **Del dueño:** reservar el dominio (misoles.pe, verificar), registrar la marca en Indecopi e invitar a la beta (5–10 personas) con `…/mis-finanzas/#crear`, marcando `aprobado` en `lista_espera`.
-2. Medir con los testers: % que registra ≥3 días por semana, tiempo del primer registro y cuántos pagarían.
+1. **Del dueño:** reservar el dominio (misoles.pe, verificar), registrar la marca en Indecopi, conectar un SMTP propio (ver «Correo de acceso») y recién entonces invitar a la beta (5–10 personas) con `…/mis-finanzas/#crear`, marcando `aprobado` en `lista_espera`.
+2. Ver a 3–5 personas nuevas usarla sin ayuda (anotar un gasto, decir cuánto tienen) y medir con los testers: % que registra ≥3 días por semana, tiempo del primer registro y cuántos pagarían.
 3. Modelo de cobro y límites freemium; textos legales con abogado cuando haya ingresos.
 4. Probar «Importar» con archivos reales de cada banco; protección nativa de contraseñas filtradas (plan Pro).
 5. ~~Sello «Cuadra» cuando las cuentas coinciden~~ hecho (4 dic. 2026, ADR-039).
