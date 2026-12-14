@@ -1,6 +1,6 @@
 /* Service worker: la app siempre trae lo último de la red; el caché es solo para
    abrir sin conexión (muestra tus últimos datos locales). */
-const CACHE = 'mis-finanzas-v26';
+const CACHE = 'mis-finanzas-v27';
 const PREF = 'misoles-pref';
 const SHARE = 'misoles-share';
 /* Librerías pesadas de reportes: no se precargan; se guardan la primera vez que se usan. */
@@ -20,7 +20,9 @@ const ASSETS = [
    si se guardaran ahí, sin internet se abriría esa página en vez de la app. */
 const RAIZ = new URL(self.registration.scope).pathname;
 const esApp = url => url.origin === location.origin && (url.pathname === RAIZ || url.pathname === RAIZ + 'index.html');
-const sirve = r => !!(r && r.status === 200 && r.type === 'basic' && !r.redirected);
+/* GitHub Pages llegó a entregar archivos vacíos con «200 OK» (13-14 dic. 2026): nunca se guardan ni tapan la copia buena. */
+const vacia = r => r.headers.get('content-length') === '0';
+const sirve = r => !!(r && r.status === 200 && r.type === 'basic' && !r.redirected && !vacia(r));
 const guarda = (clave, r) => { if (!sirve(r)) return Promise.resolve(); const cp = r.clone(); return caches.open(CACHE).then(c => c.put(clave, cp)).catch(() => {}); };
 const LENTO = 4000;
 /* Red primero. Si la red falla o no responde en LENTO ms, lo guardado (la copia nueva se guarda igual, para la próxima vez). */
@@ -33,7 +35,7 @@ async function pagina(e, clave) {
   const espera = new Promise(ok => { t = setTimeout(() => ok(null), LENTO); });
   try {
     const x = await Promise.race([red, espera]);
-    if (x && x.r.status < 500) return x.r;
+    if (x && x.r.status < 500 && !vacia(x.r)) return x.r;
   } catch (_) {} finally { clearTimeout(t); }
   return hay;
 }
@@ -75,7 +77,7 @@ self.addEventListener('fetch', e => {
   // Recursos estáticos (scripts, íconos): caché primero, rápido.
   e.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(resp => {
-      try { if (resp && resp.ok && (url.origin === location.origin || ASSETS.indexOf(req.url) >= 0 || RUNTIME.indexOf(req.url) >= 0)) { const cp = resp.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } } catch (_) {}
+      try { if (resp && resp.ok && !vacia(resp) && (url.origin === location.origin || ASSETS.indexOf(req.url) >= 0 || RUNTIME.indexOf(req.url) >= 0)) { const cp = resp.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } } catch (_) {}
       return resp;
     }).catch(() => undefined))
   );

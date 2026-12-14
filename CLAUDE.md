@@ -83,7 +83,7 @@ Ver `dev/README.md`. Resumen: `cd dev && npm install && npx playwright install c
 1. `git pull`; edita en `src/`; `node dev/armar.js`; `cd dev && npm run verificar` (= pruebas + escáneres en paralelo + sello; ~6 min; levanta solo el servidor si falta y **no edites la app mientras corre**). Las pruebas y el escáner salen con error si algo falla (en el escáner, solo los errores de JS: los avisos de contraste tienen falsos positivos conocidos).
 2. Muestra captura/demo al dueño y espera su OK.
 3. Los ganchos revisan los datos personales solos (arriba).
-4. Commit en español, claro; `git push origin main`. Pages tarda 1–2 min; recargar con Ctrl+Shift+R.
+4. Commit en español, claro; `git push origin main`. Pages tarda 1–2 min; recargar con Ctrl+Shift+R. Después comprueba que la web entregue **cada archivo público con su tamaño** (no basta un «200»): el 13–14 dic. 2026 Pages sirvió 8 archivos vacíos tras repetir un despliegue fallido; se arregló volviendo a publicar (`gh run rerun` del flujo «pages build and deployment»).
 5. Si cambias `inicio/` o `legal.html`, revisa también en móvil. Las capturas de celular de la landing (`inicio/img/*.jpg`) y `og.jpg` salen de `cd dev && npm run capturas` (siempre con `demo.json`, nunca con datos reales); regenéralas si el diseño cambia y sube `CACHE` en `sw.js`, porque se sirven «caché primero».
 6. La landing es un documento completo: `<!doctype html>`, `<html lang="es-PE">` y `<meta name="viewport">` (sin ellos, en celulares se ve como escritorio en miniatura; `npm run scan` lo detecta emulando un teléfono real). La vista previa al compartir usa `inicio/img/og.jpg` (1200×630, datos de ejemplo); si cambian el titular o el diseño, regenérala. `sitemap.xml` va en la raíz.
 

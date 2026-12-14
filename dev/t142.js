@@ -4,13 +4,14 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const chart=fs.readFileSync(__dirname+'/node_modules/chart.js/dist/chart.umd.js','utf8');const K='mis-finanzas-prototipo-v1',ROOT=path.join(__dirname,'..');
 let ok=0,bad=0;const T=(n,c)=>{c?ok++:(bad++,console.log('FALLA',n));};
 const types={'.html':'text/html;charset=utf-8','.js':'application/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
-let demora=0,error=0,sw='';
+let demora=0,error=0,vacio=0,sw='';
 /* El service worker anterior, tal como estaba publicado hasta el 28 nov. 2026 (lo esencial: cualquier página iba a ./index.html) */
 const SW17=`const CACHE='mis-finanzas-v17';self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.mode!=='navigate')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put('./index.html',cp));return r;}).catch(()=>caches.match('./index.html')));});`;
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]).replace(/^\/app/,'');if(u.endsWith('/'))u+='index.html';
- const f=path.join(ROOT,u),va=()=>{if(error){r.writeHead(503,{'Content-Type':'text/html'});r.end('<title>Caído</title>');return;}
+ const f=path.join(ROOT,u),va=()=>{if(vacio){r.writeHead(200,{'Content-Type':types[path.extname(f)]||'text/plain','Content-Length':'0','Cache-Control':'no-store'});r.end();return;}
+  if(error){r.writeHead(503,{'Content-Type':'text/html'});r.end('<title>Caído</title>');return;}
   if(sw&&u==='/sw.js'){r.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'});r.end(SW17);return;}
   if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.writeHead(404,{'Content-Type':'text/html'});r.end('<title>No existe</title>');return;}
   r.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});r.end(fs.readFileSync(f));};
@@ -34,6 +35,12 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  {const {c,p}=await visita();demora=25000;const t0=Date.now();await p.goto(base);const t=Date.now()-t0;T('con red lenta abre la copia a los 4 s ('+t+' ms)',t>3500&&t<18000&&await esApp(p));demora=0;
   error=1;await p.goto(base);T('si el servidor falla, abre la copia',await esApp(p));error=0;
   await p.goto(base);T('con red normal sigue llegando lo último',await esApp(p));await c.close();}
+ // Archivos vacíos con «200 OK»: no tapan la copia ni se quedan guardados
+ {const {c,p}=await visita();await p.goto(base+'inicio/');const titulo=await p.title();await p.goto(base);
+  vacio=1;await p.goto(base);T('si llega vacía, abre la copia de la app',await esApp(p));
+  await p.goto(base+'inicio/');T('y la de la portada visitada',titulo!==''&&await p.title()===titulo);
+  await p.goto(base);const largo=()=>p.evaluate(async()=>(await (await fetch('reportes.js?v=prueba')).text()).length);
+  T('un recurso vacío pasa tal cual (control)',await largo()===0);vacio=0;T('pero no se queda guardado',await largo()>1000);await c.close();}
  // Actualización: quien tiene el service worker anterior (v17), con otra página guardada en lugar de la app
  {sw='v17';const {c,p}=await visita();await p.goto(base);await p.goto(base+'legal.html');await p.waitForTimeout(500);
   T('la versión anterior sí guardaba otra página (control)',await p.evaluate(async()=>{const x=await (await caches.open('mis-finanzas-v17')).match('/app/index.html');return /Legal/.test(await x.text());}));
