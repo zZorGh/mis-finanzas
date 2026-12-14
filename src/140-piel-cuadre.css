@@ -105,30 +105,37 @@ button.primary,.btn-p,.sheet .save,[data-s="save"],#fab{border-radius:3px;box-sh
  .hero.with-liq .acts{order:7;margin-top:14px}
  :root[data-theme="dark"] .hero.with-liq .tnum .hero-v.neg{color:#FFB4A8!important}
 }
-/* «La tira, sin ruido» (14 dic. 2026, ADR-051): en el celular no hay cuadrícula ni bloque oscuro, el mes se cambia con ← →
-   (la tira de meses queda en Resumen) y en el encabezado solo van la marca, el año y «Personalizar»; tema e idioma, en Ajustes. */
-@media (max-width:899px) and (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F8FAF9}}
+/* «La tira, sin ruido» (14 dic. 2026, ADR-051): sin cuadrícula ni bloque oscuro. */
+:root[data-theme="light"]{--bg:#F8FAF9}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F8FAF9}}
+body{background-image:none}
+body .hero{background:none!important;border:0;color:var(--ink);padding-left:2px;padding-right:2px}
+body .hero::after{display:none}
+body .hero .nav{background:var(--surface);border-color:var(--line);border-radius:50%}
+body .hero .pill{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+body .hero .hero-v{border-bottom-color:var(--line)}
+body .hero .hero-v.neg{color:var(--bad)}
+body .hero .hbar{background:var(--line)}
+body .hero .hleg>span:last-child>i[style*="255,255,255"]{background:var(--line)!important;box-shadow:inset 0 0 0 1px var(--muted)}
+body .hero .hero-l{opacity:1}
+body .hero .hbud{border-top-color:var(--line)}
+body .hero .acts button{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+body .hero.with-liq .liq .liq-ed{border:0!important;padding:0 8px;text-decoration:underline;text-underline-offset:4px}
+/* En computadora las cuentas son el papel que sale de la ranura. */
+@media (min-width:900px){
+ body .hero.with-liq>.liq{padding-top:28px}
+ body .hero.with-liq>.liq::before{content:"";position:absolute;left:0;right:0;top:0;height:11px;border-radius:8px;background:#060B09;box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.14)}
+}
+/* En celular, además: el mes se cambia con ← → (la tira de meses queda en Resumen) y el encabezado lleva marca, año y «Personalizar». */
 @media (max-width:899px){
- body{background-image:none}
- :root[data-theme="light"]{--bg:#F8FAF9}
- #hdr .brand .bt{display:inline}
  #hdr #th,#hdr #lg{display:none}
+ #hdr .brand .bt{display:inline}
  #hdr #ed{font-size:0;width:44px;padding:0}
  #hdr #ed::before{content:"";display:block;width:20px;height:20px;margin:auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16zM13 7l4 4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16zM13 7l4 4'/%3E%3C/svg%3E") center/contain no-repeat}
  #hdr .tabs:not(:has(a[href="#resumen"][aria-current])){display:none}
- body .hero{background:none!important;border:0;color:var(--ink);padding-left:2px;padding-right:2px}
- body .hero::after{display:none}
- body .hero .nav{background:var(--surface);border-color:var(--line);border-radius:50%}
- body .hero .pill{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
- body .hero .hero-v{border-bottom-color:var(--line)}
- body .hero .hero-v.neg{color:var(--bad)}
- body .hero .hbar{background:var(--line)}
- body .hero .hbud{border-top-color:var(--line)}
- body .hero .acts button{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
  body .hero .hbud-h,body .hero .hleg{display:none}
  /* en las otras pestañas del mes el total va compacto, sin papel ni ranura */
  #app:is([data-mtab=mov],[data-mtab=tar],[data-mtab=aho],[data-mtab=ana]) .hero.with-liq .tnum{background:none;margin:0 0 0 auto;padding:0}
  #app:is([data-mtab=mov],[data-mtab=tar],[data-mtab=aho],[data-mtab=ana]) .hero.with-liq .tnum::before{display:none}
  #app:is([data-mtab=mov],[data-mtab=tar],[data-mtab=aho],[data-mtab=ana]) .hero.with-liq .tnum :is(.hero-l,.hero-v:not(.neg)){color:var(--ink)!important}
- body .hero.with-liq .liq .liq-ed{border:0!important;background:none;padding:0 8px;text-decoration:underline;text-underline-offset:4px}
 }

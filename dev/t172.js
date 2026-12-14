@@ -1,4 +1,4 @@
-// ADR-051: en celular el registro rápido muestra en una fila lo ya elegido; lo que falta se ve siempre.
+// ADR-051: el registro rápido muestra en una fila lo ya elegido; lo que falta se ve siempre.
 const {chromium}=require('playwright');const fs=require('fs');
 const chart=fs.readFileSync(__dirname+'/node_modules/chart.js/dist/chart.umd.js','utf8');
 const d=fs.readFileSync(__dirname+'/demo.json','utf8');
@@ -35,6 +35,6 @@ T('con la cuenta plegada, el aviso de saldo se ve',!(await ve(p,'#ssrcw'))&&awai
 p=await abre(390);await registra(p,'#fab');await p.fill('#sa','14');await p.fill('#sd','Menú QA');await p.click('[data-s="save"]');await p.waitForTimeout(200);
 T('sin cuenta no deja guardar y la pide a la vista',await ve(p,'#sheet')&&await ve(p,'#ssrcmsg'));
 p=await abre(1366);await registra(p,'.caplink');
-T('en computadora no se pliega',await ve(p,'#ssub')&&!(await ve(p,'#sres')));
+T('en computadora también se pliega',!(await ve(p,'#ssub'))&&await ve(p,'#sres'));
 T('sin errores JS',errs.length===0);if(errs.length)console.log(errs);
 await b.close();console.log('Total',ok+bad,'ok',ok,'fallas',bad);process.exitCode=bad?1:0;})();

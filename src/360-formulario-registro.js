@@ -285,13 +285,13 @@ document.addEventListener('keydown',e=>{
   if(!((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&String(e.key).toLowerCase()==='z'&&lastUndo))return;
   const el=e.target;if(el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable))return;
   e.preventDefault();const u=lastUndo;lastUndo=null;undoRow(u);toast('Movimiento deshecho');});
-/* «La tira, sin ruido» (ADR-051): en celular y solo en Cuadre, un gasto nuevo en la pantalla rápida muestra lo ya elegido en
+/* «La tira, sin ruido» (ADR-051): solo en Cuadre, un gasto nuevo en la pantalla rápida muestra lo ya elegido en
    una fila; tocar una ficha abre sus opciones. Lo que falta elegir (la cuenta) se ve siempre. «Ver todo» se recuerda. */
 const PLG='cuadra-reg-todo',PLGS={c:['stype','ssub'],s:['ssrcw'],g:['sqk']};
 const plgTodo=()=>{try{return localStorage.getItem(PLG)==='1';}catch(e){return false;}};
 function plegarReg(){
   const sh=document.getElementById('sheet'),r=document.getElementById('sres');if(!sh||!r)return;
-  const skin=document.documentElement.dataset.skin,si=!!sh.dataset.quick&&!ent.edit&&(ent.t==='hor'||ent.t==='fij')&&!ent.lock&&innerWidth<900&&(!skin||skin==='cuadre');
+  const skin=document.documentElement.dataset.skin,si=!!sh.dataset.quick&&!ent.edit&&(ent.t==='hor'||ent.t==='fij')&&!ent.lock&&(!skin||skin==='cuadre');
   const todo=plgTodo(),cta=si&&ent.src?srcList('No descontar').find(x=>x[0]===ent.src):null;
   const fichas=[['c',SUBN[ent.ant?'ant':ent.t][0]],['s',cta?String(cta[1]).split(' · ')[0]:''],['g',ent.ant?'':GLAB[grpSel()]]];
   r.hidden=!si;

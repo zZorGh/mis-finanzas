@@ -500,3 +500,5 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Registro rápido (mismo alcance):** un gasto nuevo muestra clase, cuenta y grupo como fichas; tocar una abre sus opciones y «Ver todo» se recuerda (`cuadra-reg-todo`, preferencia del dispositivo). La cuenta sin elegir se ve siempre. Ingreso, ahorro, tarjeta, edición, pasos y frase no cambian.
 
 **Consecuencias:** `t61` y `t82` cambian tema e idioma desde Ajustes en celular. Las pruebas entran con «Ver todo» puesto (`entorno-pruebas.js`); `t172` prueba el plegado.
+
+**Computadora (mismo día):** tras verlo en el celular, el dueño pidió lo mismo en escritorio: sin cuadrícula ni bloque oscuro, cuentas en papel con ranura, «Cuadrar»/«Editar» discretos y el registro rápido plegado. La tira de meses, «Personalizar» con texto, «Tema» y el idioma se quedan en el encabezado, porque hay espacio.
