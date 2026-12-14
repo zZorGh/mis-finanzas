@@ -152,7 +152,8 @@ function viewAjustes(){
   <section class="card ajc w4"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Apariencia</h3>
     <div class="skins" role="group" aria-label="Estilo de la app"><span class="sk-l">Estilo de la app</span>${[['original','Original'],['cuadre','Cuadre'],['escalon','Escalón']].map(a=>`<button type="button" class="b" data-skin-set="${a[0]}" aria-pressed="${document.documentElement.dataset.skin===a[0]}">${a[1]}</button>`).join('')}</div>
     <div class="skins" role="group" aria-label="Tema de color"><span class="sk-l">Tema de color</span>${(()=>{const t=document.documentElement.dataset.theme||'sys';return [['light','Claro'],['dark','Oscuro'],['sys','Del sistema']].map(a=>`<button type="button" class="b" data-tema-set="${a[0]}" aria-pressed="${t===a[0]}">${a[1]}</button>`).join('');})()}</div>
-    <p class="ms">El estilo cambia la forma de la app; el tema, sus colores. También puedes cambiar el tema con el botón «Tema» de arriba.</p>
+    <div class="skins" role="group" aria-label="Idioma"><span class="sk-l">Idioma</span><button type="button" class="b" data-lang-toggle data-notr>${langTxt()}</button></div>
+    <p class="ms">El estilo cambia la forma de la app; el tema, sus colores.</p>
     </div></div></section>
   <section class="card ajc w4"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Alertas y fondo de emergencia</h3>
     <div class="cfg">

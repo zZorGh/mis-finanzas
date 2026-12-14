@@ -7,9 +7,12 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route('**/*',r=>{const u=r.request().url();if(u.startsWith('http://127.0.0.1:8765'))return r.continue();if(u.includes('hart'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:chart});return r.abort();});
 await p.addInitScript(s=>{if(!localStorage.getItem('qa_x')){localStorage.setItem('mis-finanzas-prototipo-v1',s);localStorage.setItem('qa_x','1');}window.claude={use:async()=>null};},d);
 await p.goto('http://127.0.0.1:8765/wrap-repo.html#resumen');await p.waitForTimeout(900);
+/* En el celular el idioma se cambia en Ajustes (ADR-051): el botón del encabezado queda oculto. */
+const idioma=async()=>{const h=await p.evaluate(()=>location.hash);await p.evaluate(()=>location.hash='#ajustes');await p.waitForTimeout(500);await p.click('#app [data-lang-toggle]');await p.waitForTimeout(400);await p.evaluate(x=>location.hash=x,h);await p.waitForTimeout(500);};
+T('en el celular el encabezado no lleva idioma ni tema',!(await p.isVisible('#lg'))&&!(await p.isVisible('#th')));
 T('arranca en español',(await p.getAttribute('html','lang'))==='es'&&(await p.innerText('#hdr')).includes('Personalizar'));
 T('botón idioma dice EN',(await p.innerText('#lg')).trim()==='EN');
-await p.click('#lg');await p.waitForTimeout(500);
+await idioma();
 T('pasa a inglés',(await p.getAttribute('html','lang'))==='en'&&(await p.innerText('#hdr')).includes('Customize'));
 T('botón dice ES',(await p.innerText('#lg')).trim()==='ES');
 T('guarda preferencia',(await p.evaluate(()=>localStorage.getItem('cuadra-lang')))==='en');
@@ -20,7 +23,7 @@ await p.evaluate(()=>location.hash='#octubre');await p.waitForTimeout(700);await
 const ov=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);T('sin scroll horizontal en inglés',!ov);
 await p.click('.fab,#fab').catch(()=>{});await p.waitForTimeout(500);await p.screenshot({path:'en-m3.png'});
 await p.keyboard.press('Escape');
-await p.click('#lg');await p.waitForTimeout(500);
+await idioma();
 T('vuelve a español',(await p.innerText('#hdr')).includes('Personalizar'));
 T('sin errores JS',errs.length===0);if(errs.length)console.log(errs);
 await b.close();console.log('Total',ok+bad,'ok',ok,'fallas',bad);process.exitCode=bad?1:0;})();

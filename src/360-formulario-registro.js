@@ -285,6 +285,28 @@ document.addEventListener('keydown',e=>{
   if(!((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&String(e.key).toLowerCase()==='z'&&lastUndo))return;
   const el=e.target;if(el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable))return;
   e.preventDefault();const u=lastUndo;lastUndo=null;undoRow(u);toast('Movimiento deshecho');});
+/* «La tira, sin ruido» (ADR-051): en celular y solo en Cuadre, un gasto nuevo en la pantalla rápida muestra lo ya elegido en
+   una fila; tocar una ficha abre sus opciones. Lo que falta elegir (la cuenta) se ve siempre. «Ver todo» se recuerda. */
+const PLG='cuadra-reg-todo',PLGS={c:['stype','ssub'],s:['ssrcw'],g:['sqk']};
+const plgTodo=()=>{try{return localStorage.getItem(PLG)==='1';}catch(e){return false;}};
+function plegarReg(){
+  const sh=document.getElementById('sheet'),r=document.getElementById('sres');if(!sh||!r)return;
+  const skin=document.documentElement.dataset.skin,si=!!sh.dataset.quick&&!ent.edit&&(ent.t==='hor'||ent.t==='fij')&&!ent.lock&&innerWidth<900&&(!skin||skin==='cuadre');
+  const todo=plgTodo(),cta=si&&ent.src?srcList('No descontar').find(x=>x[0]===ent.src):null;
+  const fichas=[['c',SUBN[ent.ant?'ant':ent.t][0]],['s',cta?String(cta[1]).split(' · ')[0]:''],['g',ent.ant?'':GLAB[grpSel()]]];
+  r.hidden=!si;
+  const con=document.activeElement;
+  r.innerHTML=si?(todo?'':fichas.filter(x=>x[1]).map(([k,t])=>`<button type="button" class="cp sm" data-plg="${k}" aria-expanded="${ent.abre===k}">${k==='c'?'<span>Gasto</span> · ':''}<span>${esc(t)}</span></button>`).join(''))+`<button type="button" class="lnk" data-plg="todo">${todo?'Ver menos':'Ver todo'}</button>`:'';
+  Object.keys(PLGS).forEach(k=>{const oculto=si&&!todo&&ent.abre!==k&&!(k==='s'&&!cta);sh.classList.toggle('plg-'+k,oculto);
+    if(oculto&&PLGS[k].some(id=>{const x=document.getElementById(id);return x&&x.contains(con);})){const f=r.querySelector('[data-plg="'+k+'"]');if(f)f.focus();}});
+}
+function plgClick(e){
+  const b=e.target.closest&&e.target.closest('button');if(!b||!ent)return;
+  if(b.dataset.plg){e.stopPropagation();const k=b.dataset.plg;if(k==='todo'){try{localStorage.setItem(PLG,plgTodo()?'0':'1');}catch(x){}ent.abre='';}else ent.abre=ent.abre===k?'':k;
+    plegarReg();const f=document.querySelector('#sres [data-plg="'+k+'"]');if(f)f.focus();return;}
+  /* con el teclado no se pliega: las flechas eligen al moverse */
+  if(e.detail>0&&b.closest('#ssub,#ssrc,#sqk'))ent.abre='';
+}
 function syncSheet(){
   const g=id=>document.getElementById(id);if(!g('sheet'))return;
   /* Lo recordado o propuesto por historial puede nombrar una cuenta quitada: se vuelve a pedir */
@@ -329,7 +351,7 @@ function syncSheet(){
   g('sdest').classList.remove('err');pagoMas();
   {const sm=g('ssrcmsg');if(sm)sm.hidden=true;const su=g('smsum');if(su){const bits=[ent.day+' '+ABR[+ent.mo].toLowerCase()+(ent.yr!==year?' '+ent.yr:'')];if(gasto)bits.push(GLAB[grpSel()]);if(ent.g)bits.push('Meta: '+ent.g);su.textContent=bits.join(' · ');}}
   {const q=g('sqk'),qk=!!g('sheet').dataset.quick;if(q)q.innerHTML=qk?catAutoHtml():'';const st=g('stype');if(st)st.hidden=qk&&!!ent.lock;}
-  negWarn();rove(g('sheet'));updateAuto();wizLimpia();
+  negWarn();plegarReg();rove(g('sheet'));updateAuto();wizLimpia();
 }
 /* Modo del formulario: ask = elegir, manual = formulario, auto = una frase con tarjeta de confirmación. */
 /* Registro en una pantalla: un gasto con monto y concepto. La cuenta, el tipo y la categoría se deducen, se ven y se pueden cambiar antes de guardar. */
@@ -639,6 +661,7 @@ function openSheet(ask){
   <div class="sprev" id="sprev" role="status" hidden></div>
   <label class="fld" id="sdlbl">Concepto<input id="sd" type="text" placeholder="¿En qué fue?" autocomplete="off"></label>
   <div class="grp" id="sinvs" aria-label="Tus inversiones" hidden></div>
+  <div class="grp" id="sres" aria-label="Lo elegido" hidden></div>
   <div class="grp" role="radiogroup" aria-label="Tipo de movimiento" id="stype"></div>
   <div class="grp" role="radiogroup" aria-label="Clase" id="ssub" hidden></div>
   <div class="grp" role="radiogroup" aria-label="Qué haces con tu ahorro" id="sax" hidden></div>
@@ -664,7 +687,7 @@ function openSheet(ask){
     <button type="button" class="modeb" data-mode="auto"><b>Automático</b><span>Escribes o dictas una frase y la app la llena</span></button></div>
   <button type="button" class="lnk" id="smodesw" data-mode="auto">Cambiar a automático</button>`;
   document.body.append(bg,sh);presetSrc();syncSheet();
-  bg.addEventListener('click',closeSheet);sh.addEventListener('click',e=>{const st=wizClickStep(e);if(st&&ent)(ent.wzv=ent.wzv||{})[st]=1;sheetClick(e);if(st&&ent){const f=wizFlow(),i=f.indexOf(st);Object.keys(ent.wzv).forEach(k=>{if(k!==st&&!(f.indexOf(k)>=0&&f.indexOf(k)<i))delete ent.wzv[k];});}if(st)wizAdvance(st);});sh.addEventListener('input',sheetInput);
+  bg.addEventListener('click',closeSheet);sh.addEventListener('click',plgClick,true);sh.addEventListener('click',e=>{const st=wizClickStep(e);if(st&&ent)(ent.wzv=ent.wzv||{})[st]=1;sheetClick(e);if(st&&ent){const f=wizFlow(),i=f.indexOf(st);Object.keys(ent.wzv).forEach(k=>{if(k!==st&&!(f.indexOf(k)>=0&&f.indexOf(k)<i))delete ent.wzv[k];});}if(st)wizAdvance(st);});sh.addEventListener('input',sheetInput);
   sh.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!e.repeat&&(!sh.dataset.wiz||sh.dataset.step==='form'))saveSheet(false);}else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(e.target.id==='scn'){const bt=sh.querySelector('[data-scatnew]');if(bt)bt.click();}else if(e.target.id==='sa'&&sh.dataset.quick&&!document.getElementById('sd').value.trim())document.getElementById('sd').focus();else saveSheet(false);}else if(e.key==='Escape')closeSheet();});
   track('reg_abrir',ask?'elegir':'directo');
   if(ask&&(cfg.modoReg==='auto'||cfg.modoReg==='manual')){const pf=cfg.modoReg;queueMicrotask(()=>{const s=document.getElementById('sheet');if(s!==sh||sh.dataset.mode!=='ask'||!ent)return;const md=(pf==='auto'&&!ent.lock)?'auto':'manual';setMode(md,md==='manual');});}

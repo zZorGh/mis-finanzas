@@ -490,3 +490,13 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Decisión:** solo en el estilo Cuadre y sin framework ni librerías. En celular, el total y las cuentas forman una sola tira de papel que sale de una ranura, antes del presupuesto (solo CSS: `order`). En cualquier tamaño: la tira se imprime una vez por sesión, el total rueda cuando cambia y un gasto anotado desde una cuenta sale impreso con el sello «Anotado» y una vibración corta. `#hL` tiene siempre el valor final; el contador es una capa encima que se retira sola. Con «reducir movimiento» no hay nada de esto.
 
 **Consecuencias:** `dev/entorno-pruebas.js` fija `reducedMotion: reduce` para que las pruebas sean estables; `t171` lo activa. La línea impresa no se guarda: desaparece al volver a pintar. Escalón y Original no cambian. Se descartó crear un cuarto estilo.
+
+## ADR-051 · «La tira, sin ruido»: menos cosas en la pantalla del celular (14 dic. 2026)
+
+**Contexto:** el dueño pidió una interfaz limpia y minimalista. Vio dos direcciones en maqueta y eligió simplificar Cuadre («A, la tira») en vez de cambiar de cara.
+
+**Decisión:** solo en Cuadre y por debajo de 900 px, la pantalla se limpia solo con CSS: sin cuadrícula ni bloque oscuro; el mes se cambia con ← → y la tira de meses queda en Resumen; el encabezado lleva marca, año y «Personalizar» (como ícono); «Cuadrar» y «Editar» pasan a enlaces discretos. El idioma se agregó a Ajustes (en todos los estilos), donde ya estaba el tema. Fuera de eso, computadora, Original y Escalón no cambian.
+
+**Registro rápido (mismo alcance):** un gasto nuevo muestra clase, cuenta y grupo como fichas; tocar una abre sus opciones y «Ver todo» se recuerda (`cuadra-reg-todo`, preferencia del dispositivo). La cuenta sin elegir se ve siempre. Ingreso, ahorro, tarjeta, edición, pasos y frase no cambian.
+
+**Consecuencias:** `t61` y `t82` cambian tema e idioma desde Ajustes en celular. Las pruebas entran con «Ver todo» puesto (`entorno-pruebas.js`); `t172` prueba el plegado.

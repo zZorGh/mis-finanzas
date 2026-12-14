@@ -8,6 +8,9 @@ const HOY=new Date('2026-11-22T12:00:00-05:00');
 const BASE={locale:'es-PE',timezoneId:'America/Lima',reducedMotion:'reduce'};
 const conBase=opciones=>Object.assign({},BASE,opciones);
 
+// El registro rápido pliega lo ya elegido en celular (ADR-051). Las pruebas entran como quien tocó «Ver todo»; t172 lo quita.
+const VER_TODO="try{if(!localStorage.getItem('cuadra-reg-todo'))localStorage.setItem('cuadra-reg-todo','1');}catch(e){}";
+
 const lanzar=chromium.launch.bind(chromium);
 chromium.launch=async(...args)=>{
   const navegador=await lanzar(...args);
@@ -16,11 +19,13 @@ chromium.launch=async(...args)=>{
   navegador.newContext=async opciones=>{
     const contexto=await nuevoContexto(conBase(opciones));
     await contexto.clock.setFixedTime(HOY);
+    await contexto.addInitScript(VER_TODO);
     return contexto;
   };
   navegador.newPage=async opciones=>{
     const pagina=await nuevaPagina(conBase(opciones));
     await pagina.context().clock.setFixedTime(HOY);
+    await pagina.context().addInitScript(VER_TODO);
     return pagina;
   };
   return navegador;
