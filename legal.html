@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'sha256-Vu4ErO0CwPBFd6hB7Q66QYq2wQxk1a/EyysgxI/H2/g=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'sha256-XMuOklhq5b6ax7jpeByk2uhO+xP3JRilAMJKGWDnAFY='; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'sha256-ydyYE9PAVc0MOgRFRCnP8TUBpqZ43WW+nq3vUUZZ6DI=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'sha256-XMuOklhq5b6ax7jpeByk2uhO+xP3JRilAMJKGWDnAFY='; connect-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MiS²oles · Legal</title>
@@ -50,11 +50,14 @@ section[hidden]{display:none!important}
 footer{margin-top:36px;color:var(--muted);font-size:13px}
 @media (max-width:480px){.card{padding:4px 14px 16px}}
 /* cuadra-cuadre v13 */
-:root{--bg:#EEF1EF;--ink:#12201C;--line:#D3DBD7;--accent:#0B7A62}
+:root{--bg:#F5F4EF;--ink:#12201C;--line:#DAD8CF;--accent:#0B7A62}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1210}}
 :root[data-theme="dark"]{--bg:#0C1210}
-body{font-family:'Instrument Sans',system-ui,-apple-system,"Segoe UI",sans-serif;background-image:linear-gradient(rgba(11,122,98,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(11,122,98,.06) 1px,transparent 1px);background-size:28px 28px}
+body{font-family:'Instrument Sans',system-ui,-apple-system,"Segoe UI",sans-serif;}
 h1,h2,h3{letter-spacing:-.03em}
+.card{border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(18,32,28,.05),0 14px 28px -18px rgba(18,32,28,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card{box-shadow:0 1px 2px rgba(0,0,0,.4),0 16px 30px -18px rgba(0,0,0,.7)}}
+:root[data-theme="dark"] .card{box-shadow:0 1px 2px rgba(0,0,0,.4),0 16px 30px -18px rgba(0,0,0,.7)}
 .logo{border-radius:4px;border:1.5px solid var(--ink);font-family:'Geist Mono',ui-monospace,monospace}
 .tools button,.tools a{border-radius:3px}
 </style>

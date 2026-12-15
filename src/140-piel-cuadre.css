@@ -232,4 +232,7 @@ button.primary:active,.btn-p:active,.sheet .save:active,[data-s="save"]:active,#
 .sheet .amt input{font-weight:400;letter-spacing:-.04em}
 .sheet .amt .amt-cur{font-weight:500}
 .sheet .cp{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+/* ----- sexta vuelta (ADR-052): la pantalla de acceso ----- */
+.authbox h2{letter-spacing:-.04em}
+.authbox input{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
 

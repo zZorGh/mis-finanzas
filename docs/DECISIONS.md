@@ -516,3 +516,5 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 
 **Quinta vuelta (mismo día):** la ventana de registrar (monto más ligero y con borde fino, sombra suave, asa en celular). Quedan sin tocar a propósito los gráficos (Chart.js los pinta aparte), la pantalla de acceso, la landing y `legal.html`.
 
+**Sexta vuelta (mismo día):** la página legal (papel cálido en lugar de la cuadrícula fría y ficha con sombra suave) y la pantalla de acceso (solo títulos y campos; mantiene sus esquinas rectas, que fija t157). La landing (`inicio/`) ya estaba al nivel y no se tocó.
+
