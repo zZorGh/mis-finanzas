@@ -502,3 +502,10 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Consecuencias:** `t61` y `t82` cambian tema e idioma desde Ajustes en celular. Las pruebas entran con «Ver todo» puesto (`entorno-pruebas.js`); `t172` prueba el plegado.
 
 **Computadora (mismo día):** tras verlo en el celular, el dueño pidió lo mismo en escritorio: sin cuadrícula ni bloque oscuro, cuentas en papel con ranura, «Cuadrar»/«Editar» discretos y el registro rápido plegado. La tira de meses, «Personalizar» con texto, «Tema» y el idioma se quedan en el encabezado, porque hay espacio.
+
+## ADR-052 · Refinamiento del estilo Cuadre: más oficio, mismas funciones (15 dic. 2026)
+**Contexto:** tras publicar la pantalla limpia (ADR-051), el dueño la vio «muy sencilla». Se probaron dos direcciones nuevas (billete y manta, solo maquetas) y las rechazó: quería **el estilo actual, un poco más sofisticado en el diseño, no en las funciones**.
+
+**Decisión:** solo CSS, al final de `140-piel-cuadre.css` (solo Cuadre): fondo de papel cálido en claro; encabezado de cristal esmerilado; fichas con filo de luz y sombra en capas; rótulos de las cuatro cifras en frase normal y apagada; el mes y el total más grandes, ligeros y apretados; encabezados de ficha sin franja de color (punto con halo); barras más finas; botones principales que suben al pasar el cursor y se hunden al pulsar; anillo de foco doble. Se probó un grano de papel en la tira y se quitó: se veía como rayas.
+
+**Consecuencias:** sin cambios de texto ni de estructura, así que las pruebas no cambian. Las tendencias consultadas (agencias y portafolios, no estudios) pesaron poco: calma y confianza, profundidad en capas y tipografía grande.
