@@ -511,3 +511,6 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 **Consecuencias:** sin cambios de texto ni de estructura, así que las pruebas no cambian. Las tendencias consultadas (agencias y portafolios, no estudios) pesaron poco: calma y confianza, profundidad en capas y tipografía grande.
 
 **Tercera vuelta (mismo día):** a petición del dueño, lo mismo en Movimientos y Tarjetas: la ficha «Este mes» pierde su caja y queda con un fondo apenas teñido; las insignias van en frase normal y sin borde; las cifras, más grandes y apretadas; la cara de cada tarjeta de crédito, un punto más oscura y con filo de luz. Al subir el título grande del mes a celular, la prueba `t61` falló en GitHub (otra tipografía): el título grande es solo de computadora.
+
+**Cuarta vuelta (mismo día):** lo mismo en Ahorro (cuentas sin caja ni borde grueso), Ajustes (estilo, tema e idioma como un control segmentado con el rótulo arriba) y la barra del resumen del año (más fina).
+

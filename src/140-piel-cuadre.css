@@ -208,3 +208,20 @@ button.primary:active,.btn-p:active,.sheet .save:active,[data-s="save"]:active,#
 .mvl li+li{border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 .mvn{font-weight:500;letter-spacing:-.01em}
 .mvm{letter-spacing:-.03em;font-weight:500}
+/* ----- cuarta vuelta (ADR-052): Ahorro, Ajustes y el resumen del año ----- */
+/* cuentas de ahorro: igual que la ficha «Este mes», sin caja ni borde grueso */
+.ahobody .aacct{border:0;background:color-mix(in srgb,var(--h) 4%,var(--surface));border-radius:8px;padding:14px 16px}
+/* elegir estilo, tema o idioma: un solo control segmentado con el rótulo arriba */
+.skins{gap:0;row-gap:8px}
+.skins>.sk-l{flex:0 0 100%;margin:0;font-weight:600}
+.skins>button.b{border-radius:0;margin-left:-1px;min-width:0}
+.skins>.sk-l+button.b{border-radius:6px 0 0 6px;margin-left:0}
+.skins>button.b:last-child{border-radius:0 6px 6px 0}
+.skins>.sk-l+button.b:last-child{border-radius:6px}
+.skins>button.b[aria-pressed="true"]{position:relative;z-index:1;border-radius:0}
+.skins>.sk-l+button.b[aria-pressed="true"]{border-radius:6px 0 0 6px}
+.skins>button.b[aria-pressed="true"]:last-child{border-radius:0 6px 6px 0}
+.skins>.sk-l+button.b[aria-pressed="true"]:last-child{border-radius:6px}
+/* la barra del resumen del año, más fina */
+.hero .hbar{height:8px;border-radius:99px}
+
