@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'sha256-IbtKmwqvAy3NN8g12zkHz22HUIAZyIEJr97khzj2t8U=' 'sha256-oiZtN6HOhHMXtwZNmJ62ZMTJyRW3xTzSVdT7K0gOVpQ=' 'sha256-FOYxNm5oq4/rp8MioET3On1L/cKSH+aMGvNpM0iuK3A=' 'sha256-0p1ZuPVsCf2b937xhQIC/SW4oF+Wfpg+VftI61BQpX8=' 'sha256-7C9gVwk18WbhBbShvUFfpeFR5mTDNytpLfPXWRkyysM=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'sha256-7SnJGooh256iigQ7wyVExMt+AtCa7h0pC3vmeGqJpxg=' 'sha256-smKqNwzaBQldFroGQg8XBuURAqEcwJnYoVIA3QJPAt0=' 'sha256-t75PSIEasZ05hfSKpHwBv4qdY57RHq/VmS3z1zpzDow=' https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/; worker-src 'self'; connect-src 'self' https://lmjhlghwthydpeismulb.supabase.co wss://lmjhlghwthydpeismulb.supabase.co https://qfnqqhwfzzmheztcarbo.supabase.co wss://qfnqqhwfzzmheztcarbo.supabase.co https://open.er-api.com https://api.pwnedpasswords.com https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/ https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'sha256-IbtKmwqvAy3NN8g12zkHz22HUIAZyIEJr97khzj2t8U=' 'sha256-oiZtN6HOhHMXtwZNmJ62ZMTJyRW3xTzSVdT7K0gOVpQ=' 'sha256-zjn83puSaTRivnt6/JCcl4h1ij4kdv1qvwc0xh6k09Q=' 'sha256-0p1ZuPVsCf2b937xhQIC/SW4oF+Wfpg+VftI61BQpX8=' 'sha256-7C9gVwk18WbhBbShvUFfpeFR5mTDNytpLfPXWRkyysM=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'sha256-7SnJGooh256iigQ7wyVExMt+AtCa7h0pC3vmeGqJpxg=' 'sha256-smKqNwzaBQldFroGQg8XBuURAqEcwJnYoVIA3QJPAt0=' 'sha256-P3oDAEXDOENrLzoQ6ibBnwbYfo3XI3XoaqBDvqmhXwA=' https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/; worker-src 'self'; connect-src 'self' https://lmjhlghwthydpeismulb.supabase.co wss://lmjhlghwthydpeismulb.supabase.co https://qfnqqhwfzzmheztcarbo.supabase.co wss://qfnqqhwfzzmheztcarbo.supabase.co https://open.er-api.com https://api.pwnedpasswords.com https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/ https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti-clickjacking: GitHub Pages no permite la cabecera frame-ancestors; dentro de un marco la app no se muestra. */
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href;}catch(e){}}</script>
@@ -1239,6 +1239,14 @@ button.primary:active,.btn-p:active,.sheet .save:active,[data-s="save"]:active,#
 .skins>.sk-l+button.b[aria-pressed="true"]:last-child{border-radius:6px}
 /* la barra del resumen del año, más fina */
 .hero .hbar{height:8px;border-radius:99px}
+/* ----- quinta vuelta (ADR-052): la ventana de registrar ----- */
+.sheet{box-shadow:0 -10px 40px -12px rgba(18,32,28,.35),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent)}
+@media (min-width:700px){.sheet{box-shadow:0 30px 80px -20px rgba(18,32,28,.45),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent)}}
+@media (max-width:699px){.sheet::before{content:"";display:block;width:38px;height:4px;border-radius:99px;background:color-mix(in srgb,var(--muted) 45%,transparent);margin:8px auto 0}}
+.sheet .amt{border-width:1.5px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));box-shadow:inset 0 1px 2px rgba(18,32,28,.06)}
+.sheet .amt input{font-weight:400;letter-spacing:-.04em}
+.sheet .amt .amt-cur{font-weight:500}
+.sheet .cp{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
 
 </style><style id="sk-escalon">
 :root{--bg:#ECEBF4;--surface:#FFFFFF;--surface-2:#F4F3FA;--ink:#171A3D;--muted:#5C5F86;--line:#D9D8E8;--accent:#2E3299;--on-accent:#FFFFFF;--accent-soft:#DEDDF3;
@@ -4163,7 +4171,7 @@ const SB_URL=ES_PROD?'https://lmjhlghwthydpeismulb.supabase.co':'https://qfnqqhw
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.12.15.4';
+const TRACK_DEFAULT=true,APPV='2026.12.15.5';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */

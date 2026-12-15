@@ -514,3 +514,5 @@ miedo. A cambio, más lógica de reconciliación y un campo extra por movimiento
 
 **Cuarta vuelta (mismo día):** lo mismo en Ahorro (cuentas sin caja ni borde grueso), Ajustes (estilo, tema e idioma como un control segmentado con el rótulo arriba) y la barra del resumen del año (más fina).
 
+**Quinta vuelta (mismo día):** la ventana de registrar (monto más ligero y con borde fino, sombra suave, asa en celular). Quedan sin tocar a propósito los gráficos (Chart.js los pinta aparte), la pantalla de acceso, la landing y `legal.html`.
+

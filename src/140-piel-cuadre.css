@@ -224,4 +224,12 @@ button.primary:active,.btn-p:active,.sheet .save:active,[data-s="save"]:active,#
 .skins>.sk-l+button.b[aria-pressed="true"]:last-child{border-radius:6px}
 /* la barra del resumen del año, más fina */
 .hero .hbar{height:8px;border-radius:99px}
+/* ----- quinta vuelta (ADR-052): la ventana de registrar ----- */
+.sheet{box-shadow:0 -10px 40px -12px rgba(18,32,28,.35),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent)}
+@media (min-width:700px){.sheet{box-shadow:0 30px 80px -20px rgba(18,32,28,.45),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent)}}
+@media (max-width:699px){.sheet::before{content:"";display:block;width:38px;height:4px;border-radius:99px;background:color-mix(in srgb,var(--muted) 45%,transparent);margin:8px auto 0}}
+.sheet .amt{border-width:1.5px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));box-shadow:inset 0 1px 2px rgba(18,32,28,.06)}
+.sheet .amt input{font-weight:400;letter-spacing:-.04em}
+.sheet .amt .amt-cur{font-weight:500}
+.sheet .cp{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
 
