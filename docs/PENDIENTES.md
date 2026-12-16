@@ -3,7 +3,7 @@
 Lista completa de pendientes, con el historial del plan de mejoras del 16 nov. 2026. El resumen está en `CLAUDE.md`.
 
 ## Pendiente (de más a menos valor)
-0. **Del dueño, después del rediseño (nov. 2026):** reservar `misoles.pe (verificar disponibilidad; el nombre cambió a MiS²oles)`; registrar «MiS²oles» en Indecopi (mejor marca mixta); mandar invitaciones con `…/mis-finanzas/#crear` y marcar `aprobado` en `lista_espera`.
+0. **Del dueño, después del rediseño (nov. 2026):** reservar `misoles.pe` (verificar disponibilidad); registrar «MiS²oles» en Indecopi (mejor marca mixta); mandar invitaciones con `…/mis-finanzas/#crear` y marcar `aprobado` en `lista_espera`.
 1. Beta con 5–10 personas; mensaje de invitación con el link de `/inicio/`.
    - **Antes de invitar (bloquea la beta):** conectar un SMTP propio en Supabase (Authentication → Emails → SMTP Settings). El correo integrado solo entrega a miembros del equipo, así que un tester no recibiría la confirmación de su cuenta. Puede pedir dominio propio (reservar misoles.pe primero); la cuenta y la clave las maneja el dueño; actualizar la política (ES/EN) con el proveedor y probar con un correo ajeno al equipo.
    - **Facilidad de uso (sin probar):** ver a 3–5 personas nuevas usarla sin explicarles nada («anota 18 soles de taxi con Yape», «¿cuánta plata tienes?»). La pantalla del mes en celular tiene mucho junto.

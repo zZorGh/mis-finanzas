@@ -17,6 +17,9 @@ function sembrado(){
   m.fij.push({c:P('fijoC'),m:6,f:'5-nov',k:'x',card:P('fijoCard')});
   m.aho.push({c:P('ahorroC'),m:7,f:'5-nov',k:P('ahorroK'),t:P('ahorroT')});m.ing.push({c:P('ingC'),m:8,f:P('ingF'),imp:P('imp')});m.inv.push({c:P('invC'),m:9,f:'5-nov',k:P('invK')},{c:P('invC'),m:2,f:P('invF'),t:'aj'},{c:P('invC'),m:-1,f:'6-nov',t:'ret',src:P('invSrc')});
   m.liq[0].c=P('cuentaLiq');m.liq.push({c:P('cuentaQuitada'),m:0,h:1});m.nota=P('nota');m.cq={f:P('cqF')};m.aj=[{i:0,c:P('ajC'),d:5,f:P('ajF'),n:P('ajN')}];m.mov=[{a:P('movA'),b:P('movB'),m:P('movM'),f:P('movF'),n:P('movN'),de:P('movDe'),to:P('movTo'),from:P('movFrom')}];m.copen={bbva:P('copen')};m.tc={'$':P('tcMes'),'€':P('tcMesE')};
+  /* fichas de la tarjeta: compras del ciclo cerrado, del ciclo en curso y en cuotas */
+  d.cfg.corteDia.bcp=10;d.cfg.pagoDia.bcp=28;
+  m.bcp=(m.bcp||[]).concat([{c:P('cicloCerrado'),m:40,f:'5-nov'},{c:P('cicloCurso'),m:50,f:'15-nov'},{c:P('cicloCuotas'),m:300,f:'6-nov',cuo:3}]);
   return JSON.stringify(d);
 }
 (async()=>{
@@ -27,15 +30,17 @@ function sembrado(){
  const hallado=new Set(),mira=async donde=>{const r=await p.evaluate(()=>({x:window.__xss||[],e:[...document.querySelectorAll('img[src^="x-"]')].map(i=>i.getAttribute('src').slice(2))}));r.x.concat(r.e).forEach(n=>hallado.add(n+' @'+donde));};
  const clic=async s=>{const l=p.locator(s).first();if(await l.count()){await l.click({timeout:1500,force:true}).catch(()=>{});await p.waitForTimeout(250);}};
  const baja=async()=>{for(let y=0;y<9000;y+=700){await p.evaluate(y=>scrollTo(0,y),y);await p.waitForTimeout(40);}await p.evaluate(()=>scrollTo(0,0));};
- let vistas=0;
+ let vistas=0,fichas=0;
  for(const h of ['#noviembre','#resumen','#ajustes','#capturar','#diciembre']){
   await p.goto('http://127.0.0.1:8765/wrap-repo.html'+h);await p.waitForTimeout(700);await baja();await mira(h);if(await p.locator('#app').count())vistas++;
+  if(h==='#noviembre')fichas=await p.evaluate(()=>[...document.querySelectorAll('.ciclo,.cuo')].filter(e=>/x-ciclo/.test(e.textContent)).length);
   // Controles que abren paneles, editores y diálogos
   for(const s of ['[data-act="atasa"]','[data-act="hist"]','[data-act="rep"]','[data-act="liqedit"]','[data-act="edit"]','[data-act="new"]','#fab','[data-act="adep"]','[data-act="aaren"]','[data-act="imp"]','[data-act="cierre"]','[data-act="pagar"]','#bq','summary']){
    await clic(s);await mira(h+' '+s);await p.keyboard.press('Escape');await p.waitForTimeout(120);}
   for(const bt of await p.locator('#app [data-act]').evaluateAll(a=>[...new Set(a.map(x=>x.dataset.act))])){if(/del|rm|quitar|borr|salir|bk-|load|push/i.test(bt))continue;await clic('#app [data-act="'+bt+'"]');await mira(h+' act:'+bt);await p.keyboard.press('Escape');await p.waitForTimeout(60);}
  }
  T('las pantallas llegaron a pintarse',vistas>=3);
+ T('las compras de la tarjeta manipuladas salen como texto',fichas>0);
  T('ningún dato manipulado se convierte en código',hallado.size===0);
  if(hallado.size)console.log('INYECTADO:',[...hallado].slice(0,20).join(' | '));
  T('sin errores de JavaScript',!p.errs.length);if(p.errs.length)console.log('ERRORES',[...new Set(p.errs)].slice(0,5));
