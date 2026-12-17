@@ -88,7 +88,15 @@ function pagoMas(){
   if(a>sx.due+0.004)h+=' <span class="err">Es más que lo del periodo: el resto adelanta el siguiente.</span>';
   x.innerHTML=h;x.hidden=false;
 }
+/* Lo que le pasará a la cuenta elegida, mientras escribes el monto: «S/ 45.00 → S/ 20.00». Solo se pinta en computadora (Cuadre). */
+function ctaLuego(){
+  const box=document.getElementById('ssrc'),a=document.getElementById('sa');if(!box||!a||!ent)return;
+  box.querySelectorAll('.cta-s').forEach(s=>{const b=s.parentElement,n=parseMonto(a.value),t=ent.t,l=liqRef(S[ent.yr][+ent.mo],b.dataset.src);
+    if(!l||b.dataset.src!==ent.src||ent.edit||!(n>0)||['hor','fij','pago','ing'].indexOf(t)<0||entCur()!==curOf('liq')){delete s.dataset.luego;s.classList.remove('neg');return;}
+    const q=Math.round(((+l.m||0)+(t==='ing'?n:-n))*100)/100;s.dataset.luego=curOf('liq')+' '+num2(q);s.classList.toggle('neg',q<0);});
+}
 function negWarn(){
+  ctaLuego();
   const w=document.getElementById('sshort');if(!w||!ent)return;
   const si=shortInfo(),sv=document.querySelector('#sheet [data-s="save"]'),mo=document.querySelector('#sheet [data-s="more"]');
   if(sv&&!sv.dataset.lbl)sv.dataset.lbl=sv.textContent;
@@ -312,7 +320,7 @@ function syncSheet(){
   /* Lo recordado o propuesto por historial puede nombrar una cuenta quitada: se vuelve a pedir */
   if(!ent.edit&&ent.src&&ent.src.slice(0,4)==='liq:'&&liqOculta((((S[ent.yr]||[])[+ent.mo]||{}).liq||[])[+ent.src.slice(4)]))ent.src='';
   const t=ent.t,gasto=t==='hor'||t==='fij',compra=t==='compra',pago=t==='pago',card=compra||pago,sec=tsec();
-  {const gr=GRUPOS.find(x=>x[0]===grpOf(t));g('stype').innerHTML=chipH(GRUPOS.map(x=>[x[0],x[1],x[2]]),gr[0],'g');const ss=g('ssub');if(ss){ss.hidden=gr[3].length<2;{const its=gr[3].map(k=>[k,SUBN[k][0],SUBN[k][1]]);if(gr[0]==='gasto')its.push(['ant','Antojo','--c-hor']);ss.innerHTML=gr[3].length<2?'':chipH(its,(t==='hor'&&ent.ant)?'ant':t,'t',true);}}}
+  {const gr=GRUPOS.find(x=>x[0]===grpOf(t));g('stype').style.setProperty('--i',GRUPOS.indexOf(gr));g('stype').style.setProperty('--cc','var('+gr[2]+')');g('stype').innerHTML=chipH(GRUPOS.map(x=>[x[0],x[1],x[2]]),gr[0],'g');const ss=g('ssub');if(ss){ss.hidden=gr[3].length<2;{const its=gr[3].map(k=>[k,SUBN[k][0],SUBN[k][1]]);if(gr[0]==='gasto')its.push(['ant','Antojo','--c-hor']);ss.innerHTML=gr[3].length<2?'':chipH(its,(t==='hor'&&ent.ant)?'ant':t,'t',true);}}}
   {const ax=g('sax');if(ax){ax.hidden=t!=='aho';if(t==='aho')ax.innerHTML=chipH([['dep','Depositar','--c-aho'],['ret','Retirar','--c-aho'],['mov','Mover','--c-aho'],['aj','Ajustar saldo','--c-aho']],ent.ax,'ax',true);}g('sa').placeholder=(t==='aho'&&ent.ax==='aj')?'Saldo real ahora':'0.00';}
   const mov=t==='aho'&&ent.ax==='mov',mw=g('smovw');if(mw){mw.hidden=t!=='aho';if(t==='aho'){
     const accs=ahoAccts(ent.yr,+ent.mo).filter(a=>Math.abs(a.v)>=.005||('aho:'+a.c)===ent.from);
@@ -341,6 +349,10 @@ function syncSheet(){
   g('ssrcw').hidden=!srcOn;
   const sl=g('ssrclbl');if(sl)sl.textContent=pago?'¿Con qué pagas la tarjeta?':ahoMv?(ent.ax==='dep'?'¿De dónde sale el dinero? (opcional)':'¿A dónde va el dinero? (opcional)'):t==='ing'?'¿En qué cuenta se deposita?':'¿De dónde sale este gasto?';
   g('ssrc').innerHTML=srcOn?chipH(srcList(ahoMv?'No mover de liquidez':t==='ing'?'No sumar a ninguna cuenta':gasto),ent.src,'src',true):'';
+  /* nombre y saldo por separado, para que en computadora la cuenta se vea como tarjeta; el texto del botón no cambia */
+  g('ssrc').querySelectorAll('[data-src^="liq:"]').forEach(b=>{const s=b.textContent,i=s.lastIndexOf(' · ');if(i<0)return;
+    b.textContent='';[['cta-n',s.slice(0,i)],['cta-p',' · '],['cta-s',s.slice(i+3)]].forEach(([c,x])=>{const e=document.createElement('span');e.className=c;e.textContent=x;b.append(e);});
+    const l=liqRef(S[ent.yr][+ent.mo],b.dataset.src);b.classList.toggle('cero',!!l&&!(+l.m));});
   g('scur').textContent=entCur();g('samtcur').textContent=entCur();g('scur').style.display=(cfg.monedas||[]).length?'':'none';g('scur').disabled=false;g('scur').title='Toca para cambiar la moneda';
   let dest;
   if(compra)dest='Compra en '+BANKN[ent.card]+' · sube tu deuda, no es gasto';

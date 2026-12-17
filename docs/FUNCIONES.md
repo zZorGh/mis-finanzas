@@ -100,3 +100,6 @@ Detalle de cada función de la app: cómo funciona, qué decidió el dueño y co
 
 ## «Dónde está tu dinero» en computadora (17 dic. 2026)
 Solo Cuadre y desde 900 px (`140-piel-cuadre.css`): cada cuenta muestra su inicial, el saldo, una barra con su peso en el total y el porcentaje (sobre la suma de saldos positivos); las cuentas en cero van atenuadas. Los datos salen de `liqDatos` en `340-detalle-mes.js` (atributos `data-pc`, `data-x` y `--p`); en celular y en los otros estilos no se ven.
+
+## El registro rápido en computadora (17 dic. 2026)
+Solo Cuadre desde 700 px y solo `#sheet[data-quick]` (`140-piel-cuadre.css`): el tipo de movimiento es un control de pestañas, las cuentas son tarjetas en tres columnas con nombre y saldo (en cero, atenuadas; en Ahorro siguen como fichas para que la ventana quepa sin bajar en 1366×768, `t133`), «Ver menos» sube junto al título y «Manual»/«Automático» quedan como enlaces. `syncSheet` parte cada ficha `liq:` en `.cta-n`, `.cta-p` y `.cta-s`; el texto del botón no cambia. La pestaña elegida se desliza (`--i` en `#stype`) y la cuenta elegida muestra en cuánto quedará mientras se escribe el monto (`ctaLuego`, desde `negWarn`); con «reducir movimiento» no se anima nada. Celular, asistente por pasos, Automático y los otros estilos no cambian.
