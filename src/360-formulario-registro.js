@@ -770,6 +770,11 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='cf-neg'){cfg.
 });
 document.getElementById('fab').addEventListener('click',()=>{openSheet(true);sheetFrom=document.getElementById('fab');});
 (()=>{const f=document.getElementById('fab');let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,fin=y+innerHeight>=document.documentElement.scrollHeight-80;if(Math.abs(y-y0)<8&&!fin)return;f.classList.toggle('oculto',y>y0&&y>120&&!fin);y0=y;},{passive:true});})();
+/* El teclado del celular no debe tapar la ventana de registrar: se mide lo que queda a la vista (visualViewport) y la ventana se levanta y se acorta. Con navegadores que ya redimensionan la página, kb vale 0 y no cambia nada. */
+(()=>{const vv=window.visualViewport;if(!vv)return;const r=document.documentElement.style;
+  const ajusta=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));if(kb>80){r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(vv.height)+'px');}else{r.removeProperty('--kb');r.removeProperty('--vvh');}};
+  vv.addEventListener('resize',ajusta);vv.addEventListener('scroll',ajusta);
+  document.addEventListener('focusin',e=>{const s=document.getElementById('sheet');if(!s||!s.contains(e.target)||!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;setTimeout(()=>{try{e.target.scrollIntoView({block:'nearest'});}catch(x){}},250);});})();
 /* yr: solo si el movimiento puede ser de otro año que el elegido (buscador) */
 function openEdit(s,i,mo,yr){
   yr=yr||year;

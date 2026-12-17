@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'sha256-IbtKmwqvAy3NN8g12zkHz22HUIAZyIEJr97khzj2t8U=' 'sha256-oiZtN6HOhHMXtwZNmJ62ZMTJyRW3xTzSVdT7K0gOVpQ=' 'sha256-3YpIp4M8YVbEIaCNCwd6Vz84fT4vB6rU2cGQj9Q4C5E=' 'sha256-0p1ZuPVsCf2b937xhQIC/SW4oF+Wfpg+VftI61BQpX8=' 'sha256-7C9gVwk18WbhBbShvUFfpeFR5mTDNytpLfPXWRkyysM=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'sha256-7SnJGooh256iigQ7wyVExMt+AtCa7h0pC3vmeGqJpxg=' 'sha256-smKqNwzaBQldFroGQg8XBuURAqEcwJnYoVIA3QJPAt0=' 'sha256-P3I/4uZhey7Qr9s+BpyGBZz7up/FHxVfi5BdWv9ZVuM=' https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/; worker-src 'self'; connect-src 'self' https://lmjhlghwthydpeismulb.supabase.co wss://lmjhlghwthydpeismulb.supabase.co https://qfnqqhwfzzmheztcarbo.supabase.co wss://qfnqqhwfzzmheztcarbo.supabase.co https://open.er-api.com https://api.pwnedpasswords.com https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/ https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'sha256-IbtKmwqvAy3NN8g12zkHz22HUIAZyIEJr97khzj2t8U=' 'sha256-EMkMVsYqOqDALLx8JGpmhJwiSmoQJd0wrrMu9qiK7jU=' 'sha256-3YpIp4M8YVbEIaCNCwd6Vz84fT4vB6rU2cGQj9Q4C5E=' 'sha256-0p1ZuPVsCf2b937xhQIC/SW4oF+Wfpg+VftI61BQpX8=' 'sha256-7C9gVwk18WbhBbShvUFfpeFR5mTDNytpLfPXWRkyysM=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'sha256-7SnJGooh256iigQ7wyVExMt+AtCa7h0pC3vmeGqJpxg=' 'sha256-smKqNwzaBQldFroGQg8XBuURAqEcwJnYoVIA3QJPAt0=' 'sha256-viJuZDrAWgk0AuoJyye1/XXavVz0x130uWPN4qJ70VA=' https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/; worker-src 'self'; connect-src 'self' https://lmjhlghwthydpeismulb.supabase.co wss://lmjhlghwthydpeismulb.supabase.co https://qfnqqhwfzzmheztcarbo.supabase.co wss://qfnqqhwfzzmheztcarbo.supabase.co https://open.er-api.com https://api.pwnedpasswords.com https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/ https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/exceljs@4.4.0/ https://cdn.jsdelivr.net/npm/jspdf@2.5.1/ https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/ https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti-clickjacking: GitHub Pages no permite la cabecera frame-ancestors; dentro de un marco la app no se muestra. */
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href;}catch(e){}}</script>
@@ -403,6 +403,11 @@ main{padding-bottom:112px}
 .sdest.err{color:var(--bad);font-weight:600}
 .sact{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .sact .b{height:46px;font-size:15px}
+/* Con el teclado abierto (celular): la ventana sube sobre el teclado y el botón de guardar queda siempre a la vista */
+@media (max-width:699px){
+  .sheet{bottom:var(--kb,0px);max-height:calc(var(--vvh,100dvh)*.97)}
+  .sheet .sact{position:sticky;bottom:calc(-1*var(--sp-4) - env(safe-area-inset-bottom,0px));z-index:2;background:var(--surface);padding:var(--sp-2) 0 0;margin-bottom:calc(-1*var(--sp-2))}
+}
 @media (max-width:680px){.hero{padding:var(--sp-4)}.hero h1{font-size:30px}.hero-v{font-size:34px}}
 
 @media (max-width:520px){.bt{display:none}.ctl button,.ctl select{padding:0 8px;font-size:12px}.kv{font-size:17px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}}
@@ -3864,6 +3869,11 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='cf-neg'){cfg.
 });
 document.getElementById('fab').addEventListener('click',()=>{openSheet(true);sheetFrom=document.getElementById('fab');});
 (()=>{const f=document.getElementById('fab');let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,fin=y+innerHeight>=document.documentElement.scrollHeight-80;if(Math.abs(y-y0)<8&&!fin)return;f.classList.toggle('oculto',y>y0&&y>120&&!fin);y0=y;},{passive:true});})();
+/* El teclado del celular no debe tapar la ventana de registrar: se mide lo que queda a la vista (visualViewport) y la ventana se levanta y se acorta. Con navegadores que ya redimensionan la página, kb vale 0 y no cambia nada. */
+(()=>{const vv=window.visualViewport;if(!vv)return;const r=document.documentElement.style;
+  const ajusta=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));if(kb>80){r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(vv.height)+'px');}else{r.removeProperty('--kb');r.removeProperty('--vvh');}};
+  vv.addEventListener('resize',ajusta);vv.addEventListener('scroll',ajusta);
+  document.addEventListener('focusin',e=>{const s=document.getElementById('sheet');if(!s||!s.contains(e.target)||!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;setTimeout(()=>{try{e.target.scrollIntoView({block:'nearest'});}catch(x){}},250);});})();
 /* yr: solo si el movimiento puede ser de otro año que el elegido (buscador) */
 function openEdit(s,i,mo,yr){
   yr=yr||year;
@@ -4259,7 +4269,7 @@ const SB_URL=ES_PROD?'https://lmjhlghwthydpeismulb.supabase.co':'https://qfnqqhw
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.12.17.2';
+const TRACK_DEFAULT=true,APPV='2026.12.17.3';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
