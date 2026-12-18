@@ -155,6 +155,21 @@ body .hero.with-liq .liq .liq-list li.cero b,body .hero.with-liq .liq .liq-list 
  body .hero.with-liq .liq .liq-list li[data-ini]{padding:12px 8px 14px}
  body .hero.with-liq .liq .liq-t{margin-top:6px}
 }
+/* Resumen en celular: «¿Dónde gastas más?» con columnas alineadas y «Tu semana» con filas separadas. */
+@media (max-width:899px){
+ .dgtop{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,transparent);line-height:1.4}
+ .dgg{margin:0 0 18px}
+ .dgh,.dgg li{display:grid;grid-template-columns:minmax(0,1fr) 104px 42px;column-gap:8px;align-items:baseline}
+ .dgh b,.dgg li span:nth-child(2){text-align:right}
+ .dgbar{height:6px;margin:8px 0 4px}
+ .dgg ul{gap:0}
+ .dgg li{padding:7px 0;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+ .dgg li:first-child{border-top:0}
+ .semgrid{gap:0 20px}
+ .semst{padding:12px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+ .semst:nth-child(-n+2){border-top:0;padding-top:4px}
+ .semv{font-size:22px}
+}
 /* En celular, además: el mes se cambia con ← → (la tira de meses queda en Resumen) y el encabezado lleva marca, año y «Personalizar». */
 @media (max-width:899px){
  #hdr #th,#hdr #lg{display:none}
