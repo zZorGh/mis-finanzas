@@ -176,6 +176,8 @@ body .hero.with-liq .liq .liq-list li.cero b,body .hero.with-liq .liq .liq-list 
  body .hero .acts button{min-height:44px;height:auto;padding:8px 12px;line-height:1.25;text-wrap:balance}
  .cb>h2.ttl:has(+.qh){display:inline-block;margin-right:4px}
 }
+/* Cifras de las tarjetas de totales: caben enteras en pantallas angostas (antes se cortaban, p. ej. «S/ 26,130.00»). */
+@media (max-width:520px){.kv{font-size:clamp(15px,4.4vw,20px)}}
 /* En celular, además: el mes se cambia con ← → (la tira de meses queda en Resumen) y el encabezado lleva marca, año y «Personalizar». */
 @media (max-width:899px){
  #hdr #th,#hdr #lg{display:none}

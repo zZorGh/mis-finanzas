@@ -161,3 +161,7 @@
 .fi-leg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted);margin:2px 0 4px}.fi-leg b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .gd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
 .fi-done.ya,.fi-done.ya path,.fi-done.ya span{animation:none}
+/* Ahorros: el «?» de la tasa va al lado del botón, no solo en una línea aparte */
+.aa-t:not(.inv-act){display:flex;align-items:center;gap:4px}
+.aa-t:not(.inv-act) .aa-tb{flex:1 1 auto;width:auto;min-width:0}
+.aa-t:not(.inv-act) .qh{flex:none;margin:0}
