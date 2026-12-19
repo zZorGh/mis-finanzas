@@ -103,3 +103,8 @@ Solo Cuadre y desde 900 px (`140-piel-cuadre.css`): cada cuenta muestra su inici
 
 ## El registro rápido en computadora (17 dic. 2026)
 Solo Cuadre desde 700 px y solo `#sheet[data-quick]` (`140-piel-cuadre.css`): el tipo de movimiento es un control de pestañas, las cuentas son tarjetas en tres columnas con nombre y saldo (en cero, atenuadas; en Ahorro siguen como fichas para que la ventana quepa sin bajar en 1366×768, `t133`), «Ver menos» sube junto al título y «Manual»/«Automático» quedan como enlaces. `syncSheet` parte cada ficha `liq:` en `.cta-n`, `.cta-p` y `.cta-s`; el texto del botón no cambia. La pestaña elegida se desliza (`--i` en `#stype`) y la cuenta elegida muestra en cuánto quedará mientras se escribe el monto (`ctaLuego`, desde `negWarn`); con «reducir movimiento» no se anima nada. Celular, asistente por pasos, Automático y los otros estilos no cambian.
+
+## Retoques del celular (19 dic. 2026)
+- **Teclado:** un `visualViewport` en `360-formulario-registro.js` pone `--kb` y `--vvh` en `<html>` cuando el teclado ocupa más de 80 px; `.sheet` (≤699 px) sube `bottom:var(--kb)` y se acorta, y `.sact` queda pegado abajo. Con navegadores que ya redimensionan la página, `--kb` no se pone y nada cambia.
+- **Cuánto quedará en la cuenta (celular):** `ctaLuego()` también pinta « → S/ 410.00» (`span.luego`) dentro de la ficha plegada de la cuenta (`#sres [data-plg="s"]`); se llama otra vez después de `plegarReg()` porque ésta vuelve a dibujar las fichas.
+- **Resumen y Año:** las cuentas llevan inicial, barra y porcentaje también en celular; `.kv` se ajusta al ancho; los botones de `.hero .acts` van en dos columnas; la barra de abajo marca la pestaña activa con un óvalo pequeño detrás del icono.

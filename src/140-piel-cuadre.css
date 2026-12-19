@@ -178,6 +178,25 @@ body .hero.with-liq .liq .liq-list li.cero b,body .hero.with-liq .liq .liq-list 
 }
 /* Cifras de las tarjetas de totales: caben enteras en pantallas angostas (antes se cortaban, p. ej. «S/ 26,130.00»). */
 @media (max-width:520px){.kv{font-size:clamp(15px,4.4vw,20px)}}
+/* Tipo de cambio del mes: la fila plegada se toca fácil y su flecha se ve. */
+@media (max-width:899px){
+ .tcmd>summary{align-items:center;min-height:44px;margin:-6px 0}
+ .tcmd>summary .ttl{margin:0}
+ .tcmd>summary::after{font-size:18px;width:32px;text-align:right}
+}
+/* Registrar en celular: la cuenta elegida muestra cuánto quedará («Yape · S/ 430.00 → 410.00»), igual que en computadora. */
+@media (max-width:699px){
+ #sheet[data-quick] #ssrc .cp[aria-checked="true"] .cta-s[data-luego]::after{content:" → " attr(data-luego);color:var(--accent);font-weight:600}
+ #sheet[data-quick] #ssrc .cp[aria-checked="true"] .cta-s.neg[data-luego]::after{color:var(--bad,#c0392b)}
+}
+@media (max-width:699px){
+ #sres .luego{color:var(--accent);font-weight:600;font-family:var(--font-num);font-size:.92em}
+ #sres .luego.neg{color:var(--bad,#c0392b)}
+}
+@media (max-width:699px) and (prefers-reduced-motion:no-preference){
+ #sres .luego{animation:ctaLuego .25s cubic-bezier(.2,0,0,1) both}
+ #sheet[data-quick] #ssrc .cp[aria-checked="true"] .cta-s[data-luego]::after{animation:ctaLuego .25s cubic-bezier(.2,0,0,1) both}
+}
 /* En celular, además: el mes se cambia con ← → (la tira de meses queda en Resumen) y el encabezado lleva marca, año y «Personalizar». */
 @media (max-width:899px){
  #hdr #th,#hdr #lg{display:none}

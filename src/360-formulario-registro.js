@@ -94,6 +94,9 @@ function ctaLuego(){
   box.querySelectorAll('.cta-s').forEach(s=>{const b=s.parentElement,n=parseMonto(a.value),t=ent.t,l=liqRef(S[ent.yr][+ent.mo],b.dataset.src);
     if(!l||b.dataset.src!==ent.src||ent.edit||!(n>0)||['hor','fij','pago','ing'].indexOf(t)<0||entCur()!==curOf('liq')){delete s.dataset.luego;s.classList.remove('neg');return;}
     const q=Math.round(((+l.m||0)+(t==='ing'?n:-n))*100)/100;s.dataset.luego=curOf('liq')+' '+num2(q);s.classList.toggle('neg',q<0);});
+  /* En celular la cuenta elegida queda plegada en una ficha («Yape ▾»): ahí también va lo que quedará. */
+  const f=document.querySelector('#sres [data-plg="s"]');if(f){let u=f.querySelector('.luego');const e=box.querySelector('.cta-s[data-luego]');
+    if(!e){if(u)u.remove();}else{if(!u){u=document.createElement('span');u.className='luego';f.append(u);}u.textContent=' → '+e.dataset.luego;u.classList.toggle('neg',e.classList.contains('neg'));}}
 }
 function negWarn(){
   ctaLuego();
@@ -363,7 +366,7 @@ function syncSheet(){
   g('sdest').classList.remove('err');pagoMas();
   {const sm=g('ssrcmsg');if(sm)sm.hidden=true;const su=g('smsum');if(su){const bits=[ent.day+' '+ABR[+ent.mo].toLowerCase()+(ent.yr!==year?' '+ent.yr:'')];if(gasto)bits.push(GLAB[grpSel()]);if(ent.g)bits.push('Meta: '+ent.g);su.textContent=bits.join(' · ');}}
   {const q=g('sqk'),qk=!!g('sheet').dataset.quick;if(q)q.innerHTML=qk?catAutoHtml():'';const st=g('stype');if(st)st.hidden=qk&&!!ent.lock;}
-  negWarn();plegarReg();rove(g('sheet'));updateAuto();wizLimpia();
+  negWarn();plegarReg();ctaLuego();rove(g('sheet'));updateAuto();wizLimpia();
 }
 /* Modo del formulario: ask = elegir, manual = formulario, auto = una frase con tarjeta de confirmación. */
 /* Registro en una pantalla: un gasto con monto y concepto. La cuenta, el tipo y la categoría se deducen, se ven y se pueden cambiar antes de guardar. */
