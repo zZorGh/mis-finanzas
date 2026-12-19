@@ -143,27 +143,56 @@ ${poco&&poco.luego.length?`<section class="card bcard" data-cid="lg"><div class=
   <section class="card bcard" data-cid="ra"><div class="cb aj-link"><div><h2 class="ttl">Ajustes</h2><div class="cap">Estilo, cuentas y tarjetas, metas, reportes y copias de tus datos.</div></div><button type="button" class="b" data-goto="ajustes">Abrir ajustes</button></div></section>
   </div>`;
 }
+/* Ajustes agrupado en tres: Uso, Tu dinero, Datos y privacidad. En celular cada tarjeta se pliega y deja una línea de resumen. */
+const AJG={uso:['Uso','Use'],din:['Tu dinero','Your money'],dat:['Datos y privacidad','Data and privacy']};
+function ajGrp(g){return `<div class="ajg" id="ajg-${g}" data-notr>${AJG[g][LANG==='en'?1:0]}</div>`;}
+let ajAbiertas=new Set(['Apariencia']);
+function ajResumen(t){
+  const en=LANG==='en';
+  try{
+    if(t==='Apariencia'){const sk={original:'Original',cuadre:'Cuadre',escalon:en?'Step':'Escalón'}[document.documentElement.dataset.skin]||'Cuadre';
+      const th=document.documentElement.dataset.theme||'sys';return sk+' · '+(th==='light'?(en?'Light':'Claro'):th==='dark'?(en?'Dark':'Oscuro'):(en?'System':'Del sistema'))+' · '+(en?'English':'Español');}
+    if(t==='Al registrar'){const m=cfg.modoReg||'ask';return (m==='manual'?(en?'Manual':'Manual'):m==='auto'?(en?'One sentence':'Una frase'):(en?'Quick screen':'Pantalla rápida'));}
+    if(t==='Cuentas y tarjetas')return liqNamesAll().length+(en?' accounts · ':' cuentas · ')+CARDS.length+(en?' cards':' tarjetas');
+    if(t==='Alertas y fondo de emergencia')return (en?'Alert S/ ':'Alerta S/ ')+(+cfg.alerta||0)+(en?' · goal ':' · meta ')+(+cfg.meta||0)+' %';
+    if(t==='Ahorros y metas'){const n=(cfg.metas||[]).length;return n?n+(en?(n===1?' goal':' goals'):(n===1?' meta':' metas')):(en?'No goals yet':'Sin metas aún');}
+    if(t==='Tipo de cambio'){const c=cfg.tc||{};return '1 $ = S/ '+c['$']+' · 1 € = S/ '+c['€'];}
+    if(t==='Gastos recurrentes'){const n=(cfg.rec||[]).length;return n?n+(en?(n===1?' recurring':' recurring'):(n===1?' recurrente':' recurrentes')):(en?'None yet':'Ninguno aún');}
+    if(t==='Reportes')return en?'PDF or Excel':'PDF o Excel';
+    if(t==='Tus datos')return en?'Copies, restore, import':'Copias, restaurar, importar';
+    if(t==='Ayuda')return en?'1-minute tour':'Un paseo de 1 minuto';
+  }catch(e){}
+  return '';
+}
+function ajAcordeon(html,titulos){
+  let n=-1;const todo=(()=>{try{return localStorage.getItem('cuadra-aj-todo')==='1';}catch(e){return false;}})();
+  return html.replace(/<section class="card ajc([^"]*)"([^>]*)>((?:(?!<section)[\s\S])*?)<h3 role="heading" aria-level="2">([^<]+)<\/h3>/g,(m,c,at,pre,t)=>{
+    n++;const ab=todo||ajAbiertas.has(t),r=ajResumen(t);
+    return `<section class="card ajc${c}${ab?' ajopen':''}"${at}>${pre}<h3 role="heading" aria-level="2"><button type="button" class="ajtog" aria-expanded="${ab}">${t}</button></h3>${r?`<div class="ms ajsum" data-notr>${esc(r)}</div>`:''}`;
+  });
+}
+/* Si algo enfoca un campo dentro de una tarjeta plegada (p. ej. «Importar» desde los primeros pasos), la tarjeta se abre sola. */
+document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.ajc:not(.ajopen)');if(!c||e.target.classList.contains('ajtog'))return;
+  c.classList.add('ajopen');const b=c.querySelector('.ajtog');if(b){ajAbiertas.add(b.textContent.trim());b.setAttribute('aria-expanded','true');}});
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('.ajtog');
+  if(t&&matchMedia('(max-width:699px)').matches){const c=t.closest('.ajc'),nom=t.textContent.trim();const ab=c.classList.toggle('ajopen');
+    if(ab)ajAbiertas.add(nom);else ajAbiertas.delete(nom);t.setAttribute('aria-expanded',ab);return;}
+  const g=e.target.closest&&e.target.closest('[data-ajg]');
+  if(g){const h=document.getElementById('ajg-'+g.dataset.ajg);if(h){const c=h.nextElementSibling;if(c&&c.classList.contains('ajc')&&!c.classList.contains('ajopen')){c.classList.add('ajopen');const b=c.querySelector('.ajtog');if(b){ajAbiertas.add(b.textContent.trim());b.setAttribute('aria-expanded','true');}}
+    h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}}
+});
 /* Ajustes: pantalla propia, fuera del Resumen. */
 function viewAjustes(){
   const tarjetas=`
-  <section class="card ajc w4"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Ayuda</h3>
-    <div class="skins"><span class="sk-l">Un paseo de 1 minuto por la app</span><button type="button" class="b" data-tour="1">Ver el recorrido</button></div>
-    <div class="ms">Las palabras con este <b>?</b> a su lado se explican al tocarlas.</div></div></div></section>
-  <section class="card ajc w4"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Apariencia</h3>
+  ${ajGrp('uso')}
+  <section class="card ajc w4" data-g="uso"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Apariencia</h3>
     <div class="skins" role="group" aria-label="Estilo de la app"><span class="sk-l">Estilo de la app</span>${[['original','Original'],['cuadre','Cuadre'],['escalon','Escalón']].map(a=>`<button type="button" class="b" data-skin-set="${a[0]}" aria-pressed="${document.documentElement.dataset.skin===a[0]}">${a[1]}</button>`).join('')}</div>
     <div class="skins" role="group" aria-label="Tema de color"><span class="sk-l">Tema de color</span>${(()=>{const t=document.documentElement.dataset.theme||'sys';return [['light','Claro'],['dark','Oscuro'],['sys','Del sistema']].map(a=>`<button type="button" class="b" data-tema-set="${a[0]}" aria-pressed="${t===a[0]}">${a[1]}</button>`).join('');})()}</div>
     <div class="skins" role="group" aria-label="Idioma"><span class="sk-l">Idioma</span><button type="button" class="b" data-lang-toggle data-notr>${langTxt()}</button></div>
     <p class="ms">El estilo cambia la forma de la app; el tema, sus colores.</p>
     </div></div></section>
-  <section class="card ajc w4"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Alertas y fondo de emergencia</h3>
-    <div class="cfg">
-      <label for="cf-alerta">Alerta de gastos cotidianos (S/)<input id="cf-alerta" type="number" step="10" data-cfg="alerta" value="${cfg.alerta}"></label>
-      <label for="cf-meta">Meta de ahorro (% del ingreso)<input id="cf-meta" type="number" step="1" data-cfg="meta" value="${cfg.meta}"></label>
-      <label for="cf-meses">Meses de gastos fijos en el fondo<input id="cf-meses" type="number" step="1" data-cfg="meses" value="${cfg.meses}"></label>${metaFondo()?`<div class="ms">Tu fondo usa tu meta «Fondo de emergencia» de ${fmt(+metaFondo().o)}. Los meses solo cuentan si quitas esa meta.</div>`:''}
-    </div>
-    ${recHtml()}
-    </div></div></section>
-  <section class="card ajc w4"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Al registrar</h3>
+  <section class="card ajc w4" data-g="uso"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Al registrar</h3>
     <div class="cfg">
       <div class="cneg" style="grid-column:1/-1"><label class="chk"><input type="checkbox" id="cf-neg"${cfg.bloquearNeg?' checked':''}> No permitir que un gasto deje una cuenta en negativo</label><div class="ms" style="margin-top:4px">Si lo dejas apagado, solo te avisamos cuando no alcance y puedes guardarlo igual.</div></div>
       <div class="cmod" style="grid-column:1/-1"><div class="ms" style="margin-bottom:6px">Al tocar «+»</div><div role="radiogroup" aria-label="Cómo registrar al tocar más" style="display:grid;gap:6px">${[['ask','Pantalla rápida (recomendado)'],['manual','Siempre manual (por pasos)'],['auto','Siempre automático (una frase)']].map(x=>`<label class="chk"><input type="radio" name="modoreg" value="${x[0]}"${(cfg.modoReg||'ask')===x[0]?' checked':''}> ${x[1]}</label>`).join('')}</div></div>
@@ -172,41 +201,54 @@ function viewAjustes(){
       <div class="ms" style="grid-column:1/-1">En Android, con la app instalada, comparte el texto de un SMS o aviso de tu banco a MiS²oles y lo dejamos listo para que lo revises.</div>
     </div>
     </div></div></section>
-  <section class="card ajc w6"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Tipo de cambio</h3>
+  <section class="card ajc w4" data-g="uso"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Ayuda</h3>
+    <div class="skins"><span class="sk-l">Un paseo de 1 minuto por la app</span><button type="button" class="b" data-tour="1">Ver el recorrido</button></div>
+    <div class="ms">Las palabras con este <b>?</b> a su lado se explican al tocarlas.</div></div></div></section>
+  ${ajGrp('din')}
+  <section class="card ajc w6" data-g="din"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Cuentas y tarjetas</h3>
+    <div class="ms" style="margin-bottom:8px">Pon los nombres que usas tú. Cambiarlos no borra tus datos.</div>
+    <div class="nmg">${liqNamesAll().map((n,j)=>`<label class="fld nmr"><span class="nm-dot" aria-hidden="true">${esc(String(n).trim().charAt(0).toUpperCase())}</span><input type="text" id="nm-l${j}" value="${esc(n)}" maxlength="28" autocomplete="off"><span class="nm-tag">Cuenta ${j+1}</span></label>`).join('')}${CARDS.map((k,j)=>`<label class="fld nmr tj"><span class="nm-dot" aria-hidden="true">${esc(String(BANKN[k]).trim().charAt(0).toUpperCase())}</span><input type="text" id="nm-b${j}" value="${esc(BANKN[k])}" maxlength="28" autocomplete="off"><span class="nm-tag">Tarjeta ${j+1}</span></label>`).join('')}</div>
+    <div class="qa"><button class="b" id="nm-save" type="button">Guardar nombres</button><button class="b" type="button" data-act="saldos">Poner mis saldos de hoy</button>${sinSaldos()?'<button class="b" type="button" data-act="alta">Configurar paso a paso</button>':''}</div>
+    <div class="ms" style="margin:14px 0 6px">Puedes tener hasta ${LIQMAX} cuentas de dinero (Yape, Plin, efectivo, un banco…). La nueva aparece en todos tus meses con saldo cero.</div>
+    <div class="qa"><input type="text" id="nm-newl" maxlength="28" placeholder="Nueva cuenta, por ejemplo Interbank" aria-label="Nombre de la nueva cuenta" autocomplete="off"${liqNamesAll().length>=LIQMAX?' disabled':''}><button class="b" id="nm-addl" type="button"${liqNamesAll().length>=LIQMAX?' disabled':''}>Agregar cuenta</button></div>
+    ${cardsAjHtml()}
+    </div></div></section>
+  <section class="card ajc w5" data-g="din"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Ahorros y metas</h3>
+    <div class="ajsub">Ahorros</div>
+    <div class="ms" style="margin-bottom:12px">Tu saldo se calcula solo: cada depósito suma y cada retiro resta, cuenta por cuenta. Si lo que ves no coincide con tu banco, usa «Ajustar saldo» en la tarjeta Ahorros y escribe el saldo real.</div>
+    <div class="ajsub" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">Metas de ahorro</div>
+    <div class="chips">${(cfg.metas||[]).map((gm,i)=>`<span class="chip">${esc(gm.n)}${+gm.o?' · '+num2(gm.o):''}<button type="button" data-metadel="${i}" aria-label="Quitar ${esc(gm.n)}">×</button></span>`).join('')||'<span class="ms">Sin metas aún. Crea una y asígnale ahorros al registrar.</span>'}</div>
+    <div class="qa"><input type="text" id="mn" placeholder="Nombre, p. ej. Fondo de emergencia" aria-label="Nombre de la meta"><input type="number" id="mobj" placeholder="Objetivo S/" aria-label="Objetivo de la meta" style="width:130px"><button class="b" id="addmeta" type="button">Guardar meta</button></div>
+    ${(()=>{const a=avgGasto();return a>0?`<div class="ms" style="margin-top:6px">Tus gastos promedian S/ ${num2(a)} al mes (últimos meses completos). Un fondo de emergencia suele cubrir de 3 a 6 meses.</div><div class="qa"><button class="b" type="button" data-metasug="1">1 mes · S/ ${num2(Math.round(a))}</button><button class="b" type="button" data-metasug="3">3 meses · S/ ${num2(Math.round(a*3))}</button><button class="b" type="button" data-metasug="6">6 meses · S/ ${num2(Math.round(a*6))}</button></div>`:'';})()}
+    </div></div></section>
+  <section class="card ajc w4" data-g="din"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Alertas y fondo de emergencia</h3>
     <div class="cfg">
-      <label for="tc-e">Respaldo: 1 € en S/<input id="tc-e" type="number" step="0.01" data-tc="€" value="${(cfg.tc||{})['€']}"></label>
-      <label for="tc-d">Respaldo: 1 $ en S/<input id="tc-d" type="number" step="0.01" data-tc="$" value="${(cfg.tc||{})['$']}"></label>
+      <label for="cf-alerta">Alerta de gastos cotidianos (S/)<span class="uw"><i>S/</i><input id="cf-alerta" type="number" step="10" data-cfg="alerta" value="${cfg.alerta}"></span></label>
+      <label for="cf-meta">Meta de ahorro (% del ingreso)<span class="uw"><input id="cf-meta" type="number" step="1" data-cfg="meta" value="${cfg.meta}"><i>%</i></span></label>
+      <label for="cf-meses">Meses de gastos fijos en el fondo<span class="uw"><input id="cf-meses" type="number" step="1" data-cfg="meses" value="${cfg.meses}"><i>${LANG==='en'?'months':'meses'}</i></span></label>${metaFondo()?`<div class="ms">Tu fondo usa tu meta «Fondo de emergencia» de ${fmt(+metaFondo().o)}. Los meses solo cuentan si quitas esa meta.</div>`:''}
+    </div>
+    ${recHtml()}
+    </div></div></section>
+  <section class="card ajc w6" data-g="din"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Tipo de cambio</h3>
+    <div class="cfg">
+      <label for="tc-e">Respaldo: 1 € en S/<span class="uw"><i>S/</i><input id="tc-e" type="number" step="0.01" data-tc="€" value="${(cfg.tc||{})['€']}"></span></label>
+      <label for="tc-d">Respaldo: 1 $ en S/<span class="uw"><i>S/</i><input id="tc-d" type="number" step="0.01" data-tc="$" value="${(cfg.tc||{})['$']}"></span></label>
     </div>
     <div class="ms tc-date" id="fx-msg" role="status">${cfg.tcLast?'Última consulta: 1 $ = S/ '+tc3(cfg.tcLast.usd)+(cfg.tcLast.eur?' · 1 € = S/ '+tc3(cfg.tcLast.eur):'')+' ('+esc(cfg.tcLast.s)+(cfg.tcLast.f?', '+fmtISO(cfg.tcLast.f):'')+').':'Todavía no se consultó el tipo de cambio.'}</div>
     <label class="chk"><input type="checkbox" id="fx-auto" data-fx="auto"${cfg.tcAuto!==false?' checked':''}> Guardar cada día la tasa SUNAT en el mes actual (al abrir la app)</label>
     <div class="qa"><button class="b" id="fx-now" type="button">Consultar ahora</button></div>
     <div class="ms" style="margin-bottom:12px">Cada mes guarda su propia tasa y los meses anteriores no cambian. Los valores de respaldo de arriba se usan solo en meses sin tasa propia. SUNAT publica solo el dólar (usamos el precio de venta); el euro sale del mercado y es referencial. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></div>
     </div></div></section>
-  <section class="card ajc w6"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Cuentas y tarjetas</h3>
-    <div class="ms" style="margin-bottom:8px">Pon los nombres que usas tú. Cambiarlos no borra tus datos.</div>
-    <div class="nmg">${liqNamesAll().map((n,j)=>`<label class="fld">Cuenta ${j+1}<input type="text" id="nm-l${j}" value="${esc(n)}" maxlength="28" autocomplete="off"></label>`).join('')}${CARDS.map((k,j)=>`<label class="fld">Tarjeta ${j+1}<input type="text" id="nm-b${j}" value="${esc(BANKN[k])}" maxlength="28" autocomplete="off"></label>`).join('')}</div>
-    <div class="qa"><button class="b" id="nm-save" type="button">Guardar nombres</button><button class="b" type="button" data-act="saldos">Poner mis saldos de hoy</button>${sinSaldos()?'<button class="b" type="button" data-act="alta">Configurar paso a paso</button>':''}</div>
-    <div class="ms" style="margin:14px 0 6px">Puedes tener hasta ${LIQMAX} cuentas de dinero (Yape, Plin, efectivo, un banco…). La nueva aparece en todos tus meses con saldo cero.</div>
-    <div class="qa"><input type="text" id="nm-newl" maxlength="28" placeholder="Nueva cuenta, por ejemplo Interbank" aria-label="Nombre de la nueva cuenta" autocomplete="off"${liqNamesAll().length>=LIQMAX?' disabled':''}><button class="b" id="nm-addl" type="button"${liqNamesAll().length>=LIQMAX?' disabled':''}>Agregar cuenta</button></div>
-    ${cardsAjHtml()}
-    </div></div></section>
-  <section class="card ajc w5"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Ahorros y metas</h3>
-    <div class="ms">Ahorros</div>
-    <div class="ms" style="margin-bottom:12px">Tu saldo se calcula solo: cada depósito suma y cada retiro resta, cuenta por cuenta. Si lo que ves no coincide con tu banco, usa «Ajustar saldo» en la tarjeta Ahorros y escribe el saldo real.</div>
-    <div class="ms" style="margin-top:14px">Metas de ahorro</div>
-    <div class="chips">${(cfg.metas||[]).map((gm,i)=>`<span class="chip">${esc(gm.n)}${+gm.o?' · '+num2(gm.o):''}<button type="button" data-metadel="${i}" aria-label="Quitar ${esc(gm.n)}">×</button></span>`).join('')||'<span class="ms">Sin metas aún. Crea una y asígnale ahorros al registrar.</span>'}</div>
-    <div class="qa"><input type="text" id="mn" placeholder="Nombre, p. ej. Fondo de emergencia" aria-label="Nombre de la meta"><input type="number" id="mobj" placeholder="Objetivo S/" aria-label="Objetivo de la meta" style="width:130px"><button class="b" id="addmeta" type="button">Guardar meta</button></div>
-    ${(()=>{const a=avgGasto();return a>0?`<div class="ms" style="margin-top:6px">Tus gastos promedian S/ ${num2(a)} al mes (últimos meses completos). Un fondo de emergencia suele cubrir de 3 a 6 meses.</div><div class="qa"><button class="b" type="button" data-metasug="1">1 mes · S/ ${num2(Math.round(a))}</button><button class="b" type="button" data-metasug="3">3 meses · S/ ${num2(Math.round(a*3))}</button><button class="b" type="button" data-metasug="6">6 meses · S/ ${num2(Math.round(a*6))}</button></div>`:'';})()}
-    </div></div></section>
-  <section class="card ajc w5"><div class="cb">    <div class="gs"><h3 role="heading" aria-level="2">Gastos recurrentes</h3>
+  <section class="card ajc w5" data-g="din"><div class="cb">    <div class="gs"><h3 role="heading" aria-level="2">Gastos recurrentes</h3>
       <div class="ms">Se cargan con «Cargar recurrentes» dentro de cada mes y no se duplican si ya existen.</div>
-      <div class="chips">${(cfg.rec||[]).map((r,i)=>`<span class="chip">${esc(r.c)} · ${num2(r.m)}${GLAB[catG(r.k)]?' · '+GLAB[catG(r.k)]:''}${r.src&&r.src!=='none'?' · '+esc(liqNamesAll()[+r.src.slice(4)]||''):''} · día ${esc(r.f)}<button type="button" data-recdel="${i}" aria-label="Quitar ${esc(r.c)}">×</button></span>`).join('')||'<span class="ms">Todavía no hay recurrentes.</span>'}</div>
-      <div class="qa"><select id="rc-s" aria-label="Tipo"><option value="fij">Gasto fijo</option><option value="hor">Cotidiano</option></select><input id="rc-c" type="text" placeholder="Concepto, por ejemplo Internet" aria-label="Concepto"><input id="rc-m" type="number" step="0.01" placeholder="Monto" aria-label="Monto" style="width:100px"><select id="rc-k" aria-label="Grupo"><option value="">Grupo</option>${GRUPOS3.map(g=>`<option value="${GNOM[g[0]]}">${g[1]}</option>`).join('')}</select><select id="rc-src" aria-label="De dónde sale"><option value="none">No descontar</option>${liqNamesAll().map((n,i)=>`<option value="liq:${i}">${esc(n)}</option>`).join('')}</select><input id="rc-d" type="number" min="1" max="31" value="1" aria-label="Día del mes" style="width:70px"><button class="b" id="rc-add" type="button">Agregar</button></div>
+      <div class="chips recl">${(cfg.rec||[]).map((r,i)=>`<span class="chip">${esc(r.c)} · ${num2(r.m)}${GLAB[catG(r.k)]?' · '+GLAB[catG(r.k)]:''}${r.src&&r.src!=='none'?' · '+esc(liqNamesAll()[+r.src.slice(4)]||''):''} · día ${esc(r.f)}<button type="button" data-recdel="${i}" aria-label="Quitar ${esc(r.c)}">×</button></span>`).join('')||'<span class="ms">Todavía no hay recurrentes.</span>'}</div>
+      <div class="recf"><label class="fld">Tipo<select id="rc-s" aria-label="Tipo"><option value="fij">Gasto fijo</option><option value="hor">Cotidiano</option></select></label><label class="fld rcc">Concepto<input id="rc-c" type="text" placeholder="Por ejemplo Internet" aria-label="Concepto"></label><label class="fld">Monto (S/)<input id="rc-m" type="number" step="0.01" placeholder="0.00" aria-label="Monto"></label><label class="fld">Grupo<select id="rc-k" aria-label="Grupo"><option value="">Grupo</option>${GRUPOS3.map(g=>`<option value="${GNOM[g[0]]}">${g[1]}</option>`).join('')}</select></label><label class="fld">De dónde sale<select id="rc-src" aria-label="De dónde sale"><option value="none">No descontar</option>${liqNamesAll().map((n,i)=>`<option value="liq:${i}">${esc(n)}</option>`).join('')}</select></label><label class="fld">Día del mes<input id="rc-d" type="number" min="1" max="31" value="1" aria-label="Día del mes"></label><button class="b p" id="rc-add" type="button">+ Agregar</button></div>
     </div></div></section>
-  <section class="card ajc w6"><div class="cb">    ${(TRACK_DEFAULT||(()=>{try{return localStorage.getItem('cuadra-stats')!==null;}catch(e){return false;}})())?`<div class="gs"><h3 role="heading" aria-level="2">Privacidad</h3><label class="chk"><input type="checkbox" id="st-on"${statsOn()?' checked':''}> Ayudar a mejorar MiS²oles con estadísticas de uso anónimas</label><div class="ms">Contamos qué pantallas usas y dónde te trabas. Nunca enviamos montos, conceptos, cuentas ni tu correo. Puedes apagarlo cuando quieras.</div></div>`:''}
+  ${ajGrp('dat')}
+  <section class="card ajc w6" data-g="dat"><div class="cb">    ${(TRACK_DEFAULT||(()=>{try{return localStorage.getItem('cuadra-stats')!==null;}catch(e){return false;}})())?`<div class="gs"><h3 role="heading" aria-level="2">Privacidad</h3><label class="chk"><input type="checkbox" id="st-on"${statsOn()?' checked':''}> Ayudar a mejorar MiS²oles con estadísticas de uso anónimas</label><div class="ms">Contamos qué pantallas usas y dónde te trabas. Nunca enviamos montos, conceptos, cuentas ni tu correo. Puedes apagarlo cuando quieras.</div></div>`:''}
     ${SR_OK?'<div class="gs"><h3 role="heading" aria-level="2">Dictado por voz</h3><div class="ms">El micrófono del registro Automático solo se activa cuando tú lo tocas. El audio lo procesa el servicio de voz de tu navegador; MiS²oles solo recibe el texto.</div></div>':''}</div></section>
-  <section class="card ajc w6"><div class="cb">    <div class="gs"><h3 role="heading" aria-level="2">Reportes</h3><div class="ms">Un estado de cuenta ordenado, en PDF para enviar o imprimir, o en Excel para revisar las cifras. Lo entiende cualquier persona, empresa o banco.</div><div class="qa"><button class="b p" type="button" data-act="rep">Descargar reporte</button></div></div></div></section>
-  <section class="card ajc w7"><div class="cb">    <div class="gs"><h3 role="heading" aria-level="2">Tus datos</h3>
+  <section class="card ajc w6" data-g="dat"><div class="cb">    <div class="gs"><h3 role="heading" aria-level="2">Reportes</h3><div class="ms">Un estado de cuenta ordenado, en PDF para enviar o imprimir, o en Excel para revisar las cifras. Lo entiende cualquier persona, empresa o banco.</div><div class="qa"><button class="b p" type="button" data-act="rep">Descargar reporte</button></div></div></div></section>
+  <section class="card ajc w7" data-g="dat"><div class="cb">    <div class="gs"><h3 role="heading" aria-level="2">Tus datos</h3>
       <div class="ms">Historial automático: cada día se guarda sola una versión de tus datos y se conservan los últimos 30 días. Si algo sale mal, vuelve a una versión anterior con un toque.</div>
       <div class="hist" id="hist"><div class="ms">Cargando versiones…</div></div>
       <div class="bkc"><b>Copia en tu dispositivo</b>
@@ -216,7 +258,7 @@ function viewAjustes(){
       </div>
       ${impAjHtml()}
     </div></div></section>
-  <section class="card ajc w5"><div class="cb">    ${IS_SB?`<div class="gs"><h3 role="heading" aria-level="2">Tu cuenta</h3>
+  <section class="card ajc w5" data-g="dat"><div class="cb">    ${IS_SB?`<div class="gs"><h3 role="heading" aria-level="2">Tu cuenta</h3>
       <div class="ms">${sbUser?'Conectado como '+esc(sbUser.email||'tu cuenta')+'. ':''}Tus datos se guardan en tu base de datos privada, protegida con tu inicio de sesión. Nadie más puede verlos desde la app.</div>
       <div class="qa"><button class="b" id="sb-logout" type="button">Cerrar sesión</button></div>
       ${sbUser&&sb&&sb.auth.mfa?`<div class="mfast"><b>Verificación en dos pasos: ${mfaFactor?'activada':'desactivada'}</b><div class="ms">${mfaFactor?'Al entrar te pedimos también el código de tu app autenticadora.':'Además de tu contraseña, pide un código de tu celular. Así nadie entra aunque la descubra.'}</div><div class="qa">${mfaFactor?'<button class="b" id="mfa-off" type="button">Desactivar</button>':'<button class="b" id="mfa-on" type="button">Activar</button>'}</div></div>`:''}
@@ -230,11 +272,16 @@ function viewAjustes(){
     </div>`:`<div class="gs"><h3 role="heading" aria-level="2">Dónde se guardan tus datos</h3>
       <div class="ms">Esta vista es una demostración: lo que registres queda solo en este navegador. En la app publicada tus datos se guardan en tu cuenta privada, protegida con inicio de sesión, y puedes entrar desde cualquier dispositivo.</div>
     </div>`}</div></section>`;
-  /* El índice sale de las mismas tarjetas (algunas son condicionales): una entrada por tarjeta, en su orden. */
-  const titulos=tarjetas.split('<section class="card ajc').slice(1).map(t=>(t.match(/<h3[^>]*>([^<]+)<\/h3>/)||[])[1]||'');
+  /* El índice sale de las mismas tarjetas (algunas son condicionales): una entrada por tarjeta, en su orden, con los tres grupos. */
+  const trozos=tarjetas.split('<section class="card ajc').slice(1);
+  const titulos=trozos.map(t=>(t.match(/<h3[^>]*>([^<]+)<\/h3>/)||[])[1]||'');
+  const grupos=trozos.map(t=>(t.match(/data-g="(\w+)"/)||[])[1]||'');
+  let gPrev='';
+  const navHtml=titulos.map((t,i)=>{if(!t)return '';let h='';if(grupos[i]!==gPrev){gPrev=grupos[i];h=`<div class="ajng" data-notr>${AJG[gPrev][LANG==='en'?1:0]}</div><button type="button" class="ajchip" data-ajg="${gPrev}" data-notr>${AJG[gPrev][LANG==='en'?1:0]}</button>`;}return h+`<button type="button" data-ajir="${i}">${t}</button>`;}).join('');
+  const tarjetasF=ajAcordeon(tarjetas,titulos);
   return `<div class="ajwrap"><div class="aj-top"><h1>Ajustes</h1><p class="ms">Tu estilo, tus cuentas y tus datos. Lo que cambies aquí se guarda solo.</p></div>
-  <nav class="ajnav" aria-label="Secciones de Ajustes">${titulos.map((t,i)=>t?`<button type="button" data-ajir="${i}">${t}</button>`:'').join('')}</nav>
-  <div class="board ajboard" id="board">${tarjetas}
+  <nav class="ajnav" aria-label="Secciones de Ajustes">${navHtml}</nav>
+  <div class="board ajboard" id="board">${tarjetasF}
   </div></div>`;
 }
 /* Índice lateral de Ajustes (escritorio). No usa el hash: el hash es la ruta de la app. */

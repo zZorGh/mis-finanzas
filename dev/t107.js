@@ -17,7 +17,7 @@ const abrirAlta=async(b,w,o)=>{const p=await nueva(b,w,'#resumen',Object.assign(
   const geo=()=>p.evaluate(()=>{const c=[...document.querySelectorAll(".ajc")].map(e=>{const r=e.getBoundingClientRect();return{x:Math.round(r.x),y:r.y,h:r.height,hueco:r.height-e.firstElementChild.offsetHeight};});return{c,n:document.querySelectorAll("[data-ajir]").length,nav:document.querySelector(".ajnav").getBoundingClientRect().right};});
   {const q=await geo();
    T("escritorio: una sola columna, a la derecha del índice",q.c.every(v=>v.x===q.c[0].x&&v.x>q.nav));
-   T("ninguna tarjeta se estira (sin huecos) y van en orden",q.c.every(v=>v.hueco<4)&&q.c.every((v,i)=>!i||(v.y-q.c[i-1].y-q.c[i-1].h)<32));
+   T("ninguna tarjeta se estira (sin huecos) y van en orden",q.c.every(v=>v.hueco<4)&&q.c.every((v,i)=>!i||(v.y-q.c[i-1].y-q.c[i-1].h)<90));
    T("el índice tiene una entrada por tarjeta",q.n===q.c.length);}
   T('todos los controles siguen en su sitio (ids de los formularios)',await p.evaluate(()=>['cf-alerta','cf-meta','cf-meses','tc-e','tc-d','cf-neg','fx-auto','fx-now','nm-save','mn','mobj','rc-c','rc-m','st-on','bk-json','bk-load','hist'].every(i=>document.getElementById(i))&&document.querySelectorAll('input[name="modoreg"]').length===3));
   T('el título «Ajustes» queda arriba y sin tarjeta propia',await p.evaluate(()=>{const h=document.querySelector('.aj-top h1');return !!h&&h.textContent==='Ajustes'&&!h.closest('.ajc');}));
@@ -49,7 +49,7 @@ const abrirAlta=async(b,w,o)=>{const p=await nueva(b,w,'#resumen',Object.assign(
    await p.focus("[data-ajir=\"2\"]");await p.keyboard.press("Enter");await p.waitForTimeout(900);const k=await estado(p,2);T("con teclado (Enter) también lleva y deja el foco en el título",k.actual===2&&k.foco);
    await p.click("[data-ajir=\"0\"]");await p.waitForTimeout(900);await p.click("[data-skin-set=\"escalon\"]");await p.waitForTimeout(500);T("al cambiar de estilo se redibuja y el índice sigue marcado",await p.locator("[data-ajir]").count()===n&&(await estado(p,0)).actual===0);}
   T("sin errores de JavaScript (índice)",p.errs.length===0);await p.context().close();
-  for(const w of [1100,390]){p=await nueva(b,w,"#ajustes");await p.waitForSelector(".ajc");T(w+" px: sin índice, como antes",!(await p.locator(".ajnav").isVisible()));await p.context().close();}
+  for(const w of [1100,390]){p=await nueva(b,w,"#ajustes");await p.waitForSelector(".ajc");T(w+" px: sin el índice lateral (en celular quedan solo los atajos de grupo)",!(await p.locator("[data-ajir]").first().isVisible()));await p.context().close();}
   p=await nueva(b,1366,"#ajustes",{lang:"en"});await p.waitForSelector(".ajc");await p.waitForTimeout(400);
   {const x=await p.innerText(".ajnav");T("en inglés el índice se traduce",/Appearance/.test(x)&&/Exchange rate/.test(x)&&!/Apariencia|Tipo de cambio|Reportes|Cuentas|Privacidad|Dónde|Al registrar/.test(x)&&await p.getAttribute(".ajnav","aria-label")==="Settings sections");if(/Apariencia|Reportes|Cuentas|Dónde/.test(x))console.log(x);}await p.context().close();
 

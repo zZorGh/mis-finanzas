@@ -9,7 +9,8 @@ const BASE={locale:'es-PE',timezoneId:'America/Lima',reducedMotion:'reduce'};
 const conBase=opciones=>Object.assign({},BASE,opciones);
 
 // El registro rápido pliega lo ya elegido en celular (ADR-051). Las pruebas entran como quien tocó «Ver todo»; t172 lo quita.
-const VER_TODO="try{if(!localStorage.getItem('cuadra-reg-todo'))localStorage.setItem('cuadra-reg-todo','1');}catch(e){}";
+const VER_TODO="try{if(!localStorage.getItem('cuadra-reg-todo'))localStorage.setItem('cuadra-reg-todo','1');if(!localStorage.getItem('cuadra-aj-todo'))localStorage.setItem('cuadra-aj-todo','1');}catch(e){}";
+// Ajustes pliega sus tarjetas en celular; las pruebas entran con todas abiertas (la prueba de Ajustes plegado lo quita).
 
 const lanzar=chromium.launch.bind(chromium);
 chromium.launch=async(...args)=>{
