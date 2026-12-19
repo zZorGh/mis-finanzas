@@ -184,11 +184,6 @@ body .hero.with-liq .liq .liq-list li.cero b,body .hero.with-liq .liq .liq-list 
  .tcmd>summary .ttl{margin:0}
  .tcmd>summary::after{font-size:18px;width:32px;text-align:right}
 }
-/* Registrar en celular: la cuenta elegida muestra cuánto quedará («Yape · S/ 430.00 → 410.00»), igual que en computadora. */
-@media (max-width:699px){
- #sheet[data-quick] #ssrc .cp[aria-checked="true"] .cta-s[data-luego]::after{content:" → " attr(data-luego);color:var(--accent);font-weight:600}
- #sheet[data-quick] #ssrc .cp[aria-checked="true"] .cta-s.neg[data-luego]::after{color:var(--bad,#c0392b)}
-}
 @media (max-width:699px){
  #sres .luego{color:var(--accent);font-weight:600;font-family:var(--font-num);font-size:.92em}
  #sres .luego.neg{color:var(--bad,#c0392b)}
@@ -303,8 +298,8 @@ button.primary:active,.btn-p:active,.sheet .save:active,[data-s="save"]:active,#
 .sheet .amt input{font-weight:400;letter-spacing:-.04em}
 .sheet .amt .amt-cur{font-weight:500}
 .sheet .cp{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
-/* ----- el registro rápido en computadora (17 dic. 2026): tipo como pestañas, cuentas en tarjetas con su saldo, lo secundario callado ----- */
-@media (min-width:700px){
+/* ----- el registro rápido (17 dic. 2026; en celular desde el 19 dic.): tipo como pestañas, cuentas en tarjetas con su saldo, lo secundario callado ----- */
+@media all{
   #sheet[data-quick]{gap:12px}
   #sheet[data-quick] #sres:has(>.lnk:only-child){position:absolute;top:12px;right:60px}
   #sheet[data-quick] #stype:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
@@ -336,14 +331,14 @@ button.primary:active,.btn-p:active,.sheet .save:active,[data-s="save"]:active,#
   #sheet[data-quick]:has(#sax[hidden]) #ssrc .cp.sm{min-height:44px;padding:4px 10px;gap:0}
 }
 /* movimiento que explica: la pestaña se desliza hasta lo elegido y la cuenta muestra en cuánto va a quedar */
-@media (min-width:700px){
+@media all{
   #sheet[data-quick] #stype:not([hidden]){position:relative;isolation:isolate}
   #sheet[data-quick] #stype:not([hidden])::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 20px)/4);border-radius:9px;background:var(--surface);border:1.5px solid var(--cc,var(--accent));box-shadow:0 1px 3px rgba(18,32,28,.18);transform:translateX(calc(var(--i,0) * (100% + 4px)))}
   #sheet[data-quick] #stype .cp[aria-checked="true"]{background-color:transparent;border-color:transparent;box-shadow:none}
   #sheet[data-quick]:has(#sax[hidden]) #ssrc .cta-s[data-luego]::after{content:" → " attr(data-luego);color:var(--accent);font-weight:600}
   #sheet[data-quick]:has(#sax[hidden]) #ssrc .cta-s.neg[data-luego]::after{color:var(--bad,#c0392b)}
 }
-@media (min-width:700px) and (prefers-reduced-motion:no-preference){
+@media (prefers-reduced-motion:no-preference){
   #sheet[data-quick] #stype:not([hidden])::before{transition:transform .28s cubic-bezier(.2,0,0,1),border-color .28s}
   #sheet[data-quick] #stype .cp{transition:color .2s,scale .15s cubic-bezier(.2,0,0,1)}
   #sheet[data-quick] :is(#ssub,#sqk,#ssrc) .cp{transition:background-color .2s,border-color .2s,box-shadow .2s,scale .15s cubic-bezier(.2,0,0,1)}
@@ -360,3 +355,30 @@ button.primary:active,.btn-p:active,.sheet .save:active,[data-s="save"]:active,#
 .authbox .lnk{margin-left:-8px}
 /* Casillas de las ventanas del color de la app (antes salían en azul del navegador). */
 .sheet input[type=checkbox]{accent-color:var(--accent)}
+/* Celular: las cuentas van en dos columnas, «Ver menos» cae junto al título y todo se compacta para convivir con el teclado. */
+@media (max-width:699px){
+  #sheet[data-quick] #sres:has(>.lnk:only-child){top:36px;right:60px}
+  #sheet[data-quick]:has(#sax[hidden]) #ssrc .cta-s[data-luego]::after{display:block;margin-left:0}
+  #sheet[data-quick] #stype:not([hidden]){margin-top:2px}
+  #sheet[data-quick] #stype .cp{height:40px;font-size:14px}
+  #sheet[data-quick]:has(#sax[hidden]) #ssrcw:not([hidden]) #ssrc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sheet[data-quick]:has(#sax[hidden]) #ssrc .cp[data-src="none"]{grid-column:1/-1;min-height:40px}
+  #sheet[data-quick] #smodes .modeb{min-height:40px}
+}
+/* Con el teclado abierto la ventana tiene poco alto: fichas más bajas y sin los enlaces de otro modo. */
+html.kbd #sheet[data-quick]{gap:8px}
+html.kbd #sheet[data-quick] #stype .cp{height:34px}
+html.kbd #sheet[data-quick]:has(#sax[hidden]) #ssrc{gap:6px}
+html.kbd #sheet[data-quick]:has(#sax[hidden]) #ssrc .cp.sm{min-height:46px;padding-block:4px}
+html.kbd #sheet[data-quick] #smodes{display:none}
+/* Celular, más compacta: el diseño completo cabe sin deslizar en la mayoría de pantallas. */
+@media (max-width:699px){
+  #sheet[data-quick]{gap:8px;padding-top:10px}
+  #sheet[data-quick] .amt{padding-block:6px}
+  #sheet[data-quick] #stype .cp{height:36px}
+  #sheet[data-quick]:has(#sax[hidden]) #ssrcw:not([hidden]) #ssrc{gap:6px}
+  #sheet[data-quick]:has(#sax[hidden]) #ssrc .cp.sm{min-height:48px;padding:5px 12px;gap:0}
+  #sheet[data-quick]:has(#sax[hidden]) #ssrc .cp[data-src="none"]{min-height:36px}
+  #sheet[data-quick] #ssub .cp,#sheet[data-quick] #sqk .cp{height:34px;padding-inline:14px}
+  #sheet[data-quick] .smore>summary{min-height:44px}
+}

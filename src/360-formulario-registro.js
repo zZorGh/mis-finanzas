@@ -299,7 +299,7 @@ document.addEventListener('keydown',e=>{
 /* «La tira, sin ruido» (ADR-051): solo en Cuadre, un gasto nuevo en la pantalla rápida muestra lo ya elegido en
    una fila; tocar una ficha abre sus opciones. Lo que falta elegir (la cuenta) se ve siempre. «Ver todo» se recuerda. */
 const PLG='cuadra-reg-todo',PLGS={c:['stype','ssub'],s:['ssrcw'],g:['sqk']};
-const plgTodo=()=>{try{return localStorage.getItem(PLG)==='1';}catch(e){return false;}};
+const plgTodo=()=>{try{const v=localStorage.getItem(PLG);return v===null?true:v==='1';}catch(e){return true;}};/* sin elegir nada, empieza completa (igual en celular y en computadora) */
 function plegarReg(){
   const sh=document.getElementById('sheet'),r=document.getElementById('sres');if(!sh||!r)return;
   const skin=document.documentElement.dataset.skin,si=!!sh.dataset.quick&&!ent.edit&&(ent.t==='hor'||ent.t==='fij')&&!ent.lock&&(!skin||skin==='cuadre');
@@ -775,7 +775,7 @@ document.getElementById('fab').addEventListener('click',()=>{openSheet(true);she
 (()=>{const f=document.getElementById('fab');let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY,fin=y+innerHeight>=document.documentElement.scrollHeight-80;if(Math.abs(y-y0)<8&&!fin)return;f.classList.toggle('oculto',y>y0&&y>120&&!fin);y0=y;},{passive:true});})();
 /* El teclado del celular no debe tapar la ventana de registrar: se mide lo que queda a la vista (visualViewport) y la ventana se levanta y se acorta. Con navegadores que ya redimensionan la página, kb vale 0 y no cambia nada. */
 (()=>{const vv=window.visualViewport;if(!vv)return;const r=document.documentElement.style;
-  const ajusta=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));if(kb>80){r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(vv.height)+'px');}else{r.removeProperty('--kb');r.removeProperty('--vvh');}};
+  const ajusta=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));if(kb>80){r.setProperty('--kb',kb+'px');r.setProperty('--vvh',Math.round(vv.height)+'px');}else{r.removeProperty('--kb');r.removeProperty('--vvh');}document.documentElement.classList.toggle('kbd',kb>80);};
   vv.addEventListener('resize',ajusta);vv.addEventListener('scroll',ajusta);
   document.addEventListener('focusin',e=>{const s=document.getElementById('sheet');if(!s||!s.contains(e.target)||!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;setTimeout(()=>{try{e.target.scrollIntoView({block:'nearest'});}catch(x){}},250);});})();
 /* yr: solo si el movimiento puede ser de otro año que el elegido (buscador) */
