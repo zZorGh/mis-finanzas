@@ -356,3 +356,7 @@ button.primary:active,.btn-p:active,.sheet .save:active,[data-s="save"]:active,#
 .authbox h2{letter-spacing:-.04em}
 .authbox input{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
 
+/* Acceso: los enlaces de texto se alinean con los campos (su zona de toque sigue siendo de 44 px). */
+.authbox .lnk{margin-left:-8px}
+/* Casillas de las ventanas del color de la app (antes salían en azul del navegador). */
+.sheet input[type=checkbox]{accent-color:var(--accent)}
