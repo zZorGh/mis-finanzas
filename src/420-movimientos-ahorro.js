@@ -420,6 +420,7 @@ function impPintar(){
     +'<div class="imf"><label>¿De qué cuenta es?<select id="imp-dest">'+op('','Sin cuenta',imp.dest)+dests.map(d=>op(d[0],d[1],imp.dest)).join('')+'</select></label>'
     +'<label>Moneda si el archivo no la dice<select id="imp-cur">'+op('S/','Soles (S/)',imp.curDef)+op('$','Dólares ($)',imp.curDef)+op('€','Euros (€)',imp.curDef)+'</select></label>'
     +((imp.map.cargo<0&&imp.map.abono<0)?'<label>Los montos positivos son<select id="imp-signo">'+op('pos','Gastos',imp.signo)+op('neg','Ingresos',imp.signo)+'</select></label>':'')+'</div>'
+    +(imp.dest===''?'<div class="ms">Sin cuenta: los movimientos se guardan, pero no cambian el saldo de ninguna cuenta.</div>':'')
     +(String(imp.dest).slice(0,4)==='liq:'?'<label class="chk"><input type="checkbox" id="imp-saldo"'+(imp.saldo?' checked':'')+'> Actualizar el saldo de esta cuenta</label><div class="ms">Déjalo apagado si el saldo que tienes en la app ya incluye estos movimientos.</div>':'')
     +'<details class="imcol"'+(faltan?' open':'')+'><summary>Columnas del archivo</summary><div class="imf">'+sel('fecha','Fecha')+sel('conc','Concepto')+sel('monto','Monto')+sel('cargo','Cargo')+sel('abono','Abono')+sel('moneda','Moneda')+'</div></details>'
     +(faltan?'<div class="ms imfl" role="alert">Elige qué columna tiene la fecha y cuál el monto.</div>':'')
