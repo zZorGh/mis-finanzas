@@ -247,7 +247,7 @@ body.arrastrando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media (pointer:coarse),(max-width:699px){.aacct .inv-act .aa-tb,.aacct .aa-b button,.aa-t:not(.inv-act) .aa-tb{min-height:44px}}
 .ahobody>.ahoflow{margin-left:0!important}
 @media (max-width:520px){#app .kpis .kv{font-size:clamp(13px,3.7vw,20px);letter-spacing:-.03em}}
-@media (pointer:coarse),(max-width:699px){#app .liq-nm{min-height:44px!important}#app .cardcfg input,#app .cardcfg select,#app input[id^="nm-l"],#app .pr input,#app #tcm-d,#app #tcm-e,#app input[id^="eur-"],#app .ajc input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),#app .ajc select{min-height:44px;box-sizing:border-box}}
+@media (pointer:coarse),(max-width:699px){#app .liq-nm{min-height:44px!important}#app .cardcfg input,#app .cardcfg select,#app input[id^="nm-l"],#app input[id^="liq-"],#app .pr input,#app #tcm-d,#app #tcm-e,#app input[id^="eur-"],#app .ajc input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),#app .ajc select{min-height:44px;box-sizing:border-box}}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
 
 <header id="hdr"></header>
