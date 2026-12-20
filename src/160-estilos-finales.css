@@ -244,6 +244,8 @@ body.arrastrando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .cardcfg summary{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background-color:var(--surface-2);box-sizing:border-box;font-size:13px;color:var(--text)}
 .cardcfg summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cardcfg[open] summary{margin-bottom:8px}
+@media (pointer:coarse),(max-width:699px){.aacct .inv-act .aa-tb,.aacct .aa-b button,.aa-t:not(.inv-act) .aa-tb{min-height:44px}}
+.ahobody>.ahoflow{margin-left:0!important}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
 
 <header id="hdr"></header>
