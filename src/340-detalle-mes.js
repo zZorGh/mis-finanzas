@@ -583,7 +583,7 @@ function drawMonthCharts(anim){
   const b=base(anim);
   const lg1=document.getElementById('lg1'),lg2=document.getElementById('lg2');
   if(D.on){
-    const Lb=['Gastos fijos','Gastos cotidianos','Ahorros','Inversión','Restante'],C=[cv('--c-fij'),cv('--c-hor'),cv('--c-aho'),cv('--c-inv'),cv('--c-res')],V=[D.fij,D.hor,D.aho,D.inv,Math.max(0,D.res)];
+    const Lb=['Gastos fijos','Gastos cotidianos','Ahorros','Inversión','Sobró este mes'],C=[cv('--c-fij'),cv('--c-hor'),cv('--c-aho'),cv('--c-inv'),cv('--c-res')],V=[D.fij,D.hor,D.aho,D.inv,Math.max(0,D.res)];
     if(lg1)lg1.innerHTML=Lb.map((l,k)=>`<span><i style="background:${C[k]}"></i>${l} ${num2(V[k])}</span>`).join('');
     const t1=ctype('mc1','doughnut');
     mkChart('mc1',{type:t1,data:{labels:Lb,datasets:[{data:V,backgroundColor:C,borderColor:cv('--surface'),borderWidth:2}]},options:{...b,cutout:t1==='doughnut'?'64%':0,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+fmt(c.parsed)}}}}});
