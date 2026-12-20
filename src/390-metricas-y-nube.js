@@ -2,7 +2,7 @@
    Cuentan qué pantallas se usan y dónde se traba la gente. NUNCA llevan montos, conceptos, cuentas ni correo:
    solo un id aleatorio del dispositivo (cuadra-sid), el nombre del evento, un dato corto (modo, paso, tipo) y la versión.
    Apagado hasta que exista la tabla (TRACK_DEFAULT); cada persona puede apagarlo en Ajustes (cuadra-stats = 0/1). */
-const TRACK_DEFAULT=true,APPV='2026.12.20.4';
+const TRACK_DEFAULT=true,APPV='2026.12.20.5';
 /* En tu computadora (localhost, file) no se mide por defecto: así las pruebas y el desarrollo no ensucian las métricas reales. */
 const trLocal=/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|)$/.test(location.hostname);
 /* Tampoco los navegadores automatizados ni los robots que visitan la página. */
@@ -550,7 +550,14 @@ function showAuth(mode,email,note){
   (g('au-sw')||g('au-up')).addEventListener('click',()=>showAuth(up?'signin':'signup',g('au-email').value.trim()));
   g('authbox').addEventListener('submit',e=>{e.preventDefault();
     const em=g('au-email').value.trim(),pw=g('au-pass').value,msg=g('au-msg');
-    if(!up){sbAuth('signin',em,pw,msg,g('au-in'));return;}
+    ['au-email','au-pass'].forEach(i=>g(i).removeAttribute('aria-invalid'));
+    if(!up){
+      const mal=(id,t)=>{msg.className='ms err';msg.textContent=t;g(id).setAttribute('aria-invalid','true');g(id).focus();};
+      if(!em&&!pw){mal('au-email','Escribe tu correo y tu contraseña.');return;}
+      if(!em){mal('au-email','Escribe tu correo.');return;}
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){mal('au-email','Revisa tu correo: parece incompleto.');return;}
+      if(!pw){mal('au-pass','Escribe tu contraseña.');return;}
+      sbAuth('signin',em,pw,msg,g('au-in'));return;}
     msg.className='ms err';
     if(!em||pw.length<8){msg.textContent='Escribe tu correo y una contraseña de 8 caracteres o más.';return;}
     if(pw!==g('au-pass2').value){msg.textContent='Las contraseñas no coinciden.';return;}
