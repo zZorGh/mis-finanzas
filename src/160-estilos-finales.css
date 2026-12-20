@@ -235,6 +235,15 @@ body.arrastrando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .ajc .uw i{flex:none;font-style:normal;font-size:13px;color:var(--muted)}
 .ajc .uw i:first-child{margin-right:auto}
 .ajc .ajsub{font-size:14px;font-weight:600;color:var(--ink)}
+.cuso{font-size:12.5px;color:var(--muted);margin:-4px 0 8px;font-variant-numeric:tabular-nums}.cuso:empty{display:none}
+.cardcfg summary .cfgs{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}.cardcfg summary .cfgs .need{font-style:normal;font-weight:600;color:color-mix(in srgb,var(--accent) 60%,var(--text))}
+.cardpd:empty{display:none}
+.bcard .cardmeter{height:12px}
+.bcard .cardmeter.lv1>div{background:#D9A21B!important}.bcard .cardmeter.lv2>div{background:var(--bad)!important}
+.cuso.lv1{color:var(--warn);font-weight:600}.cuso.lv2{color:var(--bad);font-weight:600}
+.cardcfg summary{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background-color:var(--surface-2);box-sizing:border-box;font-size:13px;color:var(--text)}
+.cardcfg summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cardcfg[open] summary{margin-bottom:8px}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
 
 <header id="hdr"></header>

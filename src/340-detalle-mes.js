@@ -252,7 +252,7 @@ const fechaL=x=>x.getDate()+' de '+MES[x.getMonth()].toLowerCase();
 function payInfo(k,i){const o=payInfo0(k,i);o.h+=cuotasHTML(k);return o;}
 function payInfo0(k,i){
   const d=+((cfg.pagoDia||{})[k])||0,cd=+((cfg.corteDia||{})[k])||0,debt=cardEnding(year,i,k);
-  if(!d&&!cd)return {h:'<span class="ms">Agrega tu día de corte y de pago abajo, en «Saldo anterior, línea, corte y pago».</span>'};
+  if(!d&&!cd)return {h:''};
   const curM=year===String(now.getFullYear())&&i===now.getMonth();
   if(!curM)return {h:'<span class="ms">'+(cd&&d?'Día de corte: '+cd+' · Día de pago: '+d+' de cada mes':cd?'Día de corte: '+cd+' de cada mes':'Día de pago: '+d+' de cada mes')+'</span>'};
   const st=cd?cardStmt(k):null;
@@ -289,14 +289,22 @@ function openXHtml(m,k,name){
   const nm={'$':'dólares','€':'euros','S/':'soles'};
   return cs.map(c=>'<label class="fld">Saldo anterior en '+nm[c]+'<input type="number" step="10" data-copenx="'+k+'|'+c+'" value="'+(ox[c]||'')+'" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior en '+nm[c]+' de '+esc(name)+'"></label>').join('');
 }
+/* Lo que ya sabes de la tarjeta, a la vista: «Corte 20 · Pago 5» o, si falta, un aviso en color */
+function cardCfgRes(k){
+  const cd=+((cfg.corteDia||{})[k])||0,pd=+((cfg.pagoDia||{})[k])||0,en=LANG==='en';
+  if(!cd&&!pd)return '<i class="need">'+(en?'pending':'pendiente')+'</i>';
+  return [cd?(en?'Cut-off ':'Corte ')+cd:'',pd?(en?'Due ':'Pago ')+pd:''].filter(Boolean).join(' · ');
+}
+function cardLv(debt,lim){const u=lim>0?debt/lim:0;return u>=.8?' lv2':u>=.5?' lv1':'';}
+function cardUso(debt,lim){return lim>0?Math.round(Math.min(100,Math.max(0,debt/lim*100)))+(LANG==='en'?'% of your limit used':'% de tu línea usada'):'';}
 function cardSec(i,k){
   const pi=payInfo(k,i),m=S[year][i],name=BANKN[k],open=+((m.copen||{})[k])||0,debt=cardEnding(year,i,k),lim=+(cfg.credito||{})[k]||0,av=lim-debt;
   return `<section class="card bcard" data-cid="${k}" style="--h:var(--h-${k})">${secHead(k,name,'<span class="cbadge">Crédito</span>',true)}<div class="cb sbody"${isFold(k)?' hidden':''}>
     <div class="cardtop"><div><div class="ms">Debes</div><b class="carddebt${debt>0?' neg':''}" id="cd-${k}">${fmtC(k,debt)}</b></div><div style="text-align:right"><div class="ms">Disponible ${qh('linea')}</div><b class="cardav" id="ca-${k}">${fmtC(k,av)}</b></div></div>
-    <div class="meter cardmeter" aria-hidden="true"><div id="cm-${k}" style="width:${lim>0?Math.min(100,Math.max(0,debt/lim*100)):0}%;background:var(--h-${k})"></div></div>
+    <div class="meter cardmeter${cardLv(debt,lim)}" id="cmw-${k}" aria-hidden="true"><div id="cm-${k}" style="width:${lim>0?Math.min(100,Math.max(0,debt/lim*100)):0}%;background:var(--h-${k})"></div></div><div class="cuso${cardLv(debt,lim)}" id="cu-${k}" data-notr>${cardUso(debt,lim)}</div>
     <div class="ms cardx" id="cx-${k}">${cardMon(year,i,k)}</div>
     <div class="cardpd" id="cp-${k}">${pi.h}</div>
-    <details class="cardcfg"${lim>0?'':' open'}><summary>Saldo anterior, línea, corte y pago</summary><div class="cardfields"><label class="fld">Saldo anterior<input type="number" step="10" data-copen="${k}" value="${open||''}" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior de ${name}"></label>${openXHtml(m,k,name)}<label class="fld">Línea de crédito<input type="number" step="50" data-credito="${k}" value="${lim||''}" placeholder="0.00" inputmode="decimal" aria-label="Línea de crédito de ${name}"></label><label class="fld">Día de corte<input type="number" min="1" max="31" step="1" data-cortedia="${k}" value="${(cfg.corteDia||{})[k]||''}" placeholder="Ej. 20" inputmode="numeric" aria-label="Día de corte de ${name}"></label><label class="fld">Día de pago<input type="number" min="1" max="31" step="1" data-pagodia="${k}" value="${(cfg.pagoDia||{})[k]||''}" placeholder="Ej. 15" inputmode="numeric" aria-label="Día de pago de ${name}"></label><label class="chk cpsig"><input type="checkbox" data-pagosig="${k}"${(cfg.pagoSig||{})[k]?' checked':''}> Pago al mes siguiente del corte</label><div class="ms cpsig">Márcalo si tu día de pago es mayor que el de corte, pero el banco te cobra el mes siguiente.</div></div><div class="ms cper" id="cper-${k}">${perTexto(k)}</div></details>
+    <details class="cardcfg"${lim>0?'':' open'}><summary>Saldo anterior, línea, corte y pago<span class="cfgs" id="cs-${k}" data-notr>${cardCfgRes(k)}</span></summary><div class="cardfields"><label class="fld">Saldo anterior<input type="number" step="10" data-copen="${k}" value="${open||''}" placeholder="0.00" inputmode="decimal" aria-label="Saldo anterior de ${name}"></label>${openXHtml(m,k,name)}<label class="fld">Línea de crédito<input type="number" step="50" data-credito="${k}" value="${lim||''}" placeholder="0.00" inputmode="decimal" aria-label="Línea de crédito de ${name}"></label><label class="fld">Día de corte<input type="number" min="1" max="31" step="1" data-cortedia="${k}" value="${(cfg.corteDia||{})[k]||''}" placeholder="Ej. 20" inputmode="numeric" aria-label="Día de corte de ${name}"></label><label class="fld">Día de pago<input type="number" min="1" max="31" step="1" data-pagodia="${k}" value="${(cfg.pagoDia||{})[k]||''}" placeholder="Ej. 15" inputmode="numeric" aria-label="Día de pago de ${name}"></label><label class="chk cpsig"><input type="checkbox" data-pagosig="${k}"${(cfg.pagoSig||{})[k]?' checked':''}> Pago al mes siguiente del corte</label><div class="ms cpsig">Márcalo si tu día de pago es mayor que el de corte, pero el banco te cobra el mes siguiente.</div></div><div class="ms cper" id="cper-${k}">${perTexto(k)}</div></details>
     ${consumosHTML(m,k,pi.ciclos)}
     <button type="button" class="b add" data-new="${k}">+ Agregar consumo</button>
     <button type="button" class="b p cardpay" data-act="pagar" data-card="${k}">Pagar ${name}</button>
@@ -634,7 +642,7 @@ function refreshMonth1(anim){
   {const p=ahoPos(m);if(p)set('t-inv',fmt(Math.round(invAccts(p[0],p[1]).reduce((a,x)=>a+x.v,0)*100)/100));}
   ['ing','liq','fij','hor'].forEach(s=>{const v=sumIn(m,s);const fx={};(m[s]||[]).forEach(r=>{if(r.cur&&r.cur!==curOf(s)&&+r.m)fx[r.cur]=(fx[r.cur]||0)+(+r.m);});const inc=Object.keys(fx).map(c=>c+' '+num2(fx[c])).join(' y ');set('t-'+s,fmtC(s,v)+(curOf(s)!=='S/'?' ≈ '+fmt(solesOf(m,s)):'')+(inc?' · incluye '+inc:''));});
   ['ing','fij','hor'].forEach(s=>{const e=document.getElementById('mvs-'+s);if(e)e.innerHTML=fichaMesInner(m,s);});
-  CARDS.forEach(k=>{const debt=cardEnding(year,view,k),lim=+(cfg.credito||{})[k]||0,cd=document.getElementById('cd-'+k);set('cd-'+k,fmtC(k,debt));set('ca-'+k,fmtC(k,lim-debt));const cm=document.getElementById('cm-'+k);if(cm)cm.style.width=(lim>0?Math.min(100,Math.max(0,debt/lim*100)):0)+'%';if(cd)cd.classList.toggle('neg',debt>0);const cx=document.getElementById('cper-'+k);if(cx)cx.innerHTML=perTexto(k);const cmx=document.getElementById('cx-'+k);if(cmx)cmx.innerHTML=cardMon(year,view,k);const cp=document.getElementById('cp-'+k);if(cp)cp.innerHTML=payInfo(k,view).h;});
+  CARDS.forEach(k=>{const debt=cardEnding(year,view,k),lim=+(cfg.credito||{})[k]||0,cd=document.getElementById('cd-'+k);set('cd-'+k,fmtC(k,debt));set('ca-'+k,fmtC(k,lim-debt));const cm=document.getElementById('cm-'+k);if(cm)cm.style.width=(lim>0?Math.min(100,Math.max(0,debt/lim*100)):0)+'%';if(cd)cd.classList.toggle('neg',debt>0);const cx=document.getElementById('cper-'+k);if(cx)cx.innerHTML=perTexto(k);const cmx=document.getElementById('cx-'+k);if(cmx)cmx.innerHTML=cardMon(year,view,k);const cp=document.getElementById('cp-'+k);if(cp)cp.innerHTML=payInfo(k,view).h;const cu=document.getElementById('cu-'+k);if(cu){cu.textContent=cardUso(debt,lim);cu.className='cuso'+cardLv(debt,lim);}const cw=document.getElementById('cmw-'+k);if(cw)cw.className='meter cardmeter'+cardLv(debt,lim);const cs=document.getElementById('cs-'+k);if(cs)cs.innerHTML=cardCfgRes(k);});
   {const dg=document.getElementById('dgbox');if(dg)dg.innerHTML=dgInner(m);}
   {const c=document.getElementById('ciebox');if(c)c.innerHTML=cierreInner(view);}
   {const is=document.getElementById('ingsum');if(is)is.innerHTML=ingSumInner(m);}
