@@ -23,7 +23,7 @@ const datos=()=>{const S={};for(const y of ['2025','2026'])S[y]=Array.from({leng
   T(w+' sin errores',!p.errs.length,p.errs);await p.context().close();}
  // Cuadrar desde el panel: muestra la diferencia y solo cambia lo que se escribe
  let p=await abre();await abreCuad(p);await p.fill('#sheet [data-cq="0"]','950');await p.waitForTimeout(200);
- T('muestra «Sobran» con la diferencia',/Sobran 50/.test(await p.locator('#cd0').innerText()),await p.locator('#cd0').innerText());
+ T('muestra «Sobran» con la diferencia',/Sobran S\/ 50\.00 frente a la app/.test(await p.locator('#cd0').innerText()),await p.locator('#cd0').innerText());
  await p.click('#sheet [data-s="apply"]');await p.waitForTimeout(400);
  {const l=await liq(p);T('aplica solo la cuenta escrita',l[0][1]===950&&l[1][1]===40&&l[2][1]===20,l);}
  T('el saldo queda a mano (ya no sigue al mes anterior)',await p.evaluate(k=>JSON.stringify(JSON.parse(localStorage.getItem(k)).S['2026'][10].lb),K)==='{"x":1}');

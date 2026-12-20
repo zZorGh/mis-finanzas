@@ -250,7 +250,7 @@ function openCuadre(hoy){
   sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label',hoy?'¿Cuánto tienes hoy?':'Cuadrar cuentas');
   sh.innerHTML=`<div class="sh-h"><b>${hoy?'¿Cuánto tienes hoy?':`Cuadrar cuentas · ${MES[mi]}`}</b><button type="button" data-s="close" aria-label="Cerrar">×</button></div>
   <div class="ms">Escribe el saldo real que ves en tu app o tu billetera. Lo que no escribas se deja igual.</div>
-  <div class="cuad">${items.map((it,j)=>`<div class="cr"><div><b>${esc(it.label)}</b><div class="ms">En la página: ${it.cur} ${num2(it.val)}</div></div><input type="text" inputmode="decimal" data-cq="${j}" placeholder="Real" aria-label="Saldo real de ${esc(it.label)}"><span class="cd" id="cd${j}"></span>${anota?`<input type="text" class="cnota" data-cn="${j}" maxlength="80" placeholder="Nota (opcional)" aria-label="Nota del ajuste de ${esc(it.label)}" hidden>`:''}</div>`).join('')}</div>
+  <div class="cuad">${items.map((it,j)=>`<div class="cr"><div><b>${esc(it.label)}</b><div class="ms">En la app: ${it.cur} ${num2(it.val)}</div></div><input type="text" inputmode="decimal" data-cq="${j}" placeholder="Real" aria-label="Saldo real de ${esc(it.label)}"><span class="cd" id="cd${j}"></span>${anota?`<input type="text" class="cnota" data-cn="${j}" maxlength="80" placeholder="Nota (opcional)" aria-label="Nota del ajuste de ${esc(it.label)}" hidden>`:''}</div>`).join('')}</div>
   <div class="sdest" id="cmsg" role="status"></div>
   <div class="sact"><button class="b" type="button" data-s="close">Cerrar</button><button class="b p" type="button" data-s="apply">${hoy?'Guardar saldos':'Aplicar ajustes'}</button></div>`;
   document.body.append(bg,sh);
@@ -260,7 +260,7 @@ function openCuadre(hoy){
     const nt=sh.querySelector('[data-cn="'+j+'"]');
     if(v===null){c.textContent='';c.className='cd';if(nt)nt.hidden=true;return;}
     if(Number.isNaN(v)){c.textContent=T('No entiendo ese monto');c.className='cd bad';if(nt)nt.hidden=true;return;}
-    const d=Math.round((v-it.val)*100)/100;c.textContent=d===0?'Coincide':(d>0?'Sobran ':'Faltan ')+num2(Math.abs(d));c.className='cd '+(d===0?'ok':'bad');if(nt)nt.hidden=d===0;});
+    const d=Math.round((v-it.val)*100)/100;c.textContent=d===0?'Coincide':(d>0?'Sobran ':'Faltan ')+it.cur+' '+num2(Math.abs(d))+' frente a la app';c.className='cd '+(d===0?'ok':'bad');if(nt)nt.hidden=d===0;});
   sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.s==='close')closeSheet();
     else if(b.dataset.s==='apply'){
