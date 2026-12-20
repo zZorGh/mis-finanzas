@@ -20,7 +20,7 @@ const av=p=>p.evaluate(()=>{const e=document.querySelector('.avcard');return e?{
   p=await nueva(b,{cfg:{alerta:5000,pagoDia:{bbva:19}}});a=await av(p);
   T('tarjeta con pago en 2 días y deuda: avisa «Pagas BBVA en 2 días»',!!a&&/Pagas BBVA en 2 días: debes/.test(a.txt));await p.context().close();
   p=await nueva(b,{cfg:{alerta:5000},fecha:'2026-11-25T15:00:00-05:00'});a=await av(p);
-  T('pasado el día 20 sin llegar a la meta de ahorro (0% de 20%): avisa',!!a&&/Llevas ahorrado el 0% de tu ingreso; tu meta es 20%/.test(a.txt));await p.context().close();
+  T('pasado el día 20 sin llegar a la meta de ahorro (9% de 20%, con la inversión): avisa',!!a&&/Llevas ahorrado e invertido el 9% de tu ingreso; tu meta es 20%.*S\/ 560\.00/.test(a.txt));await p.context().close();
   p=await nueva(b,{hash:'#octubre'});a=await av(p);T('en otro mes no hay avisos',!a);await p.context().close();
   // ocultar por hoy
   p=await nueva(b);await p.click('[data-avx]');await p.waitForTimeout(200);T('«Entendido por hoy» la oculta',!(await av(p)));

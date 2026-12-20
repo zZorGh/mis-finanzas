@@ -30,7 +30,8 @@ const base=S=>{const o=S['2026'][9],n=S['2026'][10];o.ing=[fila('Sueldo',3000)];
  await idea(m=>{m.ing=[];},null,/No registraste ingresos/,'sin ingresos');
  await idea(m=>{m.fij=[fila('Alquiler',4000,'Vivienda')];},null,/Gastaste S\/ 1,400\.00 más.*Alquiler/,'gastó más de lo que entró');
  await idea(m=>{m.bbva=[fila('Tienda',250)];},null,/debiendo S\/ 250\.00/,'deuda de tarjeta');
- await idea(m=>{m.aho=[fila('Fondo',150,'',{t:'dep'})];},null,/Ahorraste el 5%.*meta es 20%.*S\/ 450\.00/,'bajo la meta');
+ await idea(m=>{m.aho=[fila('Fondo',150,'',{t:'dep'})];},null,/Ahorraste e invertiste el 5%.*meta es 20%.*S\/ 450\.00/,'bajo la meta');
+ await idea(m=>{m.aho=[fila('Fondo',150,'',{t:'dep'})];m.inv=[fila('ETF',300,'',{t:'ap'})];},null,/Ahorraste e invertiste el 15%.*meta es 20%.*S\/ 150\.00/,'la inversión cuenta para la meta');
  await idea(m=>{m.fij=[fila('Luz',100,'Casa'),fila('Agua',100,'Agua')];m.hor=[fila('Café',50,'Café',{t:'ant',v:0}),fila('Menú',100,'Comida')];},null,/antojos.*S\/ 50\.00/,'antojo que no valió');
  await idea(m=>{m.fij=[fila('Luz',100,'Casa'),fila('Agua',100,'Agua'),fila('Gas',100,'Gas')];m.hor=[fila('Bus',100,'Bus')];},null,/Buen mes/,'buen mes');
  // 4. Franja del mes siguiente

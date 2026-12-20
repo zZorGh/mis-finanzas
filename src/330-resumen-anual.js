@@ -3,6 +3,8 @@
 const metaFondo=()=>(cfg.metas||[]).find(g=>g&&/^fondo de emergencia$/i.test(String(g.n||'').trim())&&+g.o>0)||null;
 function metaProg(name){let s=0;YEARS.forEach(y=>(S[y]||[]).forEach(m=>(m.aho||[]).forEach(r=>{if((r.k||'')===name&&ahoKind(r)!=='tr')s+=(+r.m||0)*ahoTc(rowCur('aho',r),m);})));return Math.round(s*100)/100;}
 /* Lo que salió de más en el año (gastos, inversión y ahorro por encima del ingreso); 0 si alcanzó */
+/* Lo que se compara con la meta de ahorro: ahorro más inversión, en % del ingreso (decisión del dueño, 20 dic. 2026). */
+function tasaMeta(x){return x.ing>0?(x.aho+x.inv)/x.ing*100:0;}
 function faltaAnual(D){const v=D.reduce((a,x)=>a+x.fij+x.hor+x.inv+x.aho-x.ing,0);return v>0.5?Math.round(v*100)/100:0;}
 function insights(){
   const out=[],ms=S[year].map(dv),cur=(year===String(now.getFullYear()))?now.getMonth():-1;
@@ -96,7 +98,7 @@ function viewResumen(){
     let st='';
     if(i===today)st='<span class="pill acc">Mes actual</span>';
     else if(x.hor>cfg.alerta)st='<span class="pill bad">Cotidiano alto</span>';
-    else if(x.on&&ing>0&&x.aho/ing>=cfg.meta/100)st='<span class="pill ok">Meta de ahorro</span>';
+    else if(x.on&&ing>0&&tasaMeta(x)>=cfg.meta)st='<span class="pill ok">Meta de ahorro</span>';
     else if(!x.on)st='<span class="pill">Sin datos</span>';
     return `<a class="mcard${x.on?'':' off'}" href="#${SLUG[i]}"><div class="mh"><b>${MES[i]}</b>${st}</div><div class="mvk">Ingreso</div><div class="mv">${fmt(ing)}</div>
     <div class="pbar" aria-hidden="true"><span style="width:${w(x.fij)}%;background:var(--c-fij)"></span><span style="width:${w(x.hor)}%;background:var(--c-hor)"></span><span style="width:${w(x.aho)}%;background:var(--c-aho)"></span><span style="width:${w(x.inv)}%;background:var(--c-inv)"></span></div>
@@ -128,7 +130,7 @@ function viewResumen(){
   ${(cfg.metas||[]).some(g=>g!==fe)?`<section class="card bcard" data-cid="mg"><div class="cb"><h2 class="ttl">Metas de ahorro</h2><div class="cap">Progreso de cada meta, según los ahorros que le asignaste.</div>${mF<1?`<div class="ms metarep">Lo asignado a tus metas (${fmt(mSum)}) pasa de lo que tienes ahorrado (${fmt(Math.max(0,saldo))}), porque hubo retiros sin meta. Se reparte en proporción.</div>`:''}${cfg.metas.filter(g=>g!==fe).map(gm=>{const pr=mProg(gm.n),ob=+gm.o||0,pc=ob>0?Math.min(100,pr/ob*100):0;return `<div class="metarow"><div class="l"><b>${esc(gm.n)}</b><span class="ms">${fmt(pr)}${ob>0?' de '+fmt(ob):''}</span></div><div class="meter"><div style="width:${pc}%;background:var(--c-aho)"></div></div><div class="ms">${ob>0?(pr>=ob?'¡Meta cumplida!':'Faltan '+fmt(ob-pr)+' ('+Math.round(pc)+'%)'):'Sin objetivo fijado'}</div></div>`;}).join('')}</div></section>`:''}
   <div class="g2">
     ${chartCard('Ingreso, gastado y ahorrado','Ingreso, gasto y ahorro de cada mes. El saldo que sobra de un mes no se suma al siguiente.','r1',lg([['Ingreso','var(--c-ing)'],['Gastado','var(--c-gas)'],['Ahorrado','var(--c-aho)']]))}
-    ${chartCard('Ahorro sobre el ingreso','La línea gris es tu meta de '+cfg.meta+'%.'+(year===String(now.getFullYear())?' El último tramo punteado es el mes en curso.':''),'r2')}
+    ${chartCard('Ahorro e inversión sobre el ingreso','La línea gris es tu meta de '+cfg.meta+'%.'+(year===String(now.getFullYear())?' El último tramo punteado es el mes en curso.':''),'r2')}
   </div>
   <div class="g2">
     ${chartCard('Gastos cotidianos por mes','En rojo, los meses que pasan de '+fmt(cfg.alerta)+'.','r3','',true)}
@@ -224,7 +226,7 @@ function viewAjustes(){
   <section class="card ajc w4" data-g="din"><div class="cb"><div class="gs"><h3 role="heading" aria-level="2">Alertas y fondo de emergencia</h3>
     <div class="cfg">
       <label for="cf-alerta">Alerta de gastos cotidianos (S/)<span class="uw"><i>S/</i><input id="cf-alerta" type="number" step="10" data-cfg="alerta" value="${cfg.alerta}"></span></label>
-      <label for="cf-meta">Meta de ahorro (% del ingreso)<span class="uw"><input id="cf-meta" type="number" step="1" data-cfg="meta" value="${cfg.meta}"><i>%</i></span></label>
+      <label for="cf-meta">Meta de ahorro e inversión (% del ingreso)<span class="uw"><input id="cf-meta" type="number" step="1" data-cfg="meta" value="${cfg.meta}"><i>%</i></span></label>
       <label for="cf-meses">Meses de gastos fijos en el fondo<span class="uw"><input id="cf-meses" type="number" step="1" data-cfg="meses" value="${cfg.meses}"><i>${LANG==='en'?'months':'meses'}</i></span></label>${metaFondo()?`<div class="ms">Tu fondo usa tu meta «Fondo de emergencia» de ${fmt(+metaFondo().o)}. Los meses solo cuentan si quitas esa meta.</div>`:''}
     </div>
     ${recHtml()}
@@ -310,7 +312,7 @@ function drawResumen(){
   mkChart('r1',{type:ctype('r1','bar'),data:{labels:ABR,datasets:[col('Ingreso',D.map(x=>x.ing),cv('--c-ing')),col('Gastado',D.map(x=>x.gas),cv('--c-gas')),col('Ahorrado',D.map(x=>x.aho),cv('--c-aho'))]},options:{...b,onClick:goMonth,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:tipMoney},scales:axes()}});
   const yrs=YEARS.filter(y=>S[y].some(m=>dv(m).on)),pal=[cv('--c-ing'),cv('--c-aho'),cv('--c-inv'),cv('--c-fij')];
   if(document.getElementById('r5'))mkChart('r5',{type:ctype('r5','line'),data:{labels:ABR,datasets:yrs.map((y,j)=>{const ds={label:y,data:S[y].map(m=>{const d=dv(m);return d.on?d.aho:null;}),borderColor:pal[j%4],backgroundColor:pal[j%4],borderRadius:4,maxBarThickness:10,tension:.25,pointRadius:3,borderWidth:y===year?3:1.8,spanGaps:false};return (y===String(now.getFullYear())&&curI>=0)?live(ds,pal[j%4]):ds;})},options:{...b,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,labels:{color:cv('--muted'),boxWidth:10,font:{size:11}}},tooltip:tipMoney},scales:axes()}});
-  const l2=live({...col('Ahorro',D.map((x,j)=>(curI>=0&&j>curI)?null:(x.ing>0?+(x.aho/x.ing*100).toFixed(1):null)),cv('--c-aho'),22),pointRadius:4,spanGaps:false},cv('--c-aho'));
+  const l2=live({...col('Ahorro',D.map((x,j)=>(curI>=0&&j>curI)?null:(x.ing>0?+tasaMeta(x).toFixed(1):null)),cv('--c-aho'),22),pointRadius:4,spanGaps:false},cv('--c-aho'));
   mkChart('r2',{type:ctype('r2','line'),data:{labels:ABR,datasets:[l2,{type:'line',label:'Meta',data:ABR.map(()=>cfg.meta),borderColor:cv('--muted'),borderDash:[5,4],pointRadius:0,borderWidth:1.5}]},options:{...b,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.y+'%'}}},scales:axes(v=>v+'%')}});
   const t3=ctype('r3','bar'),hc=D.map(x=>x.hor>cfg.alerta?cv('--bad'):cv('--c-hor'));
   mkChart('r3',{type:'bar',data:{labels:ABR,datasets:[{type:t3,label:'Gastos cotidianos',data:D.map(x=>x.hor),backgroundColor:t3==='bar'?hc:cv('--c-hor'),borderColor:cv('--c-hor'),pointBackgroundColor:hc,pointRadius:4,tension:.25,borderRadius:4,maxBarThickness:22},{type:'line',label:'Alerta',data:ABR.map(()=>cfg.alerta),borderColor:cv('--muted'),borderDash:[5,4],pointRadius:0,borderWidth:1.5}]},options:{...b,onClick:goMonth,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:tipMoney},scales:axes()}});

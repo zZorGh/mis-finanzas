@@ -401,7 +401,7 @@ function cierreIdea(c){
   if(!(D.ing>0))return'No registraste ingresos este mes. Anótalos para que tu cierre sea real.';
   if(D.gas>D.ing+0.004)return topN?'Gastaste '+fmt(D.gas-D.ing)+' más de lo que entró. Empieza por revisar «'+topN.k+'», tu mayor gasto.':'Gastaste '+fmt(D.gas-D.ing)+' más de lo que entró. Revisa tus gastos antes de tu próximo ingreso.';
   if(debt>=0.005)return'Pasas al siguiente mes debiendo '+fmt(debt)+' en tarjetas. Pagar el total evita intereses.';
-  if(meta>0&&D.aho/D.ing*100<meta)return'Ahorraste el '+Math.round(Math.max(0,D.aho/D.ing*100))+'% de tu ingreso y tu meta es '+meta+'%. Aparta '+fmt(D.ing*meta/100-D.aho)+' apenas cobres.';
+  if(meta>0&&tasaMeta(D)<meta)return'Ahorraste e invertiste el '+Math.round(Math.max(0,tasaMeta(D)))+'% de tu ingreso y tu meta es '+meta+'%. Aparta '+fmt(D.ing*meta/100-D.aho-D.inv)+' apenas cobres.';
   if(antNo>0)return'Los antojos que no valieron la pena sumaron '+fmt(antNo)+'. El próximo mes, ese dinero puede ir a tu ahorro.';
   if(topN&&D.gas>0&&topN.v/D.gas>=0.35)return'«'+topN.k+'» fue el '+Math.round(topN.v/D.gas*100)+'% de tus gastos. Ponerle un límite es lo que más movería tu mes.';
   return'Buen mes: gastaste menos de lo que entró. Mantén el ritmo.';

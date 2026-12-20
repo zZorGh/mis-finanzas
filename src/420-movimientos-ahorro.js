@@ -141,7 +141,7 @@ function avisosMes(i){
     const fd=new Date(y,mo,Math.min(pd,new Date(y,mo+1,0).getDate())),dl=Math.round((fd-t0)/864e5);if(dl>5)return;
     const cuando=dl===0?'hoy':dl===1?'mañana':'en '+dl+' días';
     out.push({s:dl<=1?3:2,t:'Pagas '+BANKN[k]+' '+cuando+': debes '+dtx+(lq<debt?'; tu liquidez es '+fmt(lq)+', no alcanza.':'.')});});
-  if(D.ing>0&&d>=20&&cfg.meta>0){const pc=D.aho/D.ing*100;if(pc<cfg.meta)out.push({s:1,t:'Llevas ahorrado el '+Math.round(Math.max(0,pc))+'% de tu ingreso; tu meta es '+cfg.meta+'%. Faltan '+fmt(D.ing*cfg.meta/100-D.aho)+'.'});}
+  if(D.ing>0&&d>=20&&cfg.meta>0){const pc=tasaMeta(D);if(pc<cfg.meta)out.push({s:1,t:'Llevas ahorrado e invertido el '+Math.round(Math.max(0,pc))+'% de tu ingreso; tu meta es '+cfg.meta+'%. Faltan '+fmt(D.ing*cfg.meta/100-D.aho-D.inv)+'.'});}
   return out.sort((a,b)=>b.s-a.s).slice(0,3);
 }
 function avisosHtml(i){
