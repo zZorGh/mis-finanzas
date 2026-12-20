@@ -61,7 +61,7 @@ input[type=text]:focus-visible,input[type=number]:focus-visible,select:focus-vis
 
 /* Modo personalizar */
 .ebar{display:flex;gap:var(--sp-4);justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-4)}
-.ebar .ms{color:var(--ink);opacity:.8}
+.ebar .ms{color:var(--ink);opacity:.8}.ebar .ebar-c{display:none}@media (max-width:699px){.ebar .ebar-c{display:block}.ebar .ebar-l{display:none}}
 body.edit .bcard{outline:1.5px dashed var(--accent);outline-offset:3px;border-radius:var(--r-lg)}
 body.edit .cb h2.ttl{padding-right:76px}
 .ctb{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:3}
