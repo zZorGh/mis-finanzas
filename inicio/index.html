@@ -2,7 +2,7 @@
 <html lang="es-PE">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'sha256-FF8K8rQ5z1K/DRBSRWx/GGM4/frZAuaFQztf4fQDyV4=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'sha256-2HrNg76gqf+GcYCr/O/3dXgqBBDXjTYdOsvVwgYv3/o=' 'sha256-vonlT07DVx8NryFs+710wyNHi6uD+lctlkxo8zgob8o='; connect-src 'self' https://lmjhlghwthydpeismulb.supabase.co https://qfnqqhwfzzmheztcarbo.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; manifest-src 'self'; media-src 'none'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-elem 'self' 'sha256-FF8K8rQ5z1K/DRBSRWx/GGM4/frZAuaFQztf4fQDyV4=' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'sha256-2HrNg76gqf+GcYCr/O/3dXgqBBDXjTYdOsvVwgYv3/o=' 'sha256-0uiUanzGMbZ43f37YNtYEmPVHzlca5+uRFV4MtK7Hy4='; connect-src 'self' https://lmjhlghwthydpeismulb.supabase.co https://qfnqqhwfzzmheztcarbo.supabase.co">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MiS²oles · Finanzas personales en soles</title>
@@ -358,7 +358,7 @@ img{max-width:100%}
     </label>
   </div>
   <div class="ticket" aria-live="polite">
-    <div class="tl">Tu boleta de gasto hormiga</div>
+    <div class="tl">Tu boleta de gastos chicos</div>
     <div class="tr"><span>Al mes</span><b id="t-mes">S/ 130.00</b></div>
     <div class="tr"><span>Al año</span><b id="t-ano">S/ 1,560.00</b></div>
     <div class="big" id="t-big">S/ 1,560</div>
@@ -570,7 +570,7 @@ img{max-width:100%}
 (()=>{
   const $=id=>document.getElementById(id);
   const fmt=v=>'S/ '+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  /* Calculadora de gasto hormiga */
+  /* Calculadora de gastos chicos */
   const m=$('c-m'),v=$('c-v'),r=Math.pow(1.055,1/12)-1;
   function calc(){
     const pm=+m.value,vs=+v.value,ano=pm*vs*52,mes=ano/12,fv=mes*((Math.pow(1+r,12)-1)/r);
