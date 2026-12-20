@@ -333,7 +333,7 @@ button.primary:active,.btn-p:active,.sheet .save:active,[data-s="save"]:active,#
 /* movimiento que explica: la pestaña se desliza hasta lo elegido y la cuenta muestra en cuánto va a quedar */
 @media all{
   #sheet[data-quick] #stype:not([hidden]){position:relative;isolation:isolate}
-  #sheet[data-quick] #stype:not([hidden])::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 20px)/4);border-radius:9px;background:var(--surface);border:1.5px solid var(--cc,var(--accent));box-shadow:0 1px 3px rgba(18,32,28,.18);transform:translateX(calc(var(--i,0) * (100% + 4px)))}
+  #sheet[data-quick] #stype:not([hidden])::before{content:"";box-sizing:border-box;position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 20px)/4);border-radius:9px;background:var(--surface);border:1.5px solid var(--cc,var(--accent));box-shadow:0 1px 3px rgba(18,32,28,.18);transform:translateX(calc(var(--i,0) * (100% + 4px)))}
   #sheet[data-quick] #stype .cp[aria-checked="true"]{background-color:transparent;border-color:transparent;box-shadow:none}
   #sheet[data-quick]:has(#sax[hidden]) #ssrc .cta-s[data-luego]::after{content:" → " attr(data-luego);color:var(--accent);font-weight:600}
   #sheet[data-quick]:has(#sax[hidden]) #ssrc .cta-s.neg[data-luego]::after{color:var(--bad,#c0392b)}
@@ -381,4 +381,8 @@ html.kbd #sheet[data-quick] #smodes{display:none}
   #sheet[data-quick]:has(#sax[hidden]) #ssrc .cp[data-src="none"]{min-height:36px}
   #sheet[data-quick] #ssub .cp,#sheet[data-quick] #sqk .cp{height:34px;padding-inline:14px}
   #sheet[data-quick] .smore>summary{min-height:44px}
+}
+/* La pestaña deslizante en pantallas bajas: el ajuste compacto quedaba pisado por la regla general y la pestaña se corría unos píxeles. */
+@media (min-width:700px) and (max-height:800px){
+  #sheet[data-quick] #stype:not([hidden])::before{top:2px;bottom:2px;left:2px;width:calc((100% - 16px)/4)}
 }

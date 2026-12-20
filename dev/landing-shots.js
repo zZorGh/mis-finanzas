@@ -31,9 +31,9 @@ const hist=[[0,404],[1,401],[2,398],[5,391]].map(([n,f])=>({dia:dia(n),tipo:'dia
   // registrar en modo Automático: la frase y su tarjeta de confirmación
   await ask();await p.click('[data-mode="auto"]');await pausa();await p.fill('#smsg','almuerzo 25 yape');await pausa();await shot('registrar');await cerrar();
   // compra con tarjeta (registro en una pantalla)
-  await ask();await p.click('#sres [data-plg="c"]');await p.click('#stype [data-g="tarjeta"]');await pausa();await p.click('#ssub [data-t="compra"]');await pausa();await p.click('#sbank [data-b="bcp"]');await pausa();await p.fill('#sa','89.90');await p.fill('#sd','Zapatillas');await p.locator('#sd').blur();await shot('tarjeta');await cerrar();
+  await ask();await p.click('#stype [data-g="tarjeta"]');await pausa();await p.click('#ssub [data-t="compra"]');await pausa();await p.click('#sbank [data-b="bcp"]');await pausa();await p.fill('#sa','89.90');await p.fill('#sd','Zapatillas');await p.locator('#sd').blur();await shot('tarjeta');await cerrar();
   // depósito a ahorro (registro en una pantalla)
-  await ask();await p.click('#sres [data-plg="c"]');await p.click('#stype [data-g="ahorro"]');await pausa();await p.click('#ssub [data-t="aho"]');await pausa();await p.click('#sax [data-ax="dep"]');await pausa();
+  await ask();await p.click('#stype [data-g="ahorro"]');await pausa();await p.click('#ssub [data-t="aho"]');await pausa();await p.click('#sax [data-ax="dep"]');await pausa();
   {const c=p.locator('#sfrom [role=radio]').filter({hasText:'PiBank'}).first();if(await c.count())await c.click();else await p.click('#sfrom [data-from^="aho:"]');}
   await pausa();await p.click('#ssrc [data-src="none"]');await pausa();await p.fill('#sa','200');await p.locator('#sa').blur();await shot('ahorro-registro');await cerrar();
   // cuentas de ahorro con su tasa
@@ -44,7 +44,7 @@ const hist=[[0,404],[1,401],[2,398],[5,391]].map(([n,f])=>({dia:dia(n),tipo:'dia
   // cuadrar cuentas
   await p.click('[data-act="cierre"]');await p.waitForSelector('#sheet');await p.click('#sheet [data-act="cuad"]');await p.waitForTimeout(400);await shot('cuadrar');await cerrar();
   // historial de versiones (en Ajustes)
-  await go('#ajustes');await p.waitForSelector('#hist');await p.waitForTimeout(600);
+  await go('#ajustes');await p.waitForSelector('#hist',{state:'attached'});await p.evaluate(()=>document.getElementById('hist').closest('.ajc').classList.add('ajopen'));await p.waitForSelector('#hist');await p.waitForTimeout(600);
   await p.evaluate(()=>{const c=document.getElementById('hist'),h=document.getElementById('hdr').offsetHeight;scrollTo(0,c.getBoundingClientRect().top+scrollY-h-70);});await shot('historial');
   await ctx.close();
 
