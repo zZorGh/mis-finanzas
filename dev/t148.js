@@ -19,7 +19,7 @@ M.aho=[{c:'Fondo',m:20,f:'6-nov'},{c:'Fondo',m:30,f:'21-nov'}];
   await eq('gastos fijos: reciente arriba, mismo día lo último, sin fecha al final','fij',['Telefono','Fibra','Compra','Libros','Luz','Sin fecha']);
   await eq('ingresos','ing',['Sueldo','Extra']);await eq('tarjeta','bbva',['Cine','Cafe']);
   T(w+' antojos',(await p.$$eval('[data-cid=ant] .ann',a=>a.map(x=>x.textContent))).join()==='Torta,Helado');
-  T(w+' movimientos de ahorro',(await p.$$eval('.movl .aml-c',a=>a.map(x=>x.textContent))).join('|')==='Fondo · 21-nov|Fondo · 6-nov');
+  T(w+' movimientos de ahorro',(await p.$$eval('.movl .aml-c',a=>a.map(x=>x.textContent))).join('|')==='Fondo · 21 nov|Fondo · 6 nov');
   // Editar la fecha: la fila se reubica al momento y solo ella cambia
   await p.click('[data-cid=fij] .mvr:has-text("Compra")');await p.waitForSelector('#sheet');
   if(!await p.isVisible('#sday'))await p.locator('#sheet summary:has-text("detalles"):visible').click();await p.fill('#sday','1');await p.locator('#sheet [data-s=save]:visible').click();await p.waitForTimeout(400);
