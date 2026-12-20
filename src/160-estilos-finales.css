@@ -246,6 +246,7 @@ body.arrastrando{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .cardcfg[open] summary{margin-bottom:8px}
 @media (pointer:coarse),(max-width:699px){.aacct .inv-act .aa-tb,.aacct .aa-b button,.aa-t:not(.inv-act) .aa-tb{min-height:44px}}
 .ahobody>.ahoflow{margin-left:0!important}
+@media (max-width:520px){#app .kpis .kv{font-size:clamp(13px,3.7vw,20px);letter-spacing:-.03em}}
 </style><script>(function(){var s='cuadre';try{var v=localStorage.getItem('mis-finanzas-prototipo-v1-skin');if(v==='original'||v==='cuadre'||v==='escalon')s=v;}catch(e){}document.documentElement.dataset.skin=s;['cuadre','escalon'].forEach(function(k){var e=document.getElementById('sk-'+k);if(e)e.disabled=(k!==s);});})();</script>
 
 <header id="hdr"></header>
