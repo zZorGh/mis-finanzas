@@ -97,12 +97,13 @@ function showOnboard(force,soloFijo){
   if(document.getElementById('onbg'))return;
   const mm=()=>S[String(now.getFullYear())][now.getMonth()];
   const st={liq:LIQN().slice(),bal:mm().liq.slice(0,4).map(r=>force&&+r.m>0?String(+r.m):''),
-    cards:['bbva','bcp','oh'].map(k=>({n:(force&&cfg.bancos&&cfg.bancos[k])?cfg.bancos[k]:'',l:force&&+((cfg.credito||{})[k])?String(+cfg.credito[k]):'',d:force&&+((mm().copen||{})[k])?String(+mm().copen[k]):'',cd:force&&+((cfg.corteDia||{})[k])?String(+cfg.corteDia[k]):'',pd:force&&+((cfg.pagoDia||{})[k])?String(+cfg.pagoDia[k]):''})),fijos:[]};
+    cards:['bbva','bcp','oh'].map(k=>({n:(force&&cfg.bancos&&cfg.bancos[k])?cfg.bancos[k]:'',l:force&&+((cfg.credito||{})[k])?String(+cfg.credito[k]):'',d:force&&+((mm().copen||{})[k])?String(+mm().copen[k]):'',cd:force&&+((cfg.corteDia||{})[k])?String(+cfg.corteDia[k]):'',pd:force&&+((cfg.pagoDia||{})[k])?String(+cfg.pagoDia[k]):''})),fijos:[],nc:1};
   if(!force)st.liq=DEFLIQ.slice();
   let paso=soloFijo?3:0;const N=5;
   const bg=document.createElement('div');bg.id='onbg';bg.className='authbg';bg.setAttribute('role','region');bg.setAttribute('aria-label','MiSoles');document.body.appendChild(bg);
   const g=id=>document.getElementById(id),v=id=>{const e=g(id);return e?e.value:'';};
-  const nombres=()=>st.liq.map((n,j)=>(n||'').trim()||DEFLIQ[j]);
+  const visC=()=>Math.max(st.nc,1+Math.max(-1,...st.cards.map((c,j)=>(c.n||c.l||c.d||c.cd||c.pd)?j:-1))),
+  nombres=()=>st.liq.map((n,j)=>(n||'').trim()||DEFLIQ[j]);
   const leer=()=>{
     if(paso===0)st.liq=[0,1,2,3].map(j=>v('ob-l'+j).trim());
     else if(paso===1)st.bal=[0,1,2,3].map(j=>v('ob-s'+j).trim());
@@ -139,7 +140,7 @@ function showOnboard(force,soloFijo){
        +'<div class="nmg">'+nombres().map((n,j)=>'<label class="fld">'+esc(n)+'<input type="text" inputmode="decimal" id="ob-s'+j+'" value="'+esc(st.bal[j]||'')+'" placeholder="0.00" autocomplete="off"></label>').join('')+'</div>'+pie('Siguiente',true);
     }else if(paso===2){
       h=hd('¿Usas tarjetas de crédito?','Opcional. Con el nombre, tu línea de crédito y lo que debes hoy, la app te dice cuánto te queda disponible. Si no usas, pasa al siguiente.')
-       +st.cards.map((c,j)=>'<div class="ob-row"><label class="fld">Tarjeta '+(j+1)+'<input type="text" id="ob-b'+j+'" value="'+esc(c.n)+'" placeholder="'+['Ej. Interbank','Ej. Falabella','Otra tarjeta'][j]+'" maxlength="28" autocomplete="off"></label><div class="ob-two"><label class="fld">Línea de crédito<input type="text" inputmode="decimal" id="ob-c'+j+'" value="'+esc(c.l)+'" placeholder="0.00" autocomplete="off"></label><label class="fld">Debes hoy<input type="text" inputmode="decimal" id="ob-d'+j+'" value="'+esc(c.d)+'" placeholder="0.00" autocomplete="off"></label><label class="fld">Día de corte<input type="text" inputmode="numeric" id="ob-k'+j+'" value="'+esc(c.cd)+'" placeholder="Ej. 15" maxlength="2" autocomplete="off"></label><label class="fld">Día de pago<input type="text" inputmode="numeric" id="ob-p'+j+'" value="'+esc(c.pd)+'" placeholder="Ej. 5" maxlength="2" autocomplete="off"></label></div></div>').join('')+pie('Siguiente',true);
+       +st.cards.slice(0,visC()).map((c,j)=>'<div class="ob-row"><label class="fld">Tarjeta '+(j+1)+'<input type="text" id="ob-b'+j+'" value="'+esc(c.n)+'" placeholder="'+['Ej. Interbank','Ej. Falabella','Otra tarjeta'][j]+'" maxlength="28" autocomplete="off"></label><div class="ob-two"><label class="fld">Línea de crédito<input type="text" inputmode="decimal" id="ob-c'+j+'" value="'+esc(c.l)+'" placeholder="0.00" autocomplete="off"></label><label class="fld">Debes hoy<input type="text" inputmode="decimal" id="ob-d'+j+'" value="'+esc(c.d)+'" placeholder="0.00" autocomplete="off"></label><label class="fld">Día de corte<input type="text" inputmode="numeric" id="ob-k'+j+'" value="'+esc(c.cd)+'" placeholder="Ej. 15" maxlength="2" autocomplete="off"></label><label class="fld">Día de pago<input type="text" inputmode="numeric" id="ob-p'+j+'" value="'+esc(c.pd)+'" placeholder="Ej. 5" maxlength="2" autocomplete="off"></label></div></div>').join('')+(visC()<st.cards.length?'<button class="b" type="button" id="ob-morec">+ Agregar otra tarjeta</button>':'')+pie('Siguiente',true);
     }else if(paso===3){
       h=hd('¿Tienes un gasto fijo cada mes?','Por ejemplo alquiler, internet o el colegio. Queda como recurrente y aparece en «Por pagar este mes» para marcarlo con un toque.')
        +(st.fijos.length?'<div class="chips">'+st.fijos.map(f=>'<span class="chip">'+esc(f.c)+' · '+num2(f.m)+' · día '+f.f+'</span>').join('')+'</div>':'')
@@ -172,6 +173,7 @@ function showOnboard(force,soloFijo){
     if(b.id==='ob-skip'&&soloFijo){bg.remove();if(st.fijos.length){terminar(false);}const x=document.querySelector('[data-act="altafijo"]');if(x)x.focus();}
     else if(b.id==='ob-skip'){if(paso<=2)leer();terminar(false);}
     else if(b.id==='ob-back'){if(paso<=2)leer();paso=Math.max(0,paso-1);dibujar();}
+    else if(b.id==='ob-morec'){leer();st.nc=Math.min(st.cards.length,visC()+1);dibujar();const nf=g('ob-b'+(st.nc-1));if(nf)nf.focus();}
     else if(b.id==='ob-more'){if(agregarFijo()){paso=3;dibujar();}}});
   dibujar();
 }
