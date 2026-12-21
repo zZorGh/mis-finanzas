@@ -48,12 +48,55 @@ function doAho(o){
   if(fa&&ta){const id='tr:'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),a=mk(fn,-o.amt),b=mk(tn,o.amt);a.t=b.t=id;add(a);add(b);}
   else if(fa){const r=mk(fn,-o.amt);r.src=o.to;add(r);applyDed(m,r,'aho');}
   else if(ta){const r=mk(tn,o.amt);r.src=o.from;if(o.goal)r.k=o.goal;add(r);applyDed(m,r,'aho');}
-  else{
-    const sol=o.amt*rateC(cur,m),L1=m.liq[+o.from.slice(4)],L2=m.liq[+o.to.slice(4)];
-    if(L1)L1.m=Math.round(((+L1.m||0)-sol/rate('liq',m))*100)/100;
-    if(L2)L2.m=Math.round(((+L2.m||0)+sol/rate('liq',m))*100)/100;
-  }
+  else moveLiq(m,o.yr,o.mo,+o.from.slice(4),+o.to.slice(4),Math.round(o.amt*rateC(cur,m)/rate('liq',m)*100)/100,o.fch);
   return 'Moviste '+cur+' '+num2(o.amt)+' de '+fn+' a '+tn;
+}
+/* Pasar dinero entre las cuentas de «Dónde está tu dinero»: no es gasto ni ingreso. Deja una línea en el historial de las dos
+   (en m.aj, marcada con mv) y no toca m.lb: igual que un gasto, el mes heredado sigue moviéndose si se corrige el anterior */
+function moveLiq(m,yr,mi,de,a,monto,fch){
+  const L1=m.liq[de],L2=m.liq[a];if(!L1||!L2)return;
+  L1.m=Math.round(((+L1.m||0)-monto)*100)/100;L2.m=Math.round(((+L2.m||0)+monto)*100)/100;
+  const n1=(L1.c||'').trim()||'Cuenta '+(de+1),n2=(L2.c||'').trim()||'Cuenta '+(a+1);
+  const enCurso=+yr===now.getFullYear()&&+mi===now.getMonth(),f=fch||(enCurso?now.getDate():new Date(+yr,+mi+1,0).getDate())+'-'+ABR[+mi].toLowerCase();
+  (m.aj=m.aj||[]).push({i:de,c:n1,d:-monto,f,n:('Pasaste a '+n2).slice(0,80),mv:1},{i:a,c:n2,d:monto,f,n:('Vino de '+n1).slice(0,80),mv:1});
+}
+function openMover(){
+  closeSheet();closePanel();sheetFrom=document.activeElement;
+  const yr=year,mi=view,m=S[yr][mi],cs=[];
+  m.liq.forEach((r,i)=>{if(liqVis(r))cs.push({i,n:r.c.trim()||'Cuenta '+(i+1),v:+r.m||0});});
+  if(cs.length<2){toast('Necesitas al menos dos cuentas para mover dinero.');return;}
+  const sel={de:null,a:null};
+  const bg=document.createElement('div');bg.id='sheetbg';bg.className='sheetbg';
+  const sh=document.createElement('div');sh.id='sheet';sh.className='sheet mover';
+  sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Mover dinero');
+  const chips=k=>cs.map(c=>`<button type="button" class="cp" role="radio" aria-checked="false" data-mv${k}="${c.i}">${esc(c.n+' · '+fmtC('liq',c.v))}</button>`).join('');
+  sh.innerHTML=`<div class="sh-h"><b>Mover dinero</b><button type="button" data-s="close" aria-label="Cerrar">×</button></div>
+  <div class="ms">Entre tus cuentas. No es gasto ni ingreso: solo cambia dónde está tu dinero.</div>
+  <div class="ms" id="mvl1">Desde</div><div class="chips" role="radiogroup" aria-labelledby="mvl1">${chips('de')}</div>
+  <div class="ms" id="mvl2">Hacia</div><div class="chips" role="radiogroup" aria-labelledby="mvl2">${chips('a')}</div>
+  <label class="ms" for="mvm">Monto</label><input type="text" id="mvm" inputmode="decimal" placeholder="0.00" autocomplete="off">
+  <div class="sdest" id="mvmsg" role="status"></div>
+  <div class="sact"><button class="b" type="button" data-s="close">Cerrar</button><button class="b p" type="button" data-s="ok">Mover</button></div>`;
+  document.body.append(bg,sh);
+  const err=t=>{const e=sh.querySelector('#mvmsg');e.textContent=T(t);e.className='sdest bad';};
+  const pinta=()=>{['de','a'].forEach(k=>sh.querySelectorAll('[data-mv'+k+']').forEach(b=>b.setAttribute('aria-checked',String(+b.getAttribute('data-mv'+k)===sel[k]))));sh.querySelector('#mvmsg').textContent='';};
+  bg.addEventListener('click',closeSheet);
+  sh.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();else if(e.key==='Enter'&&e.target.id==='mvm'){e.preventDefault();sh.querySelector('[data-s="ok"]').click();}});
+  sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.s==='close'){closeSheet();return;}
+    if(b.dataset.mvde!==undefined){sel.de=+b.dataset.mvde;if(sel.a===sel.de)sel.a=null;pinta();return;}
+    if(b.dataset.mva!==undefined){sel.a=+b.dataset.mva;if(sel.de===sel.a)sel.de=null;pinta();return;}
+    if(b.dataset.s!=='ok')return;
+    const x=Math.round((parseMonto(sh.querySelector('#mvm').value)||0)*100)/100,mm=(S[yr]||[])[mi]||m;
+    if(sel.de===null||sel.a===null){err('Elige desde y hacia qué cuenta mueves el dinero.');return;}
+    if(!(x>0)){err('Escribe cuánto vas a mover.');return;}
+    const hay=+(mm.liq[sel.de]||{}).m||0;
+    if(x>hay+.004&&!sinSaldos()){err('No alcanza: esa cuenta tiene menos. Si tienes más, usa «Cuadrar» primero.');return;}
+    const antes=JSON.stringify({liq:mm.liq,aj:mm.aj||[]}),a=(mm.liq[sel.de].c||'').trim(),z=(mm.liq[sel.a].c||'').trim();
+    moveLiq(mm,yr,mi,sel.de,sel.a,x);save();closeSheet();render();
+    toast('Moviste '+fmtC('liq',x)+' de '+a+' a '+z,{fn:()=>{const o=JSON.parse(antes);mm.liq=o.liq;if(o.aj.length)mm.aj=o.aj;else delete mm.aj;}});
+  });
+  const f=sh.querySelector('[data-mvde]');if(f)f.focus();
 }
 function saveTasa(acct,tipo,val){
   const v=parseFloat(String(val).replace(',','.').replace(/%/g,''));
@@ -206,7 +249,7 @@ function openCierre(){
 }
 /* Historial de una cuenta de liquidez en el mes: todo lo que movió su saldo y quedó registrado (gastos, ingresos, pago de tarjeta, depósitos y retiros de ahorro).
    Cada fila guarda en _d cuánto descontó (o sumó, con signo negativo), así que el saldo de partida sale de restar eso al saldo de ahora:
-   incluye lo traído del mes anterior, los ajustes de «Cuadrar cuentas» y los movimientos entre cuentas de liquidez, que no dejan fila. */
+   incluye lo traído del mes anterior. Los ajustes de «Cuadrar cuentas» y lo movido entre cuentas van en m.aj. */
 function histCuenta(m,i){
   const out=[];
   [['ing','Ingreso'],['fij','Gasto fijo'],['hor','Cotidiano'],['aho','Ahorro']].forEach(([s,lb])=>(m[s]||[]).forEach((r,k)=>{
@@ -214,7 +257,7 @@ function histCuenta(m,i){
       const tipo=s==='fij'&&r.card?'Pago de tarjeta':s==='aho'?(+r.m<0?'Retiro de ahorro':'Depósito a ahorro'):lb;
       out.push({s,k,r,ef:-r._d,day:parseInt(r.f)||0,tipo,nom:s==='aho'?(r.c||'Ahorro'):(r.c||'Sin descripción')});}
   }));
-  (m.aj||[]).forEach((a,k)=>{if(a&&+a.i===i&&+a.d)out.push({s:'aj',k,r:{f:a.f||''},ef:+a.d,day:parseInt(a.f)||0,tipo:a.n?'Ajuste al cuadrar':'',nom:a.n||'Ajuste al cuadrar',aj:1});});
+  (m.aj||[]).forEach((a,k)=>{if(a&&+a.i===i&&+a.d)out.push({s:'aj',k,r:{f:a.f||''},ef:+a.d,day:parseInt(a.f)||0,tipo:a.mv?'Entre tus cuentas':a.n?'Ajuste al cuadrar':'',nom:a.n||'Ajuste al cuadrar',aj:1});});
   out.sort((a,b)=>a.day-b.day);
   const ahora=+((m.liq[i]||{}).m)||0,suma=out.reduce((a,x)=>a+x.ef,0),partida=Math.round((ahora-suma)*100)/100;
   let run=partida;out.forEach(x=>{run=Math.round((run+x.ef)*100)/100;x.saldo=run;});
@@ -233,7 +276,7 @@ function openHist(i){
     +'<div><span class="ms">'+(h.out.some(x=>x.aj)?'Movimientos y ajustes':'Movimientos del mes')+'</span><b class="'+(h.suma>0?'pos':h.suma<0?'neg':'')+'">'+(h.out.length?sg(h.suma):fmtC('liq',0))+'</b></div></div>'
     +(h.out.length?'<ul>'+h.out.map(x=>{const dentro='<span class="hd">'+esc((x.r.f||'').replace('-',' '))+'</span><span class="hc"><span>'+esc(x.nom)+'</span><span>'+x.tipo+'</span></span><span class="hm"><b class="'+(x.ef>0?'pos':'neg')+'">'+sg(x.ef)+'</b><span>'+fmtC('liq',x.saldo)+'</span></span>';return x.aj?'<li><div class="hr hraj">'+dentro+'</div></li>':'<li><button type="button" class="hr" data-hedit="'+x.s+':'+x.k+'" aria-label="Editar '+esc(x.nom)+'">'+dentro+'</button></li>';}).join('')+'</ul>'
       :'<div class="ms">Este mes todavía no hay movimientos registrados con esta cuenta.</div>')
-    +'<div class="ms hnote">El saldo de partida incluye lo que traías del mes anterior, lo que moviste entre tus cuentas de liquidez y los ajustes hechos antes de diciembre de 2026, que no se detallan aquí.</div>';
+    +'<div class="ms hnote">El saldo de partida incluye lo que traías del mes anterior y los cambios antiguos que la app todavía no anotaba.</div>';
   document.body.append(bg,sh);
   bg.addEventListener('click',closeSheet);
   sh.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});

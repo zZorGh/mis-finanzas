@@ -169,7 +169,7 @@ app.addEventListener('click',e=>{
   if(d.act==='liqedit'){liqEdit=!liqEdit;render();return;}
   if(d.act==='prev'){doPrev();return;}
   if(d.act==='rec'){doRec();return;}
-  if(d.act==='rep'){openReport();return;}if(d.act==='cuad'){openCuadre();return;}
+  if(d.act==='rep'){openReport();return;}if(d.act==='cuad'){openCuadre();return;}if(d.act==='movliq'){openMover();return;}
   if(d.recdel!==undefined){cfg.rec.splice(+d.recdel,1);save();render();return;}
   if(b.id==='rc-add'){const g=id=>document.getElementById(id),c=g('rc-c').value.trim(),m=parseMonto(g('rc-m').value);
     if(!c||!(m>0)){toast('Escribe el concepto y el monto del recurrente.');return;}

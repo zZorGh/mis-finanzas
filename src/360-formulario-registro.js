@@ -189,7 +189,7 @@ function cardEnding(y,i,k){const m=S[y]&&S[y][i];if(!m)return 0;const open=+((m.
    oculta (h) y en cero; si algo le devuelve dinero, vuelve a verse. */
 const liqOculta=r=>!!(r&&r.h&&!+r.m);
 const liqVis=r=>!!(r&&(r.c||'').trim()&&!liqOculta(r));
-const liqUsada=(m,i)=>['ing','fij','hor','aho'].some(s=>(m[s]||[]).some(x=>x.src==='liq:'+i));
+const liqUsada=(m,i)=>['ing','fij','hor','aho'].some(s=>(m[s]||[]).some(x=>x.src==='liq:'+i))||(m.aj||[]).some(a=>+a.i===i);
 function liqQuita(m,i){
   const a=m.liq,r=a&&a[i];if(!r)return null;
   if(!(r.c||'').trim()&&!+r.m&&i===a.length-1&&!liqUsada(m,i)){a.splice(i,1);if(Array.isArray(m.lb))m.lb.splice(i,1);if(!a.length)a.push(row());return null;}
