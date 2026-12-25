@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "vista-previa", "runtimeExecutable": "node", "runtimeArgs": ["dev/vista-previa.js"], "port": 8777 }
+  ]
+}
