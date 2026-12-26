@@ -45,7 +45,10 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  {sw='v17';const {c,p}=await visita();await p.goto(base);await p.goto(base+'legal.html');await p.waitForTimeout(500);
   T('la versión anterior sí guardaba otra página (control)',await p.evaluate(async()=>{const x=await (await caches.open('mis-finanzas-v17')).match('/app/index.html');return /Legal/.test(await x.text());}));
   sw='';await p.goto(base);await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update();});
-  await p.waitForFunction(async()=>!(await caches.keys()).includes('mis-finanzas-v17')&&(await caches.keys()).includes('mis-finanzas-v18'),null,{timeout:20000});
+  /* Se espera dentro de la página: waitForFunction no espera a una condición «async» y seguía con el service worker a medio cambiar. */
+  await p.evaluate(async actual=>{for(let i=0;i<400;i++){const k=await caches.keys(),r=await navigator.serviceWorker.getRegistration();
+    if(k.includes(actual)&&!k.includes('mis-finanzas-v17')&&!r.installing&&!r.waiting&&r.active&&r.active.state==='activated')return;await new Promise(ok=>setTimeout(ok,50));}
+   throw new Error('el service worker nuevo no terminó de activarse');},/CACHE = '([^']+)'/.exec(fs.readFileSync(ROOT+'/sw.js','utf8'))[1]);
   await c.setOffline(true);await p.goto('about:blank');await p.goto(base).catch(()=>{});T('tras actualizarse, sin internet abre la app',await esApp(p));await c.close();}
  srv.close();
  // 2. Primer uso
